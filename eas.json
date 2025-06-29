@@ -1,0 +1,41 @@
+{
+  "cli": {
+    "version": ">= 12.5.4",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": false,
+      "channel": "beta",
+      "android": {
+        "autoIncrement": true
+      },
+      "ios": {
+        "channel": "beta",
+        "autoIncrement": true
+      }
+    },
+    "preview": {
+      "environment": "development",
+      "developmentClient": false,
+      "channel": "beta",
+      "android": {
+        "autoIncrement": true
+      },
+      "ios": {
+        "channel": "beta",
+        "autoIncrement": true
+      }
+    },
+    "production": {
+      "developmentClient": false,
+      "channel": "beta",
+      "android": {
+        "autoIncrement": true
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

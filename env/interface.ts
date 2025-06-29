@@ -1,0 +1,1 @@
+export type IEnv = "BASE_API_URL" | "MIXPANEL_KEY" | "MAINTENANCE_MODE";

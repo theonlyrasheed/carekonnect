@@ -1,0 +1,146 @@
+{
+  "expo": {
+    "name": "Care Konnect",
+    "slug": "carekonnect-mobile",
+"version": "1.9.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "carekonnect",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/images/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#446832"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.hexify.carekonnect.dev",
+      "infoPlist": {
+        "UIBackgroundModes": [
+          "remote-notification",
+          "voip",
+          "audio",
+          "audio"
+        ],
+        "NSCameraUsageDescription": "Care Konnect needs camera access for video consultations with healthcare providers",
+        "NSMicrophoneUsageDescription": "Care Konnect needs microphone access for audio during video consultations",
+        "NSLocalNetworkUsageDescription": "Care Konnect uses your local network for video consultations",
+        "UIRequiredDeviceCapabilities": [
+          "armv7",
+          "telephony",
+          "video-camera",
+          "microphone"
+        ],
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Care Konnect needs location access to provide location-based services",
+        "NSBluetoothPeripheralUsageDescription": "Required for Bluetooth audio devices",
+        "NSPhotoLibraryUsageDescription": "Required to use screen share feature",
+        "NSPhotoLibraryAddUsageDescription": "Required to use screen share feature"
+      },
+      "associatedDomains": [
+        "applinks:zoom.us"
+      ],
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "edgeToEdgeEnabled": true,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.hexify.carekonnect.dev",
+      "permissions": [
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.VIBRATE",
+        "com.google.android.gms.permission.AD_ID",
+        "CAMERA",
+        "RECORD_AUDIO",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.VIBRATE",
+        "com.google.android.gms.permission.AD_ID",
+        "CAMERA",
+        "RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow $(Carekonnect) to use your location."
+        }
+      ],
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": true,
+          "faceIDPermission": "Allow $(Carekonnect) to access your Face ID biometric data."
+        }
+      ],
+      "expo-tracking-transparency",
+      [
+        "@sentry/react-native/expo",
+        {
+          "organization": "hexify-university",
+          "project": "carekonnect",
+          "url": "https://sentry.io/"
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "deploymentTarget": "15.1",
+            "useFrameworks": "static",
+            "entitlements": {
+              "com.apple.security.application-groups": [
+                "group.com.hexify.carekonnect"
+              ]
+            }
+          },
+          "android": {
+            "minSdkVersion": 26
+          }
+        }
+      ],
+      [
+        "expo-web-browser",
+        {
+          "experimentalLauncherActivity": true
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow $(PRODUCT_NAME) to use Face ID."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "assetBundlePatterns": [
+      "assets/fonts/*"
+    ],
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "4db177c1-8092-4ed0-bd35-7a924cc7028d"
+      }
+    },
+    "newArchEnabled": true,
+    "updates": {
+      "enabled": true,
+      "url": "https://u.expo.dev/4db177c1-8092-4ed0-bd35-7a924cc7028d"
+    },
+    "runtimeVersion": "1.0.0"
+  }
+}

@@ -1,0 +1,41 @@
+import { StyleSheet, Text, View } from "react-native";
+import React from "react";
+import HomeTopBar from "@/components/organisms/Tabs/Home/TopBar";
+import NewAppointments from "@/components/organisms/Tabs/Home/NewAppointments";
+import TopSpecialists from "@/components/organisms/Tabs/Home/TopSpecialists";
+import { RelativePathString, router } from "expo-router";
+import ApplicationRoutes from "@/config/routes";
+import { useUser } from "@/hooks/useUser";
+import RateCard from "@/components/molecules/Doctors/RateCard";
+import DoctorStats from "@/components/organisms/Tabs/Home/Stats";
+
+const HomeTemplate = () => {
+  const { user } = useUser();
+  return (
+    <View style={styles.container}>
+      <HomeTopBar />
+      <View style={styles.sectionsContainer}>
+        <DoctorStats />
+        <NewAppointments />
+        <TopSpecialists />
+      </View>
+    </View>
+  );
+};
+
+export default HomeTemplate;
+
+const styles = StyleSheet.create({
+  container: {
+    // width: '100%',
+    // minHeight: 600,
+    gap: 8,
+    flex: 1,
+    paddingVertical: 22,
+    // backgroundColor: 'red'
+  },
+  sectionsContainer: {
+    gap: 32,
+    alignItems: "center",
+  },
+});

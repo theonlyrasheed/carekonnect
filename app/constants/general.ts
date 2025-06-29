@@ -1,0 +1,13 @@
+export const EXPO_PUBLIC_API_URL = process.env.EXPO_PUBLIC_API_URL || "";
+export const CLOUDINARY_CLOUDNAME =
+  process.env.EXPO_PUBLIC_CLOUDINARY_CLOUDNAME;
+export const CLOUDINARY_UPLOAD_PRESET =
+  process.env.EXPO_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
+
+const general = {
+  EXPO_PUBLIC_API_URL,
+  CLOUDINARY_CLOUDNAME,
+  CLOUDINARY_UPLOAD_PRESET,
+};
+
+export default general;
