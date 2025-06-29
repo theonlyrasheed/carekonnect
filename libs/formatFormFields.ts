@@ -1,6 +1,6 @@
 import * as dataMap from "@/constants/defaultValueDataMap";
 import { countries } from "@/constants/countryData";
-import dayjs from "dayjs";
+import { DateTime } from "luxon";
 import { startCase } from "lodash";
 import { alwaysIgnoreFields } from "./alwaysIgnoreFields";
 import { getOptionsType } from "./getOptionsType";
@@ -31,7 +31,7 @@ try {
     : type;
   let defaultValue = fields.value || fields?.defaultValue || "";
   if (defaultValue && isDateType && !name?.toLowerCase()?.includes("time")) {
-    defaultValue = dayjs(defaultValue).format("YYYY-MM-DD");
+    defaultValue = DateTime.fromJSDate(new Date(defaultValue)).toFormat("yyyy-MM-dd");
   }
   let keyboardType;
   let placeholder = fields?.placeholder;
@@ -123,7 +123,10 @@ try {
       fields.options,
   };
 } catch (error) {
-  trackError("formatFormFields", { m:error.message, stack: error.stack })
+  trackError("formatFormFields", { 
+    m: error instanceof Error ? error.message : 'Unknown error', 
+    stack: error instanceof Error ? error.stack : undefined 
+  })
   console.log(error)
   return fieldsObject;
 }

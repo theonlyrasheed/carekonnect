@@ -38,7 +38,7 @@ export const DateInput: React.FC<ICustomInput> = ({
 
   const onDateChange = (date: Date) => {
     const luxonDate = DateTime.fromJSDate(date);
-    setField(luxonDate.toISO());
+    setField(luxonDate.toISO() as string);
     onChange?.(luxonDate.toFormat("yyyy-MM-dd"));
     setNewDate(date);
   };

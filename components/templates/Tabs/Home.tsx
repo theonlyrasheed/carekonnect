@@ -8,6 +8,7 @@ import ApplicationRoutes from "@/config/routes";
 import { useUser } from "@/hooks/useUser";
 import RateCard from "@/components/molecules/Doctors/RateCard";
 import DoctorStats from "@/components/organisms/Tabs/Home/Stats";
+import HomeCalendar from "@/components/organisms/Tabs/Home/Calendar";
 
 const HomeTemplate = () => {
   const { user } = useUser();
@@ -16,6 +17,7 @@ const HomeTemplate = () => {
       <HomeTopBar />
       <View style={styles.sectionsContainer}>
         <DoctorStats />
+        <HomeCalendar />
         <NewAppointments />
         <TopSpecialists />
       </View>
