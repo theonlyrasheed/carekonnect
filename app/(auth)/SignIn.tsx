@@ -1,4 +1,4 @@
-  import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { StyleSheet, Text, TextStyle, View, ViewStyle } from "react-native";
 import { useForm, Controller } from "react-hook-form";
 import { useQuery } from "@tanstack/react-query";
@@ -52,14 +52,19 @@ const SignIn = () => {
   const onSubmit = async (data: any) => {
     try {
       setLoading(true);
-      temp.setTempLoginEmail(data.email)
+      temp.setTempLoginEmail(data.email);
       loader.http();
       const response = await onboardingService.signIn(data);
       loader.noHttp();
 
-      if (!response || response.message !== "successful") {
+      if (
+        !response ||
+        (response && !response.message.toLowerCase().includes("successful"))
+      ) {
         throw new Error(response?.message || "Sign-in failed");
       }
+
+      console.log("Sign-in response:", response);
 
       const { id, token } = response.data;
       updateUser(response.data);
@@ -67,9 +72,10 @@ const SignIn = () => {
       setUserId(id);
       await saveAuthToken(token);
       await refetch();
-      // router.dismissAll()
+      // router.dismissAll();
       // router.replace(ApplicationRoutes.TABS.HOME);
     } catch (err) {
+      console.log("Sign-in error:", err);
       toast.error("Invalid login credentials.");
     } finally {
       setLoading(false);
@@ -91,7 +97,9 @@ const SignIn = () => {
               control={control}
               rules={signInValidationSchema?.[question.key]}
               name={question.key}
-              defaultValue={question.key === 'email' ? temp.tempLoginEmail : null}
+              defaultValue={
+                question.key === "email" ? temp.tempLoginEmail : null
+              }
               render={({
                 field: { value, onChange, onBlur },
                 fieldState: { error },

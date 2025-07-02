@@ -52,9 +52,12 @@ export default function AppointmentsLayout() {
         }}
       />
       <Stack.Screen
-        name="create"
+        name="create/index"
         options={{
-          headerTitle: "Schedule Appointment",
+          title: "Schedule Appointment",
+          headerTitleAlign: "center",
+          headerStyle: styles.headerStyle,
+          headerTitleStyle: styles.headerTitleStyle,
         }}
       />
     </Stack>

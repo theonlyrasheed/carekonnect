@@ -24,6 +24,7 @@ import { useOnboardingStore } from "@/store/zustand/onboarding.zustand";
 import { ContainerScrollView } from "@/components/ThemedView";
 import Checkbox from "@/components/global/Inputs/Checkbox";
 import { validationToFormError } from "@/utils/errorHandler";
+import { firstName } from "@/constants/defaultValueDataMap";
 
 const SignUp = () => {
   const questions = AuthQuestions.signUp;
@@ -56,13 +57,14 @@ const SignUp = () => {
     try {
       setLoading(true);
       setApiFormError({});
-      data.userType = "patient";
+      data.userType = "doctor";
       const payload = {
         ...data,
-        fullName: data?.firstName + " " + data?.lastName,
-        userType: "patient",
-        email: data?.email,
-        password: data?.password,
+        firstName: data?.firstName.trim(),
+        lastName: data?.lastName.trim(),
+        userType: "doctor",
+        email: data?.email.trim(),
+        password: data?.password.trim(),
       };
       const res = await onboardingService.signUp(payload);
       if (res && res == "success") {

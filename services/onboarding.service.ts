@@ -30,7 +30,7 @@ class OnboardingService {
 
   async signUp(payload: ISignupCredentials) {
     try {
-      const res = await $http.post("/auth/register", payload);
+      const res = await $http.post("/auth/provider/register", payload);
       if (res?.status == 201 || res?.status == 200) {
         Toast.show({
           type: "success",
@@ -40,6 +40,7 @@ class OnboardingService {
         return "success";
       }
     } catch (error: any) {
+      console.log("hmm error", error);
       const message = getHttpErrorMessage(error);
       toast.error(message);
       throw error;
@@ -49,12 +50,11 @@ class OnboardingService {
   async signIn(payload: Omit<ISignupCredentials, "userType" & "fullName">) {
     try {
       loader.http();
-      const res = await $http.post("/auth/login", payload);
+      const res = await $http.post("/auth/provider/login", payload);
       loader.withHttp = false;
       if (res?.status == 201 || res?.status == 200) {
         // we don't need to alert the user logged in successfully,
         // they would see their account for that.
-
         return res?.data;
       }
     } catch (error: any) {

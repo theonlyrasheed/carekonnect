@@ -9,7 +9,7 @@ const Success = () => {
       successMesssageHeading='Account Created Successfully'
       successMesssageBody='Your account has been created successfully. You may now proceed to sign in.'
       buttonText='Sign in'
-      nextFunc={() => router.replace(ApplicationRoutes.AUTH.SIGNIN as Href<string | object>)}
+      nextFunc={() => router.replace(ApplicationRoutes.AUTH.SIGNIN)}
       />
   )
 }
