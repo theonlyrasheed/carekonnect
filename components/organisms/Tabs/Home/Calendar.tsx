@@ -108,7 +108,7 @@ const mockAppointments: Record<string, IAppointment[]> = {
 };
 
 const HomeCalendar = () => {
-  const [selectedDate, setSelectedDate] = useState<DateType>(); // Get appointments for selected date
+  const [selectedDate, setSelectedDate] = useState<DateType>();
   const selectedDateAppointments = useMemo(() => {
     if (!selectedDate) return [];
     const dateKey = DateTime.fromJSDate(
@@ -174,7 +174,6 @@ const HomeCalendar = () => {
             customStyles={{
               selected: {
                 backgroundColor: Colors.GREEN.ELEVEN,
-                // borderColor: Colors.GREEN.ELEVEN,
                 borderRadius: 8,
               },
               selected_label: {
@@ -228,6 +227,7 @@ const HomeCalendar = () => {
                   backgroundColor: "transparent",
                   ...(hasAppointments
                     ? {
+                        color: "red",
                         // Container for the day with dots
                       }
                     : {}),
@@ -395,35 +395,6 @@ const styles = StyleSheet.create({
     color: "#666",
     fontWeight: "500",
   },
-  legendContainer: {
-    margin: 16,
-    padding: 16,
-    backgroundColor: lightColors.white,
-    borderRadius: 8,
-  },
-  legendTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: lightColors.text,
-    marginBottom: 12,
-  },
-  legendItems: {
-    gap: 8,
-  },
-  legendItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  legendColor: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-  },
-  legendText: {
-    fontSize: 14,
-    color: lightColors.text,
-  },
   // Custom day component styles
   dayContainer: {
     alignItems: "center",
@@ -492,25 +463,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "500",
     color: Colors.OTHERS.DARK_CHARCOAL,
-  },
-  // Legend styles
-  legendItemWithDots: {
-    position: "relative",
-    alignItems: "center",
-  },
-  legendDots: {
-    flexDirection: "row",
-    position: "absolute",
-    bottom: -2,
-    gap: 1,
-  },
-  legendDot: {
-    width: 3,
-    height: 3,
-    borderRadius: 1.5,
-    backgroundColor: "transparent",
-    borderWidth: 0.5,
-    borderColor: Colors.GREEN.ELEVEN,
   },
 });
 

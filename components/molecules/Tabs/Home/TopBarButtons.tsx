@@ -7,6 +7,7 @@ import { usePathname, router } from "expo-router";
 import ApplicationRoutes from "@/config/routes";
 import CartButtonAndModal from "@/components/navigation/CartButtonAndModal";
 import useNotifications from "@/hooks/useNotifications";
+import CalendarIcon from "@/assets/icons/Calendar";
 
 interface Props {
   onPress?: () => void;
@@ -42,11 +43,11 @@ const TopBarButtons = ({ isNotification = false, ...props }: Props) => {
         />
       </TouchableOpacity>
 
-      <CartButtonAndModal />
-
-      {/*<TouchableOpacity style={styles.iconButton}>*/}
-      {/*  <MenuDotIcon/>*/}
-      {/*</TouchableOpacity>*/}
+      <TouchableOpacity
+        onPress={() => router.push(ApplicationRoutes.TABS.APPOINTMENTS.CREATE)}
+      >
+        <CalendarIcon />
+      </TouchableOpacity>
 
       <View style={{ width: 14 }} />
     </View>

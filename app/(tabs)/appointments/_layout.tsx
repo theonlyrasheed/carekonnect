@@ -1,27 +1,32 @@
 import { CartAndMenuIcons } from "@/components/global/Nav/CartAndMenu";
-import { TopLeftNavIcons, TopRightNavIcons } from "@/components/navigation/TopNavIcons";
+import {
+  TopLeftNavIcons,
+  TopRightNavIcons,
+} from "@/components/navigation/TopNavIcons";
 import { Colors } from "@/constants/Colors";
 import { Stack } from "expo-router";
 import { StyleSheet } from "react-native";
 
 export default function AppointmentsLayout() {
-    return(
-        <Stack screenOptions={{
-            headerShown: false,
-            headerStyle: styles.headerStyle,
-            headerTitleStyle: styles.headerTitleStyle
-        }}>
-            <Stack.Screen
-            name="index"
-            options={{
-                headerShown: true,
-                title: "Appointments",
-                headerTitleAlign: "left",
-                headerLeft: () => <TopLeftNavIcons />,
-                headerRight: () => <CartAndMenuIcons />,
-            }}
-            />
-            {/* <Stack.Screen
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        headerStyle: styles.headerStyle,
+        headerTitleStyle: styles.headerTitleStyle,
+      }}
+    >
+      <Stack.Screen
+        name="index"
+        options={{
+          headerShown: true,
+          title: "Appointments",
+          headerTitleAlign: "left",
+          headerLeft: () => <TopLeftNavIcons />,
+          headerRight: () => <CartAndMenuIcons />,
+        }}
+      />
+      {/* <Stack.Screen
             name="[id]"
             options={{
                 headerShown: true,
@@ -34,30 +39,36 @@ export default function AppointmentsLayout() {
             }}
             /> */}
 
-            <Stack.Screen
-            name="review-success"
-            options={{
-                headerShown: false,
-            }}
-            />
-            <Stack.Screen
-            name="call"
-            options={{
-                headerShown: false,
-            }}
-            />
-        </Stack>
-    )
+      <Stack.Screen
+        name="review-success"
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="call"
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="create"
+        options={{
+          headerTitle: "Schedule Appointment",
+        }}
+      />
+    </Stack>
+  );
 }
 
 const styles = StyleSheet.create({
-    headerStyle: {
-        backgroundColor: Colors.light.background,
-        borderBottomWidth: 0,
-      },
-    headerTitleStyle: {
-      fontSize: 18,
-      fontWeight: "bold",
-      color: Colors.OTHERS.KYOTO_HOUSE,
-    },
-})
+  headerStyle: {
+    backgroundColor: Colors.light.background,
+    borderBottomWidth: 0,
+  },
+  headerTitleStyle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: Colors.OTHERS.KYOTO_HOUSE,
+  },
+});
