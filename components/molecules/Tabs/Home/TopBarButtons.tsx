@@ -24,7 +24,6 @@ const TopBarButtons = ({ isNotification = false, ...props }: Props) => {
     }
   };
 
-  console.log("unreadCount", unreadCount);
 
   return (
     <View style={styles.container}>

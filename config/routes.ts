@@ -25,7 +25,12 @@ const ApplicationRoutes = {
       APPOINTMENT_DETAILS: "/(tabs)/appointments/[id]",
       REVIEW_SUCCESS: "appointments/review-success",
       CALL: "/(tabs)/appointments/call",
-      CREATE: "/(tabs)/appointments/create",
+      CREATE: "/(tabs)/appointments/time-availabilities",
+      CALENDAR: "/(tabs)/appointments/time-availabilities/calendar",
+      TIME_AVAILABILITY: {
+        SUCCESSFUL:
+          "/(tabs)/appointments/time-availabilities/created-successfully",
+      },
     },
   },
   SETTINGS: {

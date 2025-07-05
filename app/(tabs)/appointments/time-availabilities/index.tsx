@@ -12,6 +12,8 @@ import { useMutation } from "@tanstack/react-query";
 import { createAvailabilities } from "@/services/availabilities.service";
 import Button from "@/components/global/Button";
 import { extractServerErrorMessage } from "@/utils/general";
+import ApplicationRoutes from "@/config/routes";
+import { router } from "expo-router";
 
 const CreateAppointScreen = () => {
   const [selectedDuration, setSelectedDuration] = React.useState(0);
@@ -23,6 +25,9 @@ const CreateAppointScreen = () => {
     mutationFn: createAvailabilities,
     onSuccess: (data) => {
       showSuccessToast("Success", "Appointment created successfully.");
+      router.push(
+        ApplicationRoutes.TABS.APPOINTMENTS.TIME_AVAILABILITY.SUCCESSFUL
+      );
     },
     onError: (error) => {
       showErrorToast(
@@ -83,7 +88,6 @@ const CreateAppointScreen = () => {
       <Spacer space={30} />
       <CustomDatePicker
         mode="single"
-        initialView="month"
         value={selectedDate}
         showOutsideDays={false}
         onChange={handleDateSelect}

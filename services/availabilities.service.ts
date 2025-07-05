@@ -45,3 +45,14 @@ export async function createAvailabilities(
     throw error;
   }
 }
+
+export async function fetchAvailabilities(
+  payload: ICreateAvailabilityPayload
+): Promise<ITimeAvailability[] | null> {
+  try {
+    return ApiService.post<ITimeAvailability[]>(`/availabilities`, payload);
+  } catch (error) {
+    throw error;
+  }
+}
+ 

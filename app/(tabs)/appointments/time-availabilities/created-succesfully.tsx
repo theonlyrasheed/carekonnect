@@ -10,7 +10,7 @@ const AvailabilityCreatedSuccessfullyScreen = () => {
       successMesssageHeading="Successful"
       successMesssageBody="Your schedule has been saved successfully."
       buttonText="Go to Calendar"
-      nextFunc={() => router.replace(ApplicationRoutes.AUTH.SIGNIN)}
+      nextFunc={() => router.replace(ApplicationRoutes.TABS.APPOINTMENTS.CALENDAR)}
     />
   );
 };

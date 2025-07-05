@@ -1,10 +1,12 @@
 import { CartAndMenuIcons } from "@/components/global/Nav/CartAndMenu";
+import TopBarButtons from "@/components/molecules/Tabs/Home/TopBarButtons";
 import {
   TopLeftNavIcons,
   TopRightNavIcons,
 } from "@/components/navigation/TopNavIcons";
+import ApplicationRoutes from "@/config/routes";
 import { Colors } from "@/constants/Colors";
-import { Stack } from "expo-router";
+import { router, Stack } from "expo-router";
 import { StyleSheet } from "react-native";
 
 export default function AppointmentsLayout() {
@@ -14,6 +16,15 @@ export default function AppointmentsLayout() {
         headerShown: false,
         headerStyle: styles.headerStyle,
         headerTitleStyle: styles.headerTitleStyle,
+        headerLeft: () => <TopLeftNavIcons />,
+        headerRight: (props) => (
+          <TopBarButtons
+            isNotification
+            onPress={() => {
+              router.push(ApplicationRoutes.NOTIFICATIONS.INDEX);
+            }}
+          />
+        ),
       }}
     >
       <Stack.Screen
@@ -52,7 +63,7 @@ export default function AppointmentsLayout() {
         }}
       />
       <Stack.Screen
-        name="create/index"
+        name="time-availabilities"
         options={{
           title: "Schedule Appointment",
           headerTitleAlign: "center",
