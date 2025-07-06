@@ -6,63 +6,45 @@ import Entypo from "@expo/vector-icons/Entypo";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { Float } from "react-native/Libraries/Types/CodegenTypes";
 import InitialsAvatar from "@/components/global/InitialsAvatar";
+import { IPatient } from "@/interfaces/patient";
+import { getAgeFromBirthDate } from "@/utils/date";
 
 export interface Props {
-  imageUri: string;
-  firstName: string;
-  lastName: string;
-  specialization: string;
-  distance: Float | number | string;
-  starRating: Float | number;
   wrapperViewStyle?: ViewStyle;
+  patient: IPatient;
 }
 
-const DoctorsCardHorizontal = ({
-  imageUri,
-  firstName,
-  lastName,
-  specialization,
-  distance,
-  starRating,
-  wrapperViewStyle,
-}: Props) => {
+const ExpertCardLandscape = ({ patient, wrapperViewStyle }: Props) => {
   return (
     <View style={[styles.container, wrapperViewStyle]}>
-      {imageUri ? (
+      {patient?.profile?.avatarUrl ? (
         <Image
           source={{
-            uri: imageUri,
+            uri: patient?.profile?.avatarUrl,
           }}
           style={styles.image}
         />
       ) : (
-        <InitialsAvatar firstName={firstName} lastName={lastName} />
+        <InitialsAvatar
+          firstName={patient?.firstName}
+          lastName={patient?.lastName}
+        />
       )}
 
       <View style={styles.infoContainer}>
         <View style={styles.nameAndSpecialtyContainer}>
-          <Text style={styles.doctorName}>{`${firstName} ${lastName}`}</Text>
-          {specialization ? <View style={styles.specialtyContainer}>
-            <Text style={styles.specialty}>
-              {specialization || "Specialty N/A"}
-            </Text>
-          </View>: null}
+          <Text
+            style={styles.doctorName}
+          >{`${patient?.firstName} ${patient?.lastName}`}</Text>
+          <View style={styles.specialtyContainer}>
+            <Text style={styles.specialty}>{"Patient"}</Text>
+          </View>
         </View>
 
         <View style={styles.ratingAndDistanceContainer}>
           <View style={styles.iconAndFigureContainer}>
-            <Entypo name="star" size={12} color={Colors.GREEN.ELEVEN} />
-            <Text style={styles.distanceAndRatingText}>{starRating}</Text>
-          </View>
-
-          <View style={styles.iconAndFigureContainer}>
-            <MaterialIcons
-              name="location-pin"
-              size={12}
-              color={Colors.GREEN.ELEVEN}
-            />
             <Text style={styles.distanceAndRatingText}>
-              {distance}km from you
+              {patient?.gender}, {getAgeFromBirthDate(patient?.dob)} years
             </Text>
           </View>
         </View>
@@ -71,7 +53,7 @@ const DoctorsCardHorizontal = ({
   );
 };
 
-export default DoctorsCardHorizontal;
+export default ExpertCardLandscape;
 
 const styles = StyleSheet.create({
   container: {
@@ -126,5 +108,6 @@ const styles = StyleSheet.create({
   distanceAndRatingText: {
     ...TextStyles.BODY.SM,
     fontSize: 10,
+    textTransform: "capitalize",
   },
 });

@@ -2,7 +2,7 @@ import { StyleSheet, View, FlatList, RefreshControl } from "react-native";
 import React, { useCallback, useMemo, useState } from "react";
 import ExpertsCard from "@/components/molecules/Doctors/ExpertsCard";
 import { extractAndJoinValuesByKey } from "@/utils/general";
-import ApplicationRoutes from "@/config/routes";
+import ApplicationRoutes, { APP_ROUTES } from "@/config/routes";
 import { useQuery } from "@tanstack/react-query";
 import { fetchSearchItems } from "@/services/global.service";
 import { calculateDistance } from "@/utils/location";
@@ -16,9 +16,10 @@ import SearchInput from "@/components/global/Inputs/SearchInput";
 import { isTablet } from "@/utils/general";
 import { IDoctorUser } from "@/interfaces/doctors";
 import { TOP_SPECIALIST_ITEM_WIDTH } from "../Tabs/Home/TopSpecialists";
-import { fetchAllPatientsForASpecificDoctor } from "@/services/doctors.service";
 import { IUser } from "@/interfaces/user-account";
 import { useFocusEffect } from "expo-router";
+import { IPatient } from "@/interfaces/patient";
+import { fetchAllPatientsForASpecificDoctor } from "@/services/patients.service";
 
 interface PatientListProps {
   layout?: "horizontal" | "vertical";
@@ -53,14 +54,8 @@ const PatientsList = ({
   }, [layout, propNumColumns]);
 
   // Fetch all doctors (only if needed based on dataSource)
-  const {
-    data: doctorsData,
-    isPending: isLoadingDoctors,
-    isError: isDoctorsError,
-    error: doctorsError,
-    refetch: refetchDoctors,
-  } = useQuery({
-    queryKey: isAll ? ["search-all"] : ["doctors"],
+  const result = useQuery({
+    queryKey: isAll ? ["search-all"] : ["patients"],
     queryFn: () =>
       fetchAllPatientsForASpecificDoctor({
         limit: limit || 50,
@@ -68,23 +63,25 @@ const PatientsList = ({
     enabled: dataSource !== "search",
   });
 
+  console.log("Patients Data:", result?.data);
+
   // Fetch search results (only if needed based on dataSource and query)
-  const {
-    data: searchData,
-    isFetching: isSearching,
-    isError: isSearchError,
-    error: searchError,
-    refetch: refetchSearch,
-  } = useQuery({
-    queryKey: ["search", searchQuery],
-    queryFn: () => fetchSearchItems(searchQuery),
-    enabled: dataSource !== "all" && !!searchQuery.trim(),
-  });
+  // const {
+  //   data: searchData,
+  //   isFetching: isSearching,
+  //   isError: isSearchError,
+  //   error: searchError,
+  //   refetch: refetchSearch,
+  // } = useQuery({
+  //   queryKey: ["search", searchQuery],
+  //   queryFn: () => fetchSearchItems(searchQuery),
+  //   enabled: dataSource !== "all" && !!searchQuery.trim(),
+  // });
 
   const debouncedSearch = useCallback(
     debounce((query: string) => {
       if (query.trim() && dataSource !== "all") {
-        refetchSearch();
+        // refetchSearch();
       }
     }, 500),
     [dataSource]
@@ -100,13 +97,17 @@ const PatientsList = ({
   const onRefresh = async () => {
     setRefreshing(true);
     try {
-      const promises = [];
-      if (dataSource !== "search") promises.push(refetchDoctors());
-      if (dataSource !== "all" && searchQuery.trim()) {
-        promises.push(refetchSearch());
-      }
+      // const promises = [];
+      // if (dataSource !== "search") promises.push(result.refetch());
+      // if (dataSource !== "all" && searchQuery.trim()) {
+      //   promises.push(refetchSearch());
+      // }
 
-      await Promise.all(promises);
+      // await Promise.all(promises);
+
+      if (dataSource !== "search") {
+        await result.refetch();
+      }
     } catch (error) {
       console.error("Error refreshing data:", error);
     } finally {
@@ -117,34 +118,32 @@ const PatientsList = ({
   useFocusEffect(
     useCallback(() => {
       if (dataSource !== "search") {
-        refetchDoctors();
+        result.refetch();
       }
-    }, [refetchDoctors])
+    }, [result.refetch])
   );
 
   // data to show based on dataSource
-  const activeData = useMemo(() => {
-    if (dataSource === "search") {
-      return searchData?.doctor || [];
-    }
-    if (dataSource === "all") {
-      return doctorsData?.doctor || [];
-    }
-    // "both" case
-    return searchQuery.trim()
-      ? searchData?.doctor || []
-      : doctorsData?.doctor || [];
-  }, [dataSource, searchQuery, searchData, doctorsData]);
+  // const activeData = useMemo(() => {
+  //   if (dataSource === "search") {
+  //     return searchData?.doctor || [];
+  //   }
+  //   if (dataSource === "all") {
+  //     return doctorsData?.doctor || [];
+  //   }
+  //   // "both" case
+  //   return searchQuery.trim()
+  //     ? searchData?.doctor || []
+  //     : doctorsData?.doctor || [];
+  // }, [dataSource, searchQuery, searchData, doctorsData]);
 
-  const isLoading =
-    (dataSource !== "search" && isLoadingDoctors) ||
-    (dataSource !== "all" && searchQuery.trim() && isSearching);
+  const isLoading = dataSource !== "search" && result.isPending;
 
-  const isError =
-    (dataSource !== "search" && isDoctorsError) ||
-    (dataSource !== "all" && isSearchError);
+  const isError = dataSource !== "search" && result.isError;
+  //  ||
+  // (dataSource !== "all" && isSearchError);
 
-  const error = doctorsError || searchError;
+  const error = result?.error;
 
   const ListEmptyComponent = useMemo(() => {
     if (isLoading && !refreshing) {
@@ -160,7 +159,7 @@ const PatientsList = ({
       );
     }
 
-    if (!activeData?.length) {
+    if (!result.data?.length) {
       return (
         <EmptyFallback
           title={
@@ -181,7 +180,7 @@ const PatientsList = ({
   }, [
     isLoading,
     isError,
-    activeData,
+    result?.data,
     refreshing,
     error,
     dataSource,
@@ -197,16 +196,11 @@ const PatientsList = ({
       <ExpertsCard
         imageUri={item.doctorDetails?.avatarUrl || ""}
         name={`${item.firstName} ${item.lastName}`}
-        specialization={
-          extractAndJoinValuesByKey(
-            item.doctorDetails?.specializations,
-            "name"
-          ) || "Doctor"
-        }
+        specialization={"Patient"}
         starRating={item.doctorDetails?.rating || 0}
         distance={calculateDistance(user as IUser, item)}
         href={{
-          pathname: ApplicationRoutes.DOCTORS.DOCTOR_DETAILS,
+          pathname: APP_ROUTES.PATIENTS.PATIENT_DETAILS,
           params: { id: item.id },
         }}
         containerStyles={
@@ -231,7 +225,7 @@ const PatientsList = ({
       )}
       {layout === "horizontal" ? (
         <FlatList
-          data={activeData}
+          data={result.data as IPatient[]}
           horizontal
           pagingEnabled
           snapToInterval={TOP_SPECIALIST_ITEM_WIDTH + SPACING}
@@ -248,7 +242,7 @@ const PatientsList = ({
         />
       ) : (
         <FlatList
-          data={activeData}
+          data={result.data as IPatient[]}
           numColumns={numColumns}
           key={`vertical-${numColumns}`}
           renderItem={renderDoctorItem}

@@ -1,4 +1,10 @@
-import { View, Text, FlatList, StyleSheet } from "react-native";
+import {
+  View,
+  Text,
+  FlatList,
+  StyleSheet,
+  TouchableOpacity,
+} from "react-native";
 import React from "react";
 import NavIconContainer from "@/components/molecules/NavIconContainer";
 import { ISpecialization } from "@/interfaces/doctors";
@@ -6,42 +12,43 @@ import StethoscopeIcon from "@/assets/icons/Stethoscope";
 import { isTablet } from "@/utils/general";
 
 interface IProps {
-  specialties: ISpecialization[];
+  specialties: { name: string; icon: any; route: string }[];
 }
 
 const Specializations = (props: IProps) => {
   const numColumns = isTablet() ? 7 : 4;
   return (
-    <FlatList
-      data={props.specialties}
-      keyExtractor={(item, index) => String(index)}
-      renderItem={({ item, index }) => (
-        <View style={styles.itemContainer}>
-          <View style={styles.iconWrapper}>
-            <NavIconContainer
-              isActive
-              SvgIcon={<StethoscopeIcon />}
-              title={item.name}
-              style={styles.iconContainer}
-            />
+    <View style={styles.container}>
+      <View style={styles.gridContainer}>
+        {props.specialties.map((item, index) => (
+          <View key={index} style={styles.itemContainer}>
+            <TouchableOpacity style={styles.iconWrapper}>
+              <NavIconContainer
+                isActive
+                SvgIcon={<item.icon />}
+                title={item.name}
+                style={styles.iconContainer}
+              />
+            </TouchableOpacity>
+            <Text style={styles.itemText}>{item.name}</Text>
           </View>
-          <Text style={styles.itemText}>{item.name}</Text>
-        </View>
-      )}
-      numColumns={numColumns}
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles.columnWrapperStyle}
-      ListFooterComponent={<View style={{ height: 20 }} />}
-    />
+        ))}
+      </View>
+      <View style={{ height: 20 }} />
+    </View>
   );
 };
 
 export default Specializations;
 
 const styles = StyleSheet.create({
-  columnWrapperStyle: {
+  container: {
+    flex: 1,
   },
-  
+  gridContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+  },
   iconWrapper: {
     alignItems: "center",
   },

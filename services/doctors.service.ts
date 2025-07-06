@@ -61,15 +61,9 @@ export async function fetchSpecializations(): Promise<
   }
 }
 
-export async function fetchAllPatientsForASpecificDoctor({
-  limit,
-}: {
-  limit: number;
-}): Promise<IPatient[] | null> {
-  const params = new URLSearchParams();
-  params.append("limit", limit.toString());
+export async function fetchDoctorStats() {
   try {
-    return ApiService.get<IPatient[]>(`dashboard/doctor/patients?${params.toString()}`);
+    return ApiService.get(`/stats/doctors`);
   } catch (error) {
     throw error;
   }

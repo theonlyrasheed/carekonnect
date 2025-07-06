@@ -18,8 +18,8 @@ import { fetchTopSpecialist } from "@/services/global.service";
 import { calculateDistance } from "@/utils/location";
 import useAuthStore from "@/store/zustand/auth.zustand";
 import { IUser } from "@/interfaces/user-account";
-import { fetchAllPatientsForASpecificDoctor } from "@/services/doctors.service";
 import { IPatient } from "@/interfaces/patient";
+import { fetchAllPatientsForASpecificDoctor } from "@/services/patients.service";
 
 export const TOP_SPECIALIST_ITEM_WIDTH = isTablet() ? 160 : 130;
 const SPACING = 10;
@@ -57,7 +57,7 @@ const Patients = () => {
         starRating={0}
         distance={0}
         href={{
-          pathname: APP_ROUTES.PATIENTS.ALL_PATIENTS,
+          pathname: APP_ROUTES.PATIENTS.PATIENT_DETAILS,
           params: { id: item.id },
         }}
         containerStyles={styles.cardContainer}
@@ -70,7 +70,7 @@ const Patients = () => {
       sectionTitle={result?.data ? "Patients" : ""}
       link={{
         text: result?.data ? "View All" : "",
-        href: ApplicationRoutes.DOCTORS.ALL_DOCTORS,
+        href: APP_ROUTES.PATIENTS.ALL_PATIENTS,
       }}
     >
       <View style={{ alignItems: "flex-start" }}>

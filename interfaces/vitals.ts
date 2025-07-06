@@ -11,5 +11,7 @@ export interface IVital {
     heightUnit: string;
     notes: string;
     meta: Record<string, any>;
+    createdAt: string;
+    updatedAt: string;
   }
   

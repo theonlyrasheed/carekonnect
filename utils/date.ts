@@ -106,3 +106,10 @@ export function timeAgo(timestamp: string) {
 
   return 'just now';
 }
+
+export const getAgeFromBirthDate = (birthDate: string) => {
+  const birth = DateTime.fromISO(birthDate);
+  const today = DateTime.now();
+  
+  return today.year - birth.year - (today.month < birth.month || (today.month === birth.month && today.day < birth.day) ? 1 : 0);
+}

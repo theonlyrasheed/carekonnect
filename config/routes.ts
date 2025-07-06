@@ -222,7 +222,7 @@ export const APP_ROUTES = {
   },
   PATIENTS: {
     INDEX: "/(tabs)/home/patients",
-    PATIENT_DETAILS: "/(tabs)/appointments/time-availabilities/home/patients/[id]",
+    PATIENT_DETAILS: "/(tabs)/home/patients/[id]",
     ALL_PATIENTS: "/(tabs)/home/patients/all",
   }
 } as const;
