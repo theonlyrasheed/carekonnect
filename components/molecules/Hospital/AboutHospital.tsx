@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 import React from "react";
 import { Colors } from "@/constants/Colors";
 import ScreenSection from "@/components/global/ScreenSection";
-import Specializations from "@/components/organisms/Doctors/Specializations";
+import Specializations from "@/components/organisms/Patients/Specializations";
 import Department from "@/components/atoms/Hospital/Department";
 import ApplicationRoutes from "@/config/routes";
 import ExpertsCard from "../Doctors/ExpertsCard";

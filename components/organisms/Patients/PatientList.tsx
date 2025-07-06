@@ -14,7 +14,7 @@ import Spacer from "@/components/global/Spacer";
 import { debounce } from "lodash";
 import SearchInput from "@/components/global/Inputs/SearchInput";
 import { isTablet } from "@/utils/general";
-import { IDoctorUser } from "@/interfaces/doctors";
+// import { IDoctorUser } from "@/interfaces/doctors";
 import { TOP_SPECIALIST_ITEM_WIDTH } from "../Tabs/Home/TopSpecialists";
 import { IUser } from "@/interfaces/user-account";
 import { useFocusEffect } from "expo-router";
@@ -187,17 +187,17 @@ const PatientsList = ({
     searchQuery,
   ]);
 
-  const renderDoctorItem = ({ item }: { item: IDoctorUser }) => (
+  const renderDoctorItem = ({ item }: { item: IPatient }) => (
     <View
       style={
         layout === "horizontal" ? styles.horizontalItem : styles.verticalItem
       }
     >
       <ExpertsCard
-        imageUri={item.doctorDetails?.avatarUrl || ""}
+        imageUri={item.profile?.avatarUrl || ""}
         name={`${item.firstName} ${item.lastName}`}
         specialization={"Patient"}
-        starRating={item.doctorDetails?.rating || 0}
+        starRating={item?.profile?.rating || 0}
         distance={calculateDistance(user as IUser, item)}
         href={{
           pathname: APP_ROUTES.PATIENTS.PATIENT_DETAILS,
@@ -225,7 +225,7 @@ const PatientsList = ({
       )}
       {layout === "horizontal" ? (
         <FlatList
-          data={result.data as IPatient[]}
+          data={result.data}
           horizontal
           pagingEnabled
           snapToInterval={TOP_SPECIALIST_ITEM_WIDTH + SPACING}
@@ -242,7 +242,7 @@ const PatientsList = ({
         />
       ) : (
         <FlatList
-          data={result.data as IPatient[]}
+          data={result.data}
           numColumns={numColumns}
           key={`vertical-${numColumns}`}
           renderItem={renderDoctorItem}

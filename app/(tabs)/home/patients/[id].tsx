@@ -10,7 +10,7 @@ import React, { useState } from "react";
 import DoctorsCardHorizontal from "@/components/molecules/Doctors/ExpertCardLandscape";
 import { router, useLocalSearchParams } from "expo-router";
 import RateCard from "@/components/molecules/Doctors/RateCard";
-import AboutDoctor from "@/components/organisms/Doctors/About";
+// import AboutDoctor from "@/components/organisms/Patients/About";
 import CustomSafeArea from "@/components/CustomSafeArea";
 import TopNavigation from "@/components/navigation/TopNavTabs";
 import Button from "@/components/global/Button";
@@ -51,8 +51,8 @@ import useReview from "@/hooks/useReview";
 import { fetchPatientDetailsById } from "@/services/patients.service";
 import ExpertCardLandscape from "@/components/molecules/Doctors/ExpertCardLandscape";
 import PatientVitals from "@/components/molecules/Doctors/PatientVitals";
-import Specializations from "@/components/organisms/Doctors/Specializations";
 import { patientRecords } from "@/store/patient/records";
+import Specializations from "@/components/organisms/Patients/Specializations";
 
 enum TABS {
   ABOUT = "About",
@@ -72,9 +72,6 @@ const DoctorProfileScreen = () => {
     enabled: !!id,
   });
 
-  console.log("id:", id);
-
-  console.log("Patient Details:", result?.data);
 
   const onRefresh = () => {
     setIsRefreshing(true);

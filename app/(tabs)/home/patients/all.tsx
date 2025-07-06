@@ -6,7 +6,7 @@ import Spacer from "@/components/global/Spacer";
 import { isTablet } from "@/utils/general";
 // import DoctorsList from "@/components/organisms/Doctors/PatientList";
 import SearchInput from "@/components/global/Inputs/SearchInput";
-import PatientsList from "@/components/organisms/Doctors/PatientList";
+import PatientsList from "@/components/organisms/Patients/PatientList";
 
 export enum TABS {
   ALL_PATIENTS = "all",
