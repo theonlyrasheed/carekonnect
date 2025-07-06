@@ -2,11 +2,12 @@ import { StyleSheet, Text, View } from "react-native";
 import React, { useState } from "react";
 import ScreenSection from "@/components/global/ScreenSection";
 import HospitalSearchResults from "@/components/molecules/Search/HospitalSearchResults";
-import DoctorsList from "../Doctors/DoctorsList";
+import DoctorsList from "../Doctors/PatientList";
 import { useLocalSearchParams } from "expo-router";
 import PharmaciesAndSearch from "../Appointments/Prescriptions/PharmaciesAndSearch";
 import LabsAndSearch from "../Appointments/Lab-tests/LabsAndSearch";
 import { searchCategory } from "@/components/global/Inputs/SearchInput";
+import PatientsList from "../Doctors/PatientList";
 
 const SearchResults = () => {
   const globalSearch = useLocalSearchParams();
@@ -27,7 +28,7 @@ const SearchResults = () => {
     <View style={styles.container}>
       {(!category || category?.category === "doctors") && (
         <ScreenSection sectionTitle="Doctors">
-          <DoctorsList
+          <PatientsList
             layout={layout}
             dataSource="search"
             showSearch={false}

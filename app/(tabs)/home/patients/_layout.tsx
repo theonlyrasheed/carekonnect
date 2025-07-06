@@ -8,43 +8,18 @@ import {
 } from "@/components/navigation/TopNavIcons";
 import { Colors } from "@/constants/Colors";
 
-const DoctorsLayout = () => {
+const PatientsLayout = () => {
   return (
     <Stack
-      initialRouteName="overview"
+      // initialRouteName="overview"
       screenOptions={{
         headerTitleAlign: "left",
       }}
     >
       <Stack.Screen
-        name="overview"
-        options={{
-          title: "Doctors",
-          headerTitleAlign: "left",
-          headerStyle: styles.headerStyle,
-          headerTitleStyle: styles.headerTitleStyle,
-          headerLeft: () => <TopLeftNavIcons />,
-          headerRight: () => <CartAndHamburgerTopRightIcons />,
-        }}
-      />
-
-      <Stack.Screen
-        name="specializations"
-        options={{
-          // headerShown: false,
-          title: "Doctors",
-          // headerTitleAlign: "left",
-          headerStyle: styles.headerStyle,
-          headerTitleStyle: styles.headerTitleStyle,
-          headerLeft: () => <TopLeftNavIcons />,
-          headerRight: () => <CartAndHamburgerTopRightIcons />,
-        }}
-      />
-
-      <Stack.Screen
         name="all"
         options={{
-          title: "Doctors",
+          title: "Patients",
           headerStyle: styles.headerStyle,
           headerTitleStyle: styles.headerTitleStyle,
           headerLeft: () => <TopLeftNavIcons />,
@@ -54,7 +29,7 @@ const DoctorsLayout = () => {
       <Stack.Screen
         name="[id]"
         options={{
-          title: "Doctor's Profile",
+          title: "Patient's Profile",
           headerStyle: styles.headerStyle,
           headerTitleStyle: styles.headerTitleStyle,
           headerLeft: () => <TopLeftNavIcons />,
@@ -77,7 +52,7 @@ const DoctorsLayout = () => {
   );
 };
 
-export default DoctorsLayout;
+export default PatientsLayout;
 
 const styles = StyleSheet.create({
   headerStyle: {

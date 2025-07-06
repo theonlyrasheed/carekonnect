@@ -13,7 +13,7 @@ export default function AppointmentsLayout() {
   return (
     <Stack
       screenOptions={{
-        headerShown: false,
+        // headerShown: true,
         headerStyle: styles.headerStyle,
         headerTitleStyle: styles.headerTitleStyle,
         headerLeft: () => <TopLeftNavIcons />,
@@ -65,6 +65,7 @@ export default function AppointmentsLayout() {
       <Stack.Screen
         name="time-availabilities"
         options={{
+          // headerShown: false,
           title: "Schedule Appointment",
           headerTitleAlign: "center",
           headerStyle: styles.headerStyle,

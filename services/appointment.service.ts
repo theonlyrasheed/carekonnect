@@ -37,7 +37,7 @@ export async function fetchMyAppointments(params?: {
   try {
     loader.noHttp();
     return ApiService.get<IPagination<IAppointmentApi>>(
-      `/appointments/my`,
+      `/dashboard/appointments`,
       params,
     );
   } catch (error) {

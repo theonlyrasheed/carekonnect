@@ -9,6 +9,7 @@ import { useUser } from "@/hooks/useUser";
 import RateCard from "@/components/molecules/Doctors/RateCard";
 import DoctorStats from "@/components/organisms/Tabs/Home/Stats";
 import HomeCalendar from "@/components/organisms/Tabs/Home/Calendar";
+import Patients from "@/components/organisms/Tabs/Home/Patients";
 
 const HomeTemplate = () => {
   const { user } = useUser();
@@ -19,7 +20,7 @@ const HomeTemplate = () => {
         <DoctorStats />
         <HomeCalendar />
         <NewAppointments />
-        <TopSpecialists />
+        <Patients />
       </View>
     </View>
   );
@@ -37,7 +38,7 @@ const styles = StyleSheet.create({
     // backgroundColor: 'red'
   },
   sectionsContainer: {
-    gap: 32,
-    alignItems: "center",
+    // gap: 32,
+    // alignItems: "center",
   },
 });

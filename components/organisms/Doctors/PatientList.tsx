@@ -16,11 +16,11 @@ import SearchInput from "@/components/global/Inputs/SearchInput";
 import { isTablet } from "@/utils/general";
 import { IDoctorUser } from "@/interfaces/doctors";
 import { TOP_SPECIALIST_ITEM_WIDTH } from "../Tabs/Home/TopSpecialists";
-import { fetchAllDoctors } from "@/services/doctors.service";
+import { fetchAllPatientsForASpecificDoctor } from "@/services/doctors.service";
 import { IUser } from "@/interfaces/user-account";
 import { useFocusEffect } from "expo-router";
 
-interface DoctorsListProps {
+interface PatientListProps {
   layout?: "horizontal" | "vertical";
   searchQuery?: string;
   onSearchQueryChange?: (text: string) => void;
@@ -33,7 +33,7 @@ interface DoctorsListProps {
 
 const SPACING = 10;
 
-const DoctorsList = ({
+const PatientsList = ({
   layout = "vertical",
   searchQuery = "",
   onSearchQueryChange,
@@ -42,7 +42,7 @@ const DoctorsList = ({
   dataSource = "both",
   limit,
   isAll,
-}: DoctorsListProps) => {
+}: PatientListProps) => {
   const user = useAuthStore((state) => state.currentUser);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -62,9 +62,8 @@ const DoctorsList = ({
   } = useQuery({
     queryKey: isAll ? ["search-all"] : ["doctors"],
     queryFn: () =>
-      fetchAllDoctors({
+      fetchAllPatientsForASpecificDoctor({
         limit: limit || 50,
-        userType: isAll ? undefined : "doctor",
       }),
     enabled: dataSource !== "search",
   });
@@ -88,7 +87,7 @@ const DoctorsList = ({
         refetchSearch();
       }
     }, 500),
-    [dataSource],
+    [dataSource]
   );
 
   const handleSearchChange = (text: string) => {
@@ -120,7 +119,7 @@ const DoctorsList = ({
       if (dataSource !== "search") {
         refetchDoctors();
       }
-    }, [refetchDoctors]),
+    }, [refetchDoctors])
   );
 
   // data to show based on dataSource
@@ -166,12 +165,12 @@ const DoctorsList = ({
         <EmptyFallback
           title={
             dataSource !== "search" || !searchQuery
-              ? "No Doctors Available"
-              : `No Doctors Found for "${searchQuery}"`
+              ? "No Patients Available"
+              : `No Patients Found for "${searchQuery}"`
           }
           message={
             dataSource !== "search"
-              ? "We couldn't find any doctors at the moment. Try searching again or check back later."
+              ? "We couldn't find any Patients at the moment. Try searching again or check back later."
               : "Try a different search term"
           }
         />
@@ -201,7 +200,7 @@ const DoctorsList = ({
         specialization={
           extractAndJoinValuesByKey(
             item.doctorDetails?.specializations,
-            "name",
+            "name"
           ) || "Doctor"
         }
         starRating={item.doctorDetails?.rating || 0}
@@ -305,4 +304,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default DoctorsList;
+export default PatientsList;

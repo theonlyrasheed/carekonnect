@@ -12,15 +12,6 @@ const CalendarScreen = () => {
         // value={selectedDate}
         showOutsideDays={false}
         minDate={new Date()}
-        customStyles={{
-          selected: {
-            backgroundColor: Colors.GREEN.ELEVEN,
-            borderRadius: 8,
-          },
-          selected_label: {
-            color: Colors.light.white,
-          },
-        }}
       />
     </View>
   );

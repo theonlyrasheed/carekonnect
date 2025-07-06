@@ -28,24 +28,24 @@ export const accountSettingsData: IAccountSettingsData[] = [
         icon: PersonIcon,
         link: ApplicationRoutes.SETTINGS.PROFILE,
       },
-      {
-        title: "Emergency Contact",
-        description: "Add Emergency Contact here",
-        link: ApplicationRoutes.SETTINGS.EMERGENCY_CONTACT,
-        icon: PhoneCallIcon,
-      },
-      {
-        title: "HMO Provider",
-        description: "HMO Provider",
-        link: ApplicationRoutes.SETTINGS.HMO_PROVIDER,
-        icon: CommandIcon,
-      },
-      {
-        title: "Vitals",
-        description: "Update your Vitals here",
-        link: ApplicationRoutes.SETTINGS.VITALS,
-        icon: CommandIcon,
-      },
+      // {
+      //   title: "Emergency Contact",
+      //   description: "Add Emergency Contact here",
+      //   link: ApplicationRoutes.SETTINGS.EMERGENCY_CONTACT,
+      //   icon: PhoneCallIcon,
+      // },
+      // {
+      //   title: "HMO Provider",
+      //   description: "HMO Provider",
+      //   link: ApplicationRoutes.SETTINGS.HMO_PROVIDER,
+      //   icon: CommandIcon,
+      // },
+      // {
+      //   title: "Vitals",
+      //   description: "Update your Vitals here",
+      //   link: ApplicationRoutes.SETTINGS.VITALS,
+      //   icon: CommandIcon,
+      // },
     ],
   },
 
@@ -67,23 +67,23 @@ export const accountSettingsData: IAccountSettingsData[] = [
     ],
   },
 
-  {
-    title: "HISTORY",
-    data: [
-      {
-        title: "Lab History",
-        description: "View details of your lab tests",
-        link: ApplicationRoutes.SETTINGS.LAB_HISTORY,
-        icon: LabIcon,
-      },
-      {
-        title: "Prescription History",
-        description: "Access records of your prescribed medications",
-        link: ApplicationRoutes.SETTINGS.PRESCRIPTION_HISTORY,
-        icon: PhoneCallIcon,
-      },
-    ],
-  },
+  // {
+  //   title: "HISTORY",
+  //   data: [
+  //     {
+  //       title: "Lab History",
+  //       description: "View details of your lab tests",
+  //       link: ApplicationRoutes.SETTINGS.LAB_HISTORY,
+  //       icon: LabIcon,
+  //     },
+  //     {
+  //       title: "Prescription History",
+  //       description: "Access records of your prescribed medications",
+  //       link: ApplicationRoutes.SETTINGS.PRESCRIPTION_HISTORY,
+  //       icon: PhoneCallIcon,
+  //     },
+  //   ],
+  // },
 
   {
     title: "OTHER",

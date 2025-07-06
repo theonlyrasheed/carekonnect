@@ -14,22 +14,13 @@ const CreateAppointmentLayout = () => {
       <Stack.Screen
         name="index"
         options={{
+          headerShown: false,
           title: "Schedule Appointment",
           headerTitleAlign: "center",
           headerStyle: styles.headerStyle,
           headerTitleStyle: styles.headerTitleStyle,
-          // headerLeft: () => <TopLeftNavIcons />,
-          // headerRight: (props) => (
-          //   <TopBarButtons
-          //     isNotification
-          //     onPress={() => {
-          //       router.push(ApplicationRoutes.NOTIFICATIONS.INDEX);
-          //     }}
-          //   />
-          // ),
         }}
       />
-      {/* app/(tabs)/appointments/time-availabilities */}
       <Stack.Screen
         name="calendar"
         options={{

@@ -4,23 +4,22 @@ import CustomSafeArea from "@/components/CustomSafeArea";
 import TopNavigation from "@/components/navigation/TopNavTabs";
 import Spacer from "@/components/global/Spacer";
 import { isTablet } from "@/utils/general";
-import DoctorsList from "@/components/organisms/Doctors/DoctorsList";
+// import DoctorsList from "@/components/organisms/Doctors/PatientList";
 import SearchInput from "@/components/global/Inputs/SearchInput";
+import PatientsList from "@/components/organisms/Doctors/PatientList";
 
 export enum TABS {
-  ALL_DOCTORS = "all",
-  MOST_VISITED = "most_visited",
+  ALL_PATIENTS = "all",
   RECENT = "recent",
 }
 
 export const TAB_LABELS = {
-  [TABS.ALL_DOCTORS]: "All Doctors",
-  [TABS.MOST_VISITED]: "Most Visited",
+  [TABS.ALL_PATIENTS]: "All Patients",
   [TABS.RECENT]: "Recent",
 };
 
 const AllDoctorsScreen = () => {
-  const [activeTab, setActiveTab] = useState<TABS>(TABS.ALL_DOCTORS);
+  const [activeTab, setActiveTab] = useState<TABS>(TABS.ALL_PATIENTS);
   const [searchQuery, setSearchQuery] = useState("");
 
   const handleSearchChange = (text: string) => {
@@ -38,7 +37,7 @@ const AllDoctorsScreen = () => {
                 ? { ...styles.searchInput, ...styles.tabletSearchInput }
                 : styles.searchInput
             }
-            placeholder="Search for Doctors"
+            placeholder="Search for Patients"
             onChange={handleSearchChange}
             value={searchQuery}
           />
@@ -58,7 +57,7 @@ const AllDoctorsScreen = () => {
         >
           <View style={{ marginBottom: 10 }} />
         </TopNavigation>
-        <DoctorsList
+        <PatientsList
           layout="vertical"
           showSearch={false}
           searchQuery={searchQuery}

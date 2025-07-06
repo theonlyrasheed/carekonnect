@@ -212,3 +212,17 @@ const ApplicationRoutes = {
 } as const;
 
 export default ApplicationRoutes;
+
+
+export const APP_ROUTES = {
+  APPOINTMENTS: {
+    INDEX: "/(tabs)/appointments",
+    CREATE: "/(tabs)/appointments/create",
+    APPOINTMENT_DETAILS: "/(tabs)/appointments/[id]",
+  },
+  PATIENTS: {
+    INDEX: "/(tabs)/home/patients",
+    PATIENT_DETAILS: "/(tabs)/appointments/time-availabilities/home/patients/[id]",
+    ALL_PATIENTS: "/(tabs)/home/patients/all",
+  }
+} as const;

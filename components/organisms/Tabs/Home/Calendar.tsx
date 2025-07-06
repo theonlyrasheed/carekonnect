@@ -171,69 +171,6 @@ const HomeCalendar = () => {
             onChange={handleDateSelect}
             minDate={new Date()}
             enabledDates={isDateAvailable}
-            customStyles={{
-              selected: {
-                backgroundColor: Colors.GREEN.ELEVEN,
-                borderRadius: 8,
-              },
-              selected_label: {
-                color: Colors.light.white,
-                fontWeight: "600",
-              },
-              today: {
-                borderColor: Colors.GREEN.ELEVEN,
-                borderWidth: 1,
-              },
-              today_label: {
-                color: Colors.OTHERS.DARK_CHARCOAL,
-                fontWeight: "500",
-              },
-              disabled: {
-                // backgroundColor: "transparent",
-                // opacity: 0.3,
-              },
-              disabled_label: {
-                color: "#999",
-              },
-
-              // Style for weekday headers
-              weekdays: {
-                backgroundColor: "transparent",
-                color: "red",
-              },
-              weekdays_label: {
-                // color: Colors.OTHERS.DARK_CHARCOAL,
-                color: "red",
-                fontWeight: "500",
-                fontSize: 14,
-              },
-              // Style for regular day labels - This should make all day text visible
-              day_label: {
-                color: Colors.OTHERS.DARK_CHARCOAL,
-                fontWeight: "400",
-                fontSize: 16,
-              },
-              // Style for the calendar container
-              calendar: {
-                backgroundColor: "transparent",
-              },
-              // Style for available days with appointments (add dots indicator)
-              day: (date: any) => {
-                const hasAppointments =
-                  getAppointmentCountForDate(date.date) > 0 &&
-                  isDateAvailable(date.date);
-                return {
-                  position: "relative",
-                  backgroundColor: "transparent",
-                  ...(hasAppointments
-                    ? {
-                        color: "red",
-                        // Container for the day with dots
-                      }
-                    : {}),
-                };
-              },
-            }}
             showOutsideDays={false}
             hideHeader={false}
             containerHeight={350}
@@ -295,7 +232,7 @@ const HomeCalendar = () => {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    // flex: 1,
   },
   header: {
     padding: 20,

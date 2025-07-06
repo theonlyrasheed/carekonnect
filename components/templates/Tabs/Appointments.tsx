@@ -46,7 +46,7 @@ const AppointmentsTemplate = () => {
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         tabs={tabs}
-        appointments={(appointments.data as any)?.data as any}
+        appointments={appointments.data?.data as any}
         refresh={refreshControl as any}
       />
     </View>

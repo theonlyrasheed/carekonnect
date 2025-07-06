@@ -46,6 +46,8 @@ const AppointmentsTemplate = () => {
     queryFn: async (input) => fetchMyAppointments(input.queryKey?.[1] as any),
   });
 
+  console.log("Appointments data:", appointments?.data);
+
   const onRefresh = async () => {
     try {
       await appointments.refetch();

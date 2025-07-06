@@ -18,6 +18,7 @@ import { fetchTopSpecialist } from "@/services/global.service";
 import { calculateDistance } from "@/utils/location";
 import useAuthStore from "@/store/zustand/auth.zustand";
 import { IUser } from "@/interfaces/user-account";
+import { fetchAllPatientsForASpecificDoctor } from "@/services/doctors.service";
 
 export const TOP_SPECIALIST_ITEM_WIDTH = isTablet() ? 160 : 130;
 const SPACING = 10;
@@ -29,10 +30,11 @@ const TopSpecialists = () => {
   // const [loading, setLoading] = useState(false);
 
   const topSpecialistsQuery = useQuery({
-    queryKey: ["top-specialists"],
-    // queryFn: () => homeService.getTopSpecialists(),
-    queryFn: fetchTopSpecialist,
+    queryKey: ["patients-for-doctor"],
+    queryFn: fetchAllPatientsForASpecificDoctor,
   });
+
+  console.log("Top Specialists Data:", topSpecialistsQuery?.data);
 
   const handleScroll = (event: any) => {
     const offsetX = event.nativeEvent.contentOffset.x;

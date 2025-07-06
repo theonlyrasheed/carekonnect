@@ -14,6 +14,7 @@ import Button from "@/components/global/Button";
 import { extractServerErrorMessage } from "@/utils/general";
 import ApplicationRoutes from "@/config/routes";
 import { router } from "expo-router";
+import { ScrollView, StyleSheet } from "react-native";
 
 const CreateAppointScreen = () => {
   const [selectedDuration, setSelectedDuration] = React.useState(0);
@@ -85,38 +86,37 @@ const CreateAppointScreen = () => {
 
   return (
     <CustomSafeArea removeTopSpacing>
-      <Spacer space={30} />
-      <CustomDatePicker
-        mode="single"
-        value={selectedDate}
-        showOutsideDays={false}
-        onChange={handleDateSelect}
-        minDate={new Date()}
-        customStyles={{
-          selected: {
-            backgroundColor: Colors.GREEN.ELEVEN,
-            borderRadius: 8,
-          },
-          selected_label: {
-            color: Colors.light.white,
-          },
-        }}
-      />
-      {selectedDate && (
-        <AppointmentDuration
-          selectedDuration={selectedDuration}
-          setSelectedDuration={setSelectedDuration}
+      <ScrollView style={styles.container}>
+        <Spacer space={30} />
+        <CustomDatePicker
+          mode="single"
+          value={selectedDate}
+          showOutsideDays={false}
+          onChange={handleDateSelect}
+          minDate={new Date()}
         />
-      )}
+        {selectedDate && (
+          <AppointmentDuration
+            selectedDuration={selectedDuration}
+            setSelectedDuration={setSelectedDuration}
+          />
+        )}
 
-      <Button
-        text="Save Availability"
-        onPress={getPayload}
-        disabled={!selectedDate || !selectedDuration}
-        loading={mutation.isPending}
-      />
+        <Button
+          text="Save Availability"
+          onPress={getPayload}
+          disabled={!selectedDate || !selectedDuration}
+          loading={mutation.isPending}
+        />
+      </ScrollView>
     </CustomSafeArea>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    padding: 20,
+  },
+});
 
 export default CreateAppointScreen;

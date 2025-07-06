@@ -7,10 +7,13 @@ import {
 } from "@/interfaces/doctors";
 import { IPaginationMeta, IServices } from "@/interfaces/general";
 import { IAppointment, IAppointmentSlot } from "@/interfaces/appointments";
+import { IPatient } from "@/interfaces/patient";
 
-export async function fetchAllDoctors(params?: Record<any, any>): Promise<{doctor: IDoctorUser[]} | null> {
+export async function fetchAllDoctors(
+  params?: Record<any, any>
+): Promise<{ doctor: IDoctorUser[] } | null> {
   try {
-    return ApiService.get<{doctor: IDoctorUser[]}>("/doctors", params);
+    return ApiService.get<{ doctor: IDoctorUser[] }>("/doctors", params);
   } catch (error) {
     throw error;
   }
@@ -53,6 +56,20 @@ export async function fetchSpecializations(): Promise<
 > {
   try {
     return ApiService.get<ISpecialization[]>(`/enums/specializations`);
+  } catch (error) {
+    throw error;
+  }
+}
+
+export async function fetchAllPatientsForASpecificDoctor({
+  limit,
+}: {
+  limit: number;
+}): Promise<IPatient[] | null> {
+  const params = new URLSearchParams();
+  params.append("limit", limit.toString());
+  try {
+    return ApiService.get<IPatient[]>(`dashboard/doctor/patients?${params.toString()}`);
   } catch (error) {
     throw error;
   }

@@ -33,6 +33,12 @@ const HomeLayout = () => {
           headerShown: false,
         }}
       />
+      <Stack.Screen
+        name="patients"
+        options={{
+          headerShown: false,
+        }}
+      />
     </Stack>
   );
 };
