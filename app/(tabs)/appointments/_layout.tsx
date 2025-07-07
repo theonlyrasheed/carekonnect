@@ -13,7 +13,6 @@ export default function AppointmentsLayout() {
   return (
     <Stack
       screenOptions={{
-        // headerShown: true,
         headerStyle: styles.headerStyle,
         headerTitleStyle: styles.headerTitleStyle,
         headerLeft: () => <TopLeftNavIcons />,
@@ -37,18 +36,14 @@ export default function AppointmentsLayout() {
           headerRight: () => <CartAndMenuIcons />,
         }}
       />
-      {/* <Stack.Screen
-            name="[id]"
-            options={{
-                headerShown: true,
-                title: "Appointment Details",
-                headerTitleAlign:'center',
-                headerStyle: styles.headerStyle,
-                headerTitleStyle: styles.headerTitleStyle,
-                headerLeft: TopLeftNavIcons,
-                headerRight: () => <TopRightNavIcons />,
-            }}
-            /> */}
+      <Stack.Screen
+        name="[id]"
+        options={{
+          headerShown: true,
+          title: "Appointment Details",
+          headerTitleAlign: "center",
+        }}
+      />
 
       <Stack.Screen
         name="review-success"

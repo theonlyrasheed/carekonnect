@@ -29,6 +29,7 @@ import SelectDate from "@/components/molecules/Doctors/SelectDate";
 import RescheduleAppointment from "@/components/organisms/Appointments/RescheduleAppointment";
 import FullScreenLoader from "@/components/global/Loader/FullScreenLoader";
 import { IAppointmentStatus } from "@/interfaces/appointments";
+import CancelAppointment from "@/components/organisms/Appointments/CancelAppointment";
 
 const { width } = Dimensions.get("window");
 
@@ -36,6 +37,8 @@ const AppointmentDetails = () => {
   const globalSearch = useLocalSearchParams();
   const [id, setId] = React.useState(globalSearch?.id);
   const [reschedule, setReschedule] = React.useState(false);
+  const [openCancelAppointmentModal, setOpenCancelAppointmentModal] =
+    React.useState(false);
 
   const appointment = useQuery({
     queryKey: ["fetchAppointmentById:" + id],
@@ -76,6 +79,10 @@ const AppointmentDetails = () => {
       >
         {appointment?.data && (
           <>
+            <CancelAppointment
+              openModal={openCancelAppointmentModal}
+              setOpenModal={setOpenCancelAppointmentModal}
+            />
             <View style={styles.container}>
               <AppointmentDetailsTemplate
                 {...appointment.data}
@@ -119,7 +126,19 @@ const AppointmentDetails = () => {
             {!reschedule && status?.toLowerCase() === "upcoming" && (
               <View style={{ padding: 20 }}>
                 <Button
+                  text="Accept"
+                  onPress={() => setReschedule(false)}
+                  extraStyles={[
+                    styles.button,
+                    {
+                      marginBottom: 10,
+                    },
+                  ]}
+                />
+
+                <Button
                   text="Reschedule Appointment"
+                  variant="secondary"
                   onPress={() => setReschedule(true)}
                   extraStyles={styles.button}
                 />
@@ -127,6 +146,11 @@ const AppointmentDetails = () => {
             )}
             {reschedule && status?.toLowerCase() === "upcoming" && (
               <View style={{ padding: 20 }}>
+                {/* <RescheduleAppointment
+                  appointment={appointment.data || null}
+                  onRescheduleComplete={() => setReschedule(false)}
+                /> */}
+
                 <RescheduleAppointment
                   appointment={appointment.data || null}
                   onRescheduleComplete={() => setReschedule(false)}

@@ -281,10 +281,6 @@ export default function RescheduleAppointment({
       <ScreenSection sectionTitle="">
         <TitleText title="Select Appointment Date" />
 
-        {/* <Text style={styles.subtitle}>
-          Please select a new date and time for your appointment
-        </Text> */}
-
         {/* Select Date Section */}
         <View style={styles.section}>
           <View style={styles.sectionTitleRow}>
@@ -322,25 +318,8 @@ export default function RescheduleAppointment({
 
         {selectedDate && (
           <View style={styles.section}>
-            {/* <Text style={styles.sectionTitle}>Selected Date</Text>
-            <View style={styles.selectedDateContainer}>
-              <Text style={styles.selectedDateText}>
-                {(() => {
-                  try {
-                    return DateTime.fromISO(selectedDate).toFormat(
-                      "EEEE, MMMM d, yyyy"
-                    );
-                  } catch (e) {
-                    console.error("Date formatting error:", e);
-                    return selectedDate;
-                  }
-                })()}
-              </Text>
-            </View> */}
-
             <TitleText title="Appointment Duration" />
 
-            {/* <Text style={styles.sectionTitle}>Appointment Duration</Text> */}
             <Text style={styles.durationText}>
               {appointmentDuration ||
                 "Durations for the selected date will appear here"}

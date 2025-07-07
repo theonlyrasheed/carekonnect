@@ -19,7 +19,6 @@ import { Colors } from "@/constants/Colors";
 import { useFocusEffect } from "expo-router";
 
 enum TABS {
-  PENDING = "Pending",
   UPCOMING = "Upcoming",
   ONGOING = "Ongoing",
   RESCHEDULED = "Rescheduled",
@@ -38,7 +37,7 @@ interface AppointmentTabsProps {
 const { width } = Dimensions.get("window");
 
 const AppointmentsTemplate = () => {
-  const [activeTab, setActiveTab] = useState(TABS.PENDING);
+  const [activeTab, setActiveTab] = useState(TABS.UPCOMING);
   const tabs = Object.values(TABS);
 
   const appointments = useQuery({
@@ -77,8 +76,6 @@ const AppointmentsTemplate = () => {
 
   const getActiveTabData = (): IAppointmentApi[] => {
     switch (activeTab) {
-      case TABS.PENDING:
-        return appointmentStatus(TABS.PENDING);
       case TABS.ONGOING:
         return appointmentStatus(TABS.ONGOING);
       case TABS.UPCOMING:

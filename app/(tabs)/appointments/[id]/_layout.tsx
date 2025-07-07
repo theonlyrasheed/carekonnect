@@ -19,7 +19,7 @@ export default function AppointmentPaymentLayout() {
       <Stack.Screen
         name="index"
         options={{
-          headerShown: true,
+          headerShown: false,
           title: "Appointment Details",
           headerTitleAlign: "center",
           headerStyle: styles.headerStyle,
