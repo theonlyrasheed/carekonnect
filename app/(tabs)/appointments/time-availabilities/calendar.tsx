@@ -8,7 +8,7 @@ const CalendarScreen = () => {
     <View>
       <CustomDatePicker
         mode="single"
-        initialView="month"
+        initialView="day"
         // value={selectedDate}
         showOutsideDays={false}
         minDate={new Date()}

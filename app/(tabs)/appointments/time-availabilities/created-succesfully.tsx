@@ -1,7 +1,7 @@
 import { View, Text } from "react-native";
 import React from "react";
-import SuccessScreen from "@/components/global/SuccessScreen";
 import { router } from "expo-router";
+import SuccessScreen from "@/components/global/SuccessScreen";
 import ApplicationRoutes from "@/config/routes";
 
 const AvailabilityCreatedSuccessfullyScreen = () => {

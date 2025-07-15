@@ -57,6 +57,14 @@ export const requestInterceptor = async (config: AxiosRequestConfig & any) => {
       }
     }
 
+    if (!config.headers?.["x-tenant-domain"]) {
+      if (config?.headers?.set) {
+        config.headers?.set("x-tenant-domain", "care-providers.azurewebsites.net");
+      } else {
+        config.headers!["x-tenant-domain"] = "care-providers.azurewebsites.net";
+      }
+    }
+
     if (config.headers?.get?.("loader") || loader.withHttp) {
       const loaderId = Date.now() + "--" + Math.random();
       if (config.headers?.set) {

@@ -1,12 +1,7 @@
-import { View, Text, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import React from "react";
-import { router, Stack } from "expo-router";
+import { Stack } from "expo-router";
 import { Colors } from "@/constants/Colors";
-import { TopLeftNavIcons } from "@/components/navigation/TopNavIcons";
-import { CartAndMenuIcons } from "@/components/global/Nav/CartAndMenu";
-import AvatarAndName from "@/components/molecules/Tabs/Home/AvatarAndName";
-import TopBarButtons from "@/components/molecules/Tabs/Home/TopBarButtons";
-import ApplicationRoutes from "@/config/routes";
 
 const CreateAppointmentLayout = () => {
   return (
@@ -25,6 +20,15 @@ const CreateAppointmentLayout = () => {
         name="calendar"
         options={{
           title: "Schedule Appointment",
+          headerTitleAlign: "center",
+          headerStyle: styles.headerStyle,
+          headerTitleStyle: styles.headerTitleStyle,
+        }}
+      />
+      <Stack.Screen
+        name="created-successfully"
+        options={{
+          title: "Scheduled Appointment",
           headerTitleAlign: "center",
           headerStyle: styles.headerStyle,
           headerTitleStyle: styles.headerTitleStyle,

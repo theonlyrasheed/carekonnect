@@ -219,11 +219,13 @@ export const APP_ROUTES = {
     INDEX: "/(tabs)/appointments",
     CREATE: "/(tabs)/appointments/create",
     APPOINTMENT_DETAILS: "/(tabs)/appointments/[id]",
-    CANCELLED_APPOINTMENT_SUCCESS: "/cancelled-appointment"
+    CANCELLED_APPOINTMENT_SUCCESS: "/cancelled-appointment",
+    CREATED_SUCCESSFULLY: "/(appointments)/created-successfully"
   },
   PATIENTS: {
     INDEX: "/(tabs)/home/patients",
     PATIENT_DETAILS: "/(tabs)/home/patients/[id]",
     ALL_PATIENTS: "/(tabs)/home/patients/all",
-  }
+  },
+  
 } as const;

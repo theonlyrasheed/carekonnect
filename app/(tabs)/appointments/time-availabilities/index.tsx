@@ -12,7 +12,7 @@ import { useMutation } from "@tanstack/react-query";
 import { createAvailabilities } from "@/services/availabilities.service";
 import Button from "@/components/global/Button";
 import { extractServerErrorMessage } from "@/utils/general";
-import ApplicationRoutes from "@/config/routes";
+import { APP_ROUTES } from "@/config/routes";
 import { router } from "expo-router";
 import { ScrollView, StyleSheet } from "react-native";
 
@@ -26,9 +26,7 @@ const CreateAppointScreen = () => {
     mutationFn: createAvailabilities,
     onSuccess: (data) => {
       showSuccessToast("Success", "Appointment created successfully.");
-      router.push(
-        ApplicationRoutes.TABS.APPOINTMENTS.TIME_AVAILABILITY.SUCCESSFUL
-      );
+      router.push(APP_ROUTES.APPOINTMENTS.CREATED_SUCCESSFULLY);
     },
     onError: (error) => {
       showErrorToast(
@@ -107,6 +105,7 @@ const CreateAppointScreen = () => {
           onPress={getPayload}
           disabled={!selectedDate || !selectedDuration}
           loading={mutation.isPending}
+          extraStyles={{ marginTop: 20 }}
         />
       </ScrollView>
     </CustomSafeArea>
