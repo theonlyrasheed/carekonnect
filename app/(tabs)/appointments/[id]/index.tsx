@@ -82,6 +82,7 @@ const AppointmentDetails = () => {
             <CancelAppointment
               openModal={openCancelAppointmentModal}
               setOpenModal={setOpenCancelAppointmentModal}
+              appointmentId={id as string}
             />
             <View style={styles.container}>
               <AppointmentDetailsTemplate

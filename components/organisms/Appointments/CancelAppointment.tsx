@@ -5,13 +5,64 @@ import { Colors } from "@/constants/Colors";
 import Input from "@/components/global/Inputs/TextInput";
 import { Feather } from "@expo/vector-icons";
 import { Controller, useForm } from "react-hook-form";
+import Button from "@/components/global/Button";
+import { useMutation } from "@tanstack/react-query";
+import { cancelAppointment } from "@/services/appointment.service";
+import useToast from "@/hooks/useToast";
+import { extractServerErrorMessage } from "@/utils/general";
+import { router } from "expo-router";
+import { APP_ROUTES } from "@/config/routes";
 
 interface Props {
   openModal: boolean;
   setOpenModal: (open: boolean) => void;
+  appointmentId: string;
 }
-const CancelAppointment = ({ openModal, setOpenModal }: Props) => {
-  const { control } = useForm();
+const CancelAppointment = ({
+  openModal,
+  setOpenModal,
+  appointmentId,
+}: Props) => {
+  const { control, watch } = useForm();
+  const reasonValue = watch("reason");
+  const { showSuccessToast, showErrorToast } = useToast();
+
+  const mutation = useMutation({
+    mutationFn: cancelAppointment,
+    onSuccess: async () => {
+      showSuccessToast(
+        "Success",
+        "Your appointment has been successfully cancelled."
+      );
+      router.push(APP_ROUTES.APPOINTMENTS.CANCELLED_APPOINTMENT_SUCCESS);
+    },
+    onError: (error) => {
+      showErrorToast(
+        "Error",
+        extractServerErrorMessage(error) ||
+          "Failed to cancel appointment. Please try again."
+      );
+      console.error("Error cancelling appointment:", error);
+    },
+  });
+
+  const onSubmit = () => {
+    if (!reasonValue || reasonValue.length < 5) {
+      showErrorToast(
+        "Error",
+        "Reason for cancellation must be at least 5 characters."
+      );
+      return;
+    }
+    if (!appointmentId) {
+      showErrorToast("Error", "Appointment ID is required.");
+      return;
+    }
+    mutation.mutate({
+      reason: reasonValue,
+      appointmentId: appointmentId,
+    });
+  };
 
   return (
     <View>
@@ -24,8 +75,9 @@ const CancelAppointment = ({ openModal, setOpenModal }: Props) => {
       <CustomModal
         isVisible={openModal}
         onClose={() => setOpenModal(false)}
+        displayContainerStyle={styles.modalDisplayContainer}
       >
-        <>
+        <View>
           <Text
             style={[
               styles.cancelText,
@@ -34,10 +86,14 @@ const CancelAppointment = ({ openModal, setOpenModal }: Props) => {
                 fontSize: 18,
                 fontWeight: "bold",
                 textAlign: "center",
+                textDecorationLine: "none",
               },
             ]}
           >
             Cancel Appointment
+          </Text>
+          <Text style={styles.reasonDescription}>
+            Kindly give a reason for cancelling this appointment
           </Text>
           <Controller
             control={control}
@@ -77,7 +133,22 @@ const CancelAppointment = ({ openModal, setOpenModal }: Props) => {
               />
             )}
           />
-        </>
+          <Button
+            text="Go Back"
+            onPress={() => setOpenModal(false)}
+            extraStyles={{
+              marginTop: 50,
+              marginBottom: 10,
+            }}
+          />
+          <Button
+            text="Cancel Appointment"
+            variant="danger"
+            onPress={onSubmit}
+            disabled={!reasonValue || reasonValue.length < 5}
+            loading={mutation.isPending}
+          />
+        </View>
       </CustomModal>
     </View>
   );
@@ -93,6 +164,19 @@ const styles = StyleSheet.create({
     color: Colors.OTHERS.HEARTWARMING,
     fontWeight: "500",
     textDecorationLine: "underline",
+  },
+  modalDisplayContainer: {
+    flexDirection: "column",
+    gap: 20,
+    width: "100%",
+    paddingHorizontal: 20,
+  },
+  reasonDescription: {
+    color: Colors.BROWN.SIX,
+    fontSize: 14,
+    marginBottom: 50,
+    textAlign: "center",
+    fontWeight: "400",
   },
 });
 

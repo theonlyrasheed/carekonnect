@@ -9,12 +9,14 @@ export default function CustomModal({
   onClose,
   title,
   extraStyles,
+  displayContainerStyle,
 }: {
   isVisible: boolean;
   children: React.ReactElement;
   onClose: () => void;
   title?: string;
   extraStyles?: any;
+  displayContainerStyle?: any;
 }) {
   return (
     <Modal animationType="fade" transparent={true} visible={isVisible}>
@@ -29,7 +31,7 @@ export default function CustomModal({
           </Pressable>
         </View>
 
-        <View style={styles.displayContainer}>{children}</View>
+        <View style={[styles.displayContainer, displayContainerStyle]}>{children}</View>
       </View>
     </Modal>
   );

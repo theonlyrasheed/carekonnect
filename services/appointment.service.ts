@@ -21,7 +21,7 @@ export const bookAppointment = (payload: IBookAppointmentPayload) => {
 };
 
 export async function fetchAppointments(
-  doctorId: string,
+  doctorId: string
 ): Promise<IAppointmentApi | null> {
   try {
     return ApiService.get<IAppointmentApi>(`/appointments/${doctorId}`);
@@ -38,7 +38,7 @@ export async function fetchMyAppointments(params?: {
     loader.noHttp();
     return ApiService.get<IPagination<IAppointmentApi>>(
       `/dashboard/appointments`,
-      params,
+      params
     );
   } catch (error) {
     throw error;
@@ -56,7 +56,7 @@ export async function fetchAppointmentById(appointmentId: string) {
 export async function fetchMeetingAppointmentById(appointmentId: string) {
   try {
     const data = await ApiService.get<string>(
-      `/appointments/${appointmentId}/call`,
+      `/appointments/${appointmentId}/call`
     );
     const json = decodeURIComponent(atob(data as string));
     return safeJSON(json) as IAppointmentApi & {
@@ -77,13 +77,27 @@ export interface IRescheduleAppointmentPayload {
 
 export async function rescheduleAppointment(
   appointmentId: string,
-  payload: IRescheduleAppointmentPayload,
+  payload: IRescheduleAppointmentPayload
 ) {
   try {
     return ApiService.post<IAppointmentApi>(
       `/appointments/${appointmentId}/reschedule`,
-      payload,
+      payload
     );
+  } catch (error) {
+    throw error;
+  }
+}
+
+export async function cancelAppointment(payload: {
+  reason: string;
+  appointmentId: string;
+}): Promise<IAppointmentApi | null> {
+  try {
+    return ApiService.post<IAppointmentApi>(`/appointments/cancel`, {
+      notes: payload.reason,
+      id: payload.appointmentId,
+    });
   } catch (error) {
     throw error;
   }

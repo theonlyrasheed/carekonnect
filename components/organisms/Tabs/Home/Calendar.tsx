@@ -19,6 +19,7 @@ import { LineBreak } from "@/components/LineBreak";
 import { useQuery } from "@tanstack/react-query";
 import { fetchMyAppointments } from "@/services/appointment.service";
 import { Colors } from "@/constants/Colors";
+import EmptyFallback from "@/components/global/EmptyFallback";
 
 const lightColors = Colors.light;
 const { width } = Dimensions.get("screen");
@@ -207,14 +208,10 @@ const HomeCalendar = () => {
         {selectedDate &&
           selectedDateAppointments.length === 0 &&
           isDateAvailable(selectedDate) && (
-            <View style={styles.noAppointmentsContainer}>
-              <ThemedText style={styles.noAppointmentsText}>
-                No appointments scheduled for this date
-              </ThemedText>
-              <ThemedText style={styles.noAppointmentsSubtext}>
-                This date is available for new appointments
-              </ThemedText>
-            </View>
+            <EmptyFallback
+              title=" No appointments scheduled for this date"
+              message=" This date is available for new appointments"
+            />
           )}
 
         {/* Unavailable Date Message */}
