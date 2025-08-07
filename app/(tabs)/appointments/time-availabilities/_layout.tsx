@@ -2,6 +2,8 @@ import { StyleSheet } from "react-native";
 import React from "react";
 import { Stack } from "expo-router";
 import { Colors } from "@/constants/Colors";
+import { Ionicons } from "@expo/vector-icons";
+import { getHeaderOptions } from "../_layout";
 
 const CreateAppointmentLayout = () => {
   return (
@@ -9,30 +11,16 @@ const CreateAppointmentLayout = () => {
       <Stack.Screen
         name="index"
         options={{
-          headerShown: false,
-          title: "Schedule Appointment",
-          headerTitleAlign: "center",
-          headerStyle: styles.headerStyle,
-          headerTitleStyle: styles.headerTitleStyle,
+          ...getHeaderOptions("Schedule Appointment"),
         }}
       />
       <Stack.Screen
         name="calendar"
-        options={{
-          title: "Schedule Appointment",
-          headerTitleAlign: "center",
-          headerStyle: styles.headerStyle,
-          headerTitleStyle: styles.headerTitleStyle,
-        }}
+        options={getHeaderOptions("Schedule Appointment")}
       />
       <Stack.Screen
         name="created-successfully"
-        options={{
-          title: "Scheduled Appointment",
-          headerTitleAlign: "center",
-          headerStyle: styles.headerStyle,
-          headerTitleStyle: styles.headerTitleStyle,
-        }}
+        options={getHeaderOptions("Scheduled Appointment")}
       />
     </Stack>
   );

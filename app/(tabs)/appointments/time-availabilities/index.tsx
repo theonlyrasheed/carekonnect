@@ -15,6 +15,7 @@ import { extractServerErrorMessage } from "@/utils/general";
 import { APP_ROUTES } from "@/config/routes";
 import { router } from "expo-router";
 import { ScrollView, StyleSheet } from "react-native";
+import TitleText from "@/components/atoms/Doctor/TitleText";
 
 const CreateAppointScreen = () => {
   const [selectedDuration, setSelectedDuration] = React.useState(0);
@@ -29,6 +30,7 @@ const CreateAppointScreen = () => {
       router.push(APP_ROUTES.APPOINTMENTS.CREATED_SUCCESSFULLY);
     },
     onError: (error) => {
+      console.log("failed time available", error);
       showErrorToast(
         "Error",
         extractServerErrorMessage(error) || "Failed to create appointment."
@@ -86,6 +88,8 @@ const CreateAppointScreen = () => {
     <CustomSafeArea removeTopSpacing>
       <ScrollView style={styles.container}>
         <Spacer space={30} />
+        <TitleText title="Select Date" />
+
         <CustomDatePicker
           mode="single"
           value={selectedDate}

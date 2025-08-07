@@ -9,6 +9,28 @@ import { Colors } from "@/constants/Colors";
 import { router, Stack } from "expo-router";
 import { StyleSheet } from "react-native";
 
+export const getHeaderOptions = (
+  title: string,
+  showBackButton: boolean = true
+) => ({
+  title,
+  headerShown: true,
+  headerTitleAlign: "center" as const,
+  headerStyle: styles.headerStyle,
+  headerTitleStyle: styles.headerTitleStyle,
+  ...(showBackButton && {
+    headerLeft: () => <TopLeftNavIcons />,
+    headerRight: () => (
+      <TopBarButtons
+        isNotification
+        onPress={() => {
+          router.push(ApplicationRoutes.NOTIFICATIONS.INDEX);
+        }}
+      />
+    ),
+  }),
+});
+
 export default function AppointmentsLayout() {
   return (
     <Stack
@@ -60,11 +82,7 @@ export default function AppointmentsLayout() {
       <Stack.Screen
         name="time-availabilities"
         options={{
-          // headerShown: false,
-          title: "Schedule Appointment",
-          headerTitleAlign: "center",
-          headerStyle: styles.headerStyle,
-          headerTitleStyle: styles.headerTitleStyle,
+          headerShown: false,
         }}
       />
     </Stack>

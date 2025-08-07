@@ -20,6 +20,7 @@ console.log(env.BASE_API_URL, "env.BASE_API_URL");
 export const { $http, $axios } = cacheSetup({
   // baseURL: env.BASE_API_URL,
   baseURL: "https://api.carekonnect.hexifysolutions.com/v1",
+  // baseURL: "http://care-api.azurewebsites.net/v1/",
   // baseURL: "http://localhost:9002/v1",
   // baseURL: "carekonnect-web.azurewebsites.net/v1",
   headers: {

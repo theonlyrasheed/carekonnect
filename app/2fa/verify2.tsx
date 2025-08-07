@@ -17,16 +17,18 @@ import FullScreenLoader from "@/components/global/Loader/FullScreenLoader";
 
 const TwoFactorAuthOTPScreen = () => {
   const [isLoading, setIsLoading] = useState(false);
-  const [codes, setCodes] = useState<string[] | undefined>(Array(4).fill(""));
+  const [codes, setCodes] = useState<string[] | undefined>(Array(6).fill(""));
   const [errorMessages, setErrorMessages] = useState<string[]>();
   const [stage, setStage] = useState<"create" | "confirm">("create");
   const [firstPin, setFirstPin] = useState<string | null>(null);
 
-  const refs: RefObject<TextInput>[] = [
-    useRef<TextInput>(null),
-    useRef<TextInput>(null),
-    useRef<TextInput>(null),
-    useRef<TextInput>(null),
+  const refs: RefObject<TextInput | null>[] = [
+    useRef<TextInput | null>(null),
+    useRef<TextInput | null>(null),
+    useRef<TextInput | null>(null),
+    useRef<TextInput | null>(null),
+    useRef<TextInput | null>(null),
+    useRef<TextInput | null>(null),
   ];
 
   const onChangeCode = (text: string, index: number) => {
@@ -34,7 +36,7 @@ const TwoFactorAuthOTPScreen = () => {
       setErrorMessages(undefined);
       const newCodes = text.split("");
       setCodes(newCodes);
-      refs[3]!.current?.focus();
+      refs[5]!.current?.focus();
       return;
     }
 
@@ -43,9 +45,9 @@ const TwoFactorAuthOTPScreen = () => {
     newCodes[index] = text;
     setCodes(newCodes);
 
-    if (text !== "" && index < 3) {
+    if (text !== "" && index < 5) {
       refs[index + 1]!.current?.focus();
-    } else if (text !== "" && index >= 3) {
+    } else if (text !== "" && index >= 5) {
       handlePinSubmission(newCodes.join("") + text);
     }
   };
@@ -54,7 +56,7 @@ const TwoFactorAuthOTPScreen = () => {
     if (stage === "create") {
       setFirstPin(pin);
       setStage("confirm");
-      setCodes(Array(4).fill(""));
+      setCodes(Array(6).fill(""));
       refs[0]?.current?.focus();
     } else if (stage === "confirm") {
       try {
@@ -69,7 +71,7 @@ const TwoFactorAuthOTPScreen = () => {
       } catch (error) {
         setIsLoading(false);
         setErrorMessages([(error as Error).message]);
-        setCodes(Array(4).fill(""));
+        setCodes(Array(6).fill(""));
         refs[0]?.current?.focus();
       }
     }
@@ -94,14 +96,14 @@ const TwoFactorAuthOTPScreen = () => {
           <>
             <Text style={styles.topText}>
               {stage === "create"
-                ? "Create a 4-digit PIN that you can remember"
+                ? "Create a 6-digit PIN that you can remember"
                 : "Confirm your PIN"}
             </Text>
             <OTPInput
               codes={codes!}
               errorMessages={errorMessages}
               onChangeCode={onChangeCode}
-              refs={refs}
+              refs={refs as any}
               containerStyle={{
                 marginBottom: !errorMessages ? 68 : 10,
               }}

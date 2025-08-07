@@ -80,7 +80,7 @@ export default function OTPInput({
               errorMessages && styles.errorInput,
               focusedIndex === index && styles.focusedInput,
             ]}
-            inputMode="numeric"
+            inputMode="text"
             onChangeText={(text) => onChangeCode(text, index)}
             value={code}
             onFocus={() => handleFocus(index)}
