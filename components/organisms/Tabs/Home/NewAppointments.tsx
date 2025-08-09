@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { formatDateTime, maxItemsToShowFromArray } from "@/utils/general";
 import { fetchMyAppointments } from "@/services/appointment.service";
 import { ThemedView } from "@/components/ThemedView";
+import EmptyFallback from "@/components/global/EmptyFallback";
 const { width } = Dimensions.get("screen");
 
 const NewAppointments = () => {
@@ -21,11 +22,7 @@ const NewAppointments = () => {
     const index = Math.round(offsetX / (ITEM_WIDTH + SPACING));
   };
 
-  if (
-    appointment?.isLoading ||
-    !appointment?.data ||
-    !appointment?.data?.data?.length
-  ) {
+  if (appointment?.isLoading) {
     return null;
   }
 
@@ -39,49 +36,51 @@ const NewAppointments = () => {
       sectionTitle="Upcoming appointments"
       link={{ text: "View All", href: "/appointments" }}
     >
-      <FlatList
-        data={maxItemsToShowFromArray(upcomingAppointments, 5)}
-        horizontal
-        pagingEnabled
-        snapToInterval={ITEM_WIDTH + SPACING}
-        decelerationRate="fast"
-        // contentContainerStyle={{
-        //   paddingHorizontal: SPACING / 2,
-        //   gap: 10,
-        // }}
-        renderItem={({ item: appointment, index }) => {
-          const { timeAvailability, status, appointmentStartAt } =
-            (appointment || {}) as any;
-          const doctorDetails = timeAvailability?.doctorDetails as any;
-          const user = doctorDetails?.users as any;
+      {upcomingAppointments.length === 0 ? (
+        <EmptyFallback
+          title="No Upcoming Appointments"
+          message="You have no upcoming appointments."
+        />
+      ) : (
+        <FlatList
+          data={maxItemsToShowFromArray(upcomingAppointments, 5)}
+          horizontal
+          pagingEnabled
+          snapToInterval={ITEM_WIDTH + SPACING}
+          decelerationRate="fast"
+          renderItem={({ item: appointment, index }) => {
+            const { timeAvailability, status, appointmentStartAt } =
+              (appointment || {}) as any;
+            const doctorDetails = timeAvailability?.doctorDetails as any;
+            const user = doctorDetails?.users as any;
 
-          // console.log(appointment?.id, "098765res");
-          return (
-            <ThemedView
-              style={{
-                maxWidth: width,
-                paddingRight: 15,
-              }}
-            >
-              <AppointmentCard
-                appointmentDate={formatDateTime(appointmentStartAt) as string}
-                appointmentStatus={status || "Upcoming"}
-                hospitalName={doctorDetails?.clinicName}
-                doctorName={
-                  user
-                    ? `Dr. ${user.firstName} ${user.lastName}`
-                    : "This Doctor not available."
-                }
-                id={appointment?.id}
-                paymentStatus={appointment.status}
-              />
-            </ThemedView>
-          );
-        }}
-        keyExtractor={(item, index) => index.toString()}
-        showsHorizontalScrollIndicator={false}
-        onScroll={handleScroll}
-      />
+            return (
+              <ThemedView
+                style={{
+                  maxWidth: width,
+                  paddingRight: 15,
+                }}
+              >
+                <AppointmentCard
+                  appointmentDate={formatDateTime(appointmentStartAt) as string}
+                  appointmentStatus={status || "Upcoming"}
+                  hospitalName={doctorDetails?.clinicName}
+                  doctorName={
+                    user
+                      ? `Dr. ${user.firstName} ${user.lastName}`
+                      : "This Doctor not available."
+                  }
+                  id={appointment?.id}
+                  paymentStatus={appointment.status}
+                />
+              </ThemedView>
+            );
+          }}
+          keyExtractor={(item, index) => index.toString()}
+          showsHorizontalScrollIndicator={false}
+          onScroll={handleScroll}
+        />
+      )}
     </ScreenSection>
   );
 };

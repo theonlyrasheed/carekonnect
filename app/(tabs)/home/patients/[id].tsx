@@ -61,7 +61,6 @@ enum TABS {
   SERVICES = "Services",
 }
 
-
 const DoctorProfileScreen = () => {
   const { id } = useLocalSearchParams();
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -72,7 +71,6 @@ const DoctorProfileScreen = () => {
     queryFn: () => fetchPatientDetailsById(id as string),
     enabled: !!id,
   });
-
 
   const onRefresh = () => {
     setIsRefreshing(true);
@@ -100,7 +98,12 @@ const DoctorProfileScreen = () => {
       )}
 
       {result?.isPending && (
-        <FullScreenLoader hideLoadingText size="small" heading="" />
+        <FullScreenLoader
+          hideLoadingText
+          size="small"
+          heading=""
+          loadingText=""
+        />
       )}
 
       {result?.data && typeof result?.data !== "string" && (
