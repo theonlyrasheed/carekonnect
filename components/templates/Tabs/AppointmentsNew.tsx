@@ -94,6 +94,8 @@ const AppointmentsTemplate = () => {
     const doctorDetails = timeAvailability?.doctorDetails;
     const user = doctorDetails?.users;
 
+    console.log('doctorDetails', doctorDetails)
+
     return (
       <View key={item?.id} style={styles.appointmentCard}>
         <AppointmentCard

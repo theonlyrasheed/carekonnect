@@ -68,7 +68,7 @@ const NewAppointments = () => {
                   doctorName={
                     user
                       ? `Dr. ${user.firstName} ${user.lastName}`
-                      : "This Doctor not available."
+                      : "This Doctor notttt available."
                   }
                   id={appointment?.id}
                   paymentStatus={appointment.status}

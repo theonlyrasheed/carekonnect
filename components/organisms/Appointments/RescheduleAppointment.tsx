@@ -186,9 +186,15 @@ export default function RescheduleAppointment({
     }
   }, [availableTimes]);
 
-  const onDateChange = (date: string) => {
+  const onDateChange = (date: Date) => {
     if (date) {
-      setSelectedDate(date);
+      try {
+        const iso = DateTime.fromJSDate(date).toFormat("yyyy-MM-dd");
+        setSelectedDate(iso);
+      } catch {
+        // fallback
+        setSelectedDate(date.toISOString().slice(0, 10));
+      }
     }
   };
 

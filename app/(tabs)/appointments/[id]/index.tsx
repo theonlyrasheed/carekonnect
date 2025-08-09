@@ -26,7 +26,7 @@ import Button from "@/components/global/Button";
 import * as WebBrowser from "expo-web-browser";
 import { hasAppointmentStart } from "@/libs/hasAppointmentStart";
 import SelectDate from "@/components/molecules/Doctors/SelectDate";
-import RescheduleAppointment from "@/components/organisms/Appointments/RescheduleAppointment";
+import RescheduleModal from "../../../../components/organisms/Appointments/RescheduleModal";
 import FullScreenLoader from "@/components/global/Loader/FullScreenLoader";
 import { IAppointmentStatus } from "@/interfaces/appointments";
 import CancelAppointment from "@/components/organisms/Appointments/CancelAppointment";
@@ -139,19 +139,16 @@ const AppointmentDetails = () => {
                 />
               </View>
             )}
-            {reschedule && status?.toLowerCase() === "upcoming" && (
-              <View style={{ padding: 20 }}>
-                {/* <RescheduleAppointment
-                  appointment={appointment.data || null}
-                  onRescheduleComplete={() => setReschedule(false)}
-                /> */}
-
-                <RescheduleAppointment
-                  appointment={appointment.data || null}
-                  onRescheduleComplete={() => setReschedule(false)}
-                />
-              </View>
-            )}
+            
+            <RescheduleModal
+              visible={reschedule && status?.toLowerCase() === "upcoming"}
+              onClose={() => setReschedule(false)}
+              appointment={appointment.data || null}
+              onRescheduleComplete={() => {
+                setReschedule(false);
+                appointment.refetch();
+              }}
+            />
           </>
         )}
         {!appointment.isPending && !appointment?.data && (
