@@ -91,7 +91,7 @@ const AppointmentDetails = () => {
               />
             </View>
 
-            {status?.toLowerCase() === "pending" && (
+            {/* {status?.toLowerCase() === "pending" && (
               <View
                 style={{
                   padding: 20,
@@ -114,15 +114,9 @@ const AppointmentDetails = () => {
                   Pay for Consultation
                 </Button>
               </View>
-            )}
+            )} */}
 
-            {/*{status.toLowerCase() === "ongoing" && (*/}
-            {/*  <View style={{ padding: 20 }}>*/}
-            {/*    <Button text="Join Meeting" onPress={handleJoinMeeting} />*/}
-            {/*  </View>*/}
-            {/*)}*/}
-
-            {status?.toLowerCase() === "completed" && <LeaveReviewButton />}
+            {/* {status?.toLowerCase() === "completed" && <LeaveReviewButton />} */}
 
             {!reschedule && status?.toLowerCase() === "upcoming" && (
               <View style={{ padding: 20 }}>
