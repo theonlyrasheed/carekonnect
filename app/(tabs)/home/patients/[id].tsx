@@ -53,6 +53,7 @@ import ExpertCardLandscape from "@/components/molecules/Doctors/ExpertCardLandsc
 import PatientVitals from "@/components/molecules/Doctors/PatientVitals";
 import { patientRecords } from "@/store/patient/records";
 import Specializations from "@/components/organisms/Patients/Specializations";
+import PatientMedicalHistory from "@/components/organisms/Patients/MedicalHistory";
 
 enum TABS {
   ABOUT = "About",
@@ -123,6 +124,7 @@ const DoctorProfileScreen = () => {
             />
             <PatientVitals userId={(id as string) || ""} />
             <Specializations specialties={patientRecords} />
+            <PatientMedicalHistory />
             <Spacer space={400} />
           </ScrollView>
         </KeyboardAvoidingView>

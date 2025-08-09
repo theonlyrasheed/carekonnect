@@ -7,6 +7,7 @@ import { isTablet } from "@/utils/general";
 // import DoctorsList from "@/components/organisms/Doctors/PatientList";
 import SearchInput from "@/components/global/Inputs/SearchInput";
 import PatientsList from "@/components/organisms/Patients/PatientList";
+import PatientMedicalHistory from "@/components/organisms/Patients/MedicalHistory";
 
 export enum TABS {
   ALL_PATIENTS = "all",
@@ -65,6 +66,7 @@ const AllDoctorsScreen = () => {
           numColumns={isTablet() ? 4 : 2}
         />
       </View>
+      <PatientMedicalHistory />
     </CustomSafeArea>
   );
 };
