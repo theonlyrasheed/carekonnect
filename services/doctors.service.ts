@@ -8,6 +8,7 @@ import {
 import { IPaginationMeta, IServices } from "@/interfaces/general";
 import { IAppointment, IAppointmentSlot } from "@/interfaces/appointments";
 import { IPatient } from "@/interfaces/patient";
+import { IDoctorDetail } from "@/interfaces/doctors";
 
 export async function fetchAllDoctors(
   params?: Record<any, any>
@@ -64,6 +65,18 @@ export async function fetchSpecializations(): Promise<
 export async function fetchDoctorStats() {
   try {
     return ApiService.get(`/stats/doctors`);
+  } catch (error) {
+    throw error;
+  }
+}
+
+// Fetch only the doctor details (IDoctorDetail) using the doctors endpoint id
+export async function fetchDoctorDetails(
+  doctorDetailId: string
+): Promise<IDoctorDetail | null> {
+  try {
+    const doctor = await ApiService.get<IDoctorUser>(`/doctors/${doctorDetailId}`);
+    return doctor?.doctorDetails ?? null;
   } catch (error) {
     throw error;
   }

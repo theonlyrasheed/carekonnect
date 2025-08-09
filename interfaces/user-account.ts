@@ -1,3 +1,4 @@
+import { IDoctorDetail } from "./doctors";
 import { ILocationData } from "./location";
 
 export interface ISignupCredentials {
@@ -85,4 +86,5 @@ export interface IUser {
   location?: ILocationData;
   profile: IUserProfile;
   hmo?: Record<string, any>;
+  doctorDetails?: IDoctorDetail
 }

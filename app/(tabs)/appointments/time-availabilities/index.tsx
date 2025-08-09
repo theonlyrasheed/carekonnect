@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import {
   View,
   Text,
@@ -22,30 +22,47 @@ import Input from "@/components/global/Inputs/TextInput";
 import SelectInput from "@/components/global/Inputs/SelectInput";
 import MultilineTextInput from "@/components/global/Inputs/MultilineTextInput";
 import { Colors } from "@/constants/Colors";
+import { Controller, useForm } from "react-hook-form";
 
-type TimeSlot = { start: string; end: string };
-type DaySchedule = { day: string; slots: TimeSlot[] };
+type TimeSlot = { startTime: string; endTime: string };
+type DaySchedule = { day: string; timeSlots: TimeSlot[] };
 
 const DAYS: string[] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const DAY_FULL: Record<string, string> = {
+  Mon: "Monday",
+  Tue: "Tuesday",
+  Wed: "Wednesday",
+  Thu: "Thursday",
+  Fri: "Friday",
+  Sat: "Saturday",
+  Sun: "Sunday",
+};
 
 const DURATIONS = [15, 20, 25, 30, 45, 60];
 const GAPS = [0, 5, 10, 15, 20, 30];
 
 const defaultSlotsForDay = (day: string): TimeSlot[] => {
   // Basic defaults to help users get started quickly
-  if (day === "Sat") return [{ start: "13:00", end: "22:00" }];
-  if (day === "Sun") return [{ start: "09:00", end: "17:00" }];
-  return [{ start: "09:00", end: "21:00" }];
+  if (day === "Sat") return [{ startTime: "13:00", endTime: "22:00" }];
+  if (day === "Sun") return [{ startTime: "09:00", endTime: "17:00" }];
+  return [{ startTime: "09:00", endTime: "21:00" }];
+};
+
+type FormValues = {
+  title: string;
+  duration: number;
+  timeGap: number;
+  fee: string; // formatted string, parsed on submit
+  followUpFee: string; // formatted string, parsed on submit
+  specializedFee: string; // formatted string, parsed on submit
+  notes: string;
+  schedule: DaySchedule[];
 };
 
 const CreateAppointScreen = () => {
   const { showErrorToast, showSuccessToast } = useToast();
   const { user } = useUser();
 
-  // Form state
-  const [title, setTitle] = useState<string>("General Consultation");
-  const [duration, setDuration] = useState<number>(30);
-  const [timeGap, setTimeGap] = useState<number>(15);
   // Currency helpers
   const formatCurrency = (value: number) =>
     new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(
@@ -56,26 +73,22 @@ const CreateAppointScreen = () => {
     if (!digits) return NaN;
     return Number(digits);
   };
-  const handleCurrencyInput = (
-    text: string,
-    setter: React.Dispatch<React.SetStateAction<string>>
-  ) => {
-    const num = parseCurrency(text);
-    if (Number.isNaN(num)) setter("");
-    else setter(formatCurrency(num));
-  };
 
-  const [fee, setFee] = useState<string>(formatCurrency(15000));
-  const [followUpFee, setFollowUpFee] = useState<string>(formatCurrency(10000));
-  const [specializedFee, setSpecializedFee] = useState<string>(
-    formatCurrency(20000)
-  );
-  const [notes, setNotes] = useState<string>(
-    "Please, make sure your medical history has been filled and completed."
-  );
-  const [schedule, setSchedule] = useState<DaySchedule[]>(
-    DAYS.map((d) => ({ day: d, slots: defaultSlotsForDay(d) }))
-  );
+  const form = useForm<FormValues>({
+    mode: "onChange",
+    defaultValues: {
+      title: "General Consultation",
+      duration: 30,
+      timeGap: 15,
+      fee: formatCurrency(15000),
+      followUpFee: formatCurrency(10000),
+      specializedFee: formatCurrency(20000),
+      notes:
+        "Please, make sure your medical history has been filled and completed.",
+      schedule: DAYS.map((d) => ({ day: d, timeSlots: defaultSlotsForDay(d) })),
+    },
+  });
+  const { control, handleSubmit, setValue, watch } = form;
 
   const mutation = useMutation({
     mutationFn: createAvailabilities,
@@ -106,74 +119,85 @@ const CreateAppointScreen = () => {
     return items;
   }, []);
 
+  const schedule = watch("schedule");
+
   const handleAddSlot = (index: number) => {
-    setSchedule((prev) => {
-      const next = [...prev];
-      next[index] = {
-        ...next[index],
-        slots: [...next[index].slots, { start: "09:00", end: "17:00" }],
-      };
-      return next;
-    });
+    const next = [...schedule];
+    const day = next[index];
+    day.timeSlots = [
+      ...day.timeSlots,
+      { startTime: "09:00", endTime: "17:00" },
+    ];
+    next[index] = { ...day };
+    setValue("schedule", next, { shouldDirty: true });
   };
 
   const handleRemoveSlot = (dayIndex: number, slotIndex: number) => {
-    setSchedule((prev) => {
-      const next = [...prev];
-      const slots = next[dayIndex].slots.filter((_, i) => i !== slotIndex);
-      next[dayIndex] = { ...next[dayIndex], slots: slots.length ? slots : [] };
-      return next;
-    });
+    const next = [...schedule];
+    const day = next[dayIndex];
+    day.timeSlots = day.timeSlots.filter((_, i) => i !== slotIndex);
+    next[dayIndex] = { ...day };
+    setValue("schedule", next, { shouldDirty: true });
   };
 
   const handleSlotChange = (
     dayIndex: number,
     slotIndex: number,
-    key: "start" | "end",
+    key: "startTime" | "endTime",
     value: string
   ) => {
-    setSchedule((prev) => {
-      const next = [...prev];
-      const slots = [...next[dayIndex].slots];
-      slots[slotIndex] = { ...slots[slotIndex], [key]: value } as TimeSlot;
-      next[dayIndex] = { ...next[dayIndex], slots };
-      return next;
-    });
+    const next = [...schedule];
+    const day = next[dayIndex];
+    const slots = [...day.timeSlots];
+    slots[slotIndex] = { ...slots[slotIndex], [key]: value } as TimeSlot;
+    day.timeSlots = slots;
+    next[dayIndex] = { ...day };
+    setValue("schedule", next, { shouldDirty: true });
   };
 
-  const validate = () => {
-    if (!title?.trim()) return "Please enter a title.";
-    if (!user?.id) return "User ID is not available.";
-    if (!duration || duration <= 0)
-      return "Please select an appointment duration.";
-    const feeNum = parseCurrency(fee);
-    const fupNum = parseCurrency(followUpFee);
-    const specNum = parseCurrency(specializedFee);
-    if (Number.isNaN(feeNum)) return "Please enter a valid fee.";
-    if (Number.isNaN(fupNum)) return "Please enter a valid follow-up fee.";
-    if (Number.isNaN(specNum)) return "Please enter a valid specialized fee.";
-    // Ensure at least one time slot exists in the week
-    const hasAnySlot = schedule.some((d) => d.slots.length > 0);
-    if (!hasAnySlot)
-      return "Please add at least one time slot in your weekly schedule.";
-    return null;
-  };
-
-  const getPayload = () => {
-    const error = validate();
-    if (error) {
-      showErrorToast("Validation Error", error);
+  const onSubmit = (values: FormValues) => {
+    const {
+      title,
+      duration,
+      timeGap,
+      fee,
+      followUpFee,
+      specializedFee,
+      notes,
+      schedule,
+    } = values;
+    if (!user?.id) {
+      showErrorToast("Error", "User ID is not available.");
       return;
     }
 
     const feeNum = parseCurrency(fee);
     const fupNum = parseCurrency(followUpFee);
     const specNum = parseCurrency(specializedFee);
+    if (Number.isNaN(feeNum) || Number.isNaN(fupNum) || Number.isNaN(specNum)) {
+      showErrorToast("Validation Error", "Please enter valid numeric fees.");
+      return;
+    }
+    if (!duration || duration <= 0) {
+      showErrorToast(
+        "Validation Error",
+        "Please select an appointment duration."
+      );
+      return;
+    }
+    const hasAnySlot = schedule.some((d) => (d?.timeSlots?.length || 0) > 0);
+    if (!hasAnySlot) {
+      showErrorToast(
+        "Validation Error",
+        "Please add at least one time slot in your weekly schedule."
+      );
+      return;
+    }
 
     const payload = {
       title: title.trim(),
       notes: notes?.trim() || undefined,
-      duration: Number(duration),
+      duration: String(duration),
       timeGap: Number(timeGap),
       fee: feeNum,
       followUpFee: fupNum,
@@ -183,14 +207,15 @@ const CreateAppointScreen = () => {
       isAvailable: true,
       createdByAdmin: false,
       schedule: schedule.map((d) => ({
-        day: d.day,
-        isAvailable: d.slots.length > 0,
-        timeSlots: d.slots.map((s) => ({ startTime: s.start, endTime: s.end })),
+        day: DAY_FULL[d.day] || d.day,
+        isAvailable: (d?.timeSlots?.length || 0) > 0,
+        timeSlots: (d.timeSlots || []).map((s) => ({
+          startTime: s.startTime,
+          endTime: s.endTime,
+        })),
       })),
-      // keep compatibility for backend that may require userId at top-level
-      userId: user?.id,
+      doctorDetailId: user?.doctorDetails?.id || undefined,
     } as any;
-
     mutation.mutate(payload);
   };
 
@@ -201,14 +226,21 @@ const CreateAppointScreen = () => {
 
         {/* Title */}
         <TitleText title="Title" />
-        <Input
+        <Controller
+          control={control}
           name="title"
-          placeholder="e.g. General Consultation"
-          value={title}
-          onChangeText={setTitle}
-          inputStyles={styles.input}
-          containerViewStyle={styles.inputBlock}
-          hideIcon
+          rules={{ required: true }}
+          render={({ field }) => (
+            <Input
+              name="title"
+              placeholder="e.g. General Consultation"
+              value={field.value}
+              onChangeText={field.onChange}
+              inputStyles={styles.input}
+              containerViewStyle={styles.inputBlock}
+              hideIcon
+            />
+          )}
         />
 
         <Spacer space={16} />
@@ -230,27 +262,42 @@ const CreateAppointScreen = () => {
         </Text>
         <View style={styles.row}>
           <View style={styles.rowItem}>
-            <SelectInput
-              label="Duration"
-              placeholder="Select duration"
-              options={DURATIONS.map((m) => ({
-                label: `${m} minutes`,
-                value: m,
-              }))}
-              value={duration}
-              onSelect={(val) => setDuration(Number(val))}
-              containerViewStyle={styles.selectBlock}
+            <Controller
+              control={control}
+              name="duration"
+              render={({ field }) => (
+                <SelectInput
+                  label="Duration"
+                  placeholder="Select duration"
+                  options={DURATIONS.map((m) => ({
+                    label: `${m} minutes`,
+                    value: m,
+                  }))}
+                  value={field.value}
+                  onSelect={(val) => field.onChange(Number(val))}
+                  containerViewStyle={styles.selectBlock}
+                />
+              )}
             />
           </View>
           <View style={styles.spacer} />
           <View style={styles.rowItem}>
-            <SelectInput
-              label="Time Gap"
-              placeholder="Select gap"
-              options={GAPS.map((m) => ({ label: `${m} minutes`, value: m }))}
-              value={timeGap}
-              onSelect={(val) => setTimeGap(Number(val))}
-              containerViewStyle={styles.selectBlock}
+            <Controller
+              control={control}
+              name="timeGap"
+              render={({ field }) => (
+                <SelectInput
+                  label="Time Gap"
+                  placeholder="Select gap"
+                  options={GAPS.map((m) => ({
+                    label: `${m} minutes`,
+                    value: m,
+                  }))}
+                  value={field.value}
+                  onSelect={(val) => field.onChange(Number(val))}
+                  containerViewStyle={styles.selectBlock}
+                />
+              )}
             />
           </View>
         </View>
@@ -268,14 +315,23 @@ const CreateAppointScreen = () => {
             Appointment Fee Preferences
           </Text>
         </View>
-        <Input
+        <Controller
+          control={control}
           name="fee"
-          keyboardType="number-pad"
-          value={fee}
-          onChangeText={(txt) => handleCurrencyInput(txt, setFee)}
-          inputStyles={styles.input}
-          containerViewStyle={styles.inputBlock}
-          hideIcon
+          render={({ field }) => (
+            <Input
+              name="fee"
+              keyboardType="number-pad"
+              value={field.value}
+              onChangeText={(txt) => {
+                const digits = (txt || "").replace(/[^0-9]/g, "");
+                field.onChange(digits ? formatCurrency(Number(digits)) : "");
+              }}
+              inputStyles={styles.input}
+              containerViewStyle={styles.inputBlock}
+              hideIcon
+            />
+          )}
         />
 
         <Spacer space={12} />
@@ -287,14 +343,23 @@ const CreateAppointScreen = () => {
           />
           <Text style={styles.sectionHeaderText}>Follow Appointment Fee</Text>
         </View>
-        <Input
+        <Controller
+          control={control}
           name="followUpFee"
-          keyboardType="number-pad"
-          value={followUpFee}
-          onChangeText={(txt) => handleCurrencyInput(txt, setFollowUpFee)}
-          inputStyles={styles.input}
-          containerViewStyle={styles.inputBlock}
-          hideIcon
+          render={({ field }) => (
+            <Input
+              name="followUpFee"
+              keyboardType="number-pad"
+              value={field.value}
+              onChangeText={(txt) => {
+                const digits = (txt || "").replace(/[^0-9]/g, "");
+                field.onChange(digits ? formatCurrency(Number(digits)) : "");
+              }}
+              inputStyles={styles.input}
+              containerViewStyle={styles.inputBlock}
+              hideIcon
+            />
+          )}
         />
 
         <Spacer space={12} />
@@ -308,14 +373,23 @@ const CreateAppointScreen = () => {
             Specialized Appointment Fee
           </Text>
         </View>
-        <Input
+        <Controller
+          control={control}
           name="specializedFee"
-          keyboardType="number-pad"
-          value={specializedFee}
-          onChangeText={(txt) => handleCurrencyInput(txt, setSpecializedFee)}
-          inputStyles={styles.input}
-          containerViewStyle={styles.inputBlock}
-          hideIcon
+          render={({ field }) => (
+            <Input
+              name="specializedFee"
+              keyboardType="number-pad"
+              value={field.value}
+              onChangeText={(txt) => {
+                const digits = (txt || "").replace(/[^0-9]/g, "");
+                field.onChange(digits ? formatCurrency(Number(digits)) : "");
+              }}
+              inputStyles={styles.input}
+              containerViewStyle={styles.inputBlock}
+              hideIcon
+            />
+          )}
         />
 
         <Spacer space={20} />
@@ -329,19 +403,19 @@ const CreateAppointScreen = () => {
         {schedule.map((d, dayIndex) => (
           <View key={d.day} style={styles.dayBlock}>
             <Text style={styles.dayTitle}>{d.day}</Text>
-            {d.slots.map((slot, slotIndex) => (
+            {d.timeSlots.map((slot, slotIndex) => (
               <View key={`${d.day}-${slotIndex}`} style={styles.slotRow}>
                 <View style={styles.rowItem}>
                   <SelectInput
                     label="Start"
                     placeholder="Start"
                     options={timeOptions}
-                    value={slot.start}
+                    value={slot.startTime}
                     onSelect={(val) =>
                       handleSlotChange(
                         dayIndex,
                         slotIndex,
-                        "start",
+                        "startTime",
                         String(val)
                       )
                     }
@@ -354,9 +428,14 @@ const CreateAppointScreen = () => {
                     label="End"
                     placeholder="End"
                     options={timeOptions}
-                    value={slot.end}
+                    value={slot.endTime}
                     onSelect={(val) =>
-                      handleSlotChange(dayIndex, slotIndex, "end", String(val))
+                      handleSlotChange(
+                        dayIndex,
+                        slotIndex,
+                        "endTime",
+                        String(val)
+                      )
                     }
                     containerViewStyle={styles.selectCompact}
                   />
@@ -385,7 +464,7 @@ const CreateAppointScreen = () => {
                 </TouchableOpacity>
               </View>
             ))}
-            {d.slots.length === 0 && (
+            {d.timeSlots.length === 0 && (
               <TouchableOpacity
                 onPress={() => handleAddSlot(dayIndex)}
                 style={styles.addSlotCta}
@@ -406,16 +485,22 @@ const CreateAppointScreen = () => {
         <Text style={styles.helperText}>
           What patients need to know before an appointment.
         </Text>
-        <MultilineTextInput
-          numberOfLines={4}
-          value={notes}
-          onChangeText={setNotes}
-          inputStyles={{ minHeight: 120, marginTop: 8, marginBottom: 8 }}
+        <Controller
+          control={control}
+          name="notes"
+          render={({ field }) => (
+            <MultilineTextInput
+              numberOfLines={4}
+              value={field.value}
+              onChangeText={field.onChange}
+              inputStyles={{ minHeight: 120, marginTop: 8, marginBottom: 8 }}
+            />
+          )}
         />
 
         <Button
           text="Update & Initialize Schedule"
-          onPress={getPayload}
+          onPress={handleSubmit(onSubmit)}
           disabled={mutation.isPending}
           loading={mutation.isPending}
           extraStyles={{ marginTop: 20 }}

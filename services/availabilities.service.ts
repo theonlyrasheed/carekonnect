@@ -35,7 +35,7 @@ export interface IScheduleDay {
 export interface ICreateSchedulePayload {
   title: string;
   notes?: string;
-  duration: number; // minutes per appointment
+  duration: number; // minutes per appointment (server may serialize as string)
   timeGap: number; // minutes between appointments
   fee: number;
   followUpFee: number;
@@ -45,7 +45,7 @@ export interface ICreateSchedulePayload {
   isAvailable: boolean;
   createdByAdmin: boolean;
   schedule: IScheduleDay[];
-  userId?: string; // optional: some backends may require this at top-level
+  doctorDetailId?: string;
 }
 
 // Legacy payload for bulk creation (still used elsewhere in app possibly)
