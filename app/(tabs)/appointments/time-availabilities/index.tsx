@@ -1,5 +1,11 @@
 import React, { useMemo, useState } from "react";
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity } from "react-native";
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import CustomSafeArea from "@/components/CustomSafeArea";
 import Spacer from "@/components/global/Spacer";
@@ -43,7 +49,7 @@ const CreateAppointScreen = () => {
   // Currency helpers
   const formatCurrency = (value: number) =>
     new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(
-      Math.max(0, Math.floor(value || 0)),
+      Math.max(0, Math.floor(value || 0))
     );
   const parseCurrency = (text: string) => {
     const digits = (text || "").replace(/[^0-9]/g, "");
@@ -52,7 +58,7 @@ const CreateAppointScreen = () => {
   };
   const handleCurrencyInput = (
     text: string,
-    setter: React.Dispatch<React.SetStateAction<string>>,
+    setter: React.Dispatch<React.SetStateAction<string>>
   ) => {
     const num = parseCurrency(text);
     if (Number.isNaN(num)) setter("");
@@ -61,7 +67,9 @@ const CreateAppointScreen = () => {
 
   const [fee, setFee] = useState<string>(formatCurrency(15000));
   const [followUpFee, setFollowUpFee] = useState<string>(formatCurrency(10000));
-  const [specializedFee, setSpecializedFee] = useState<string>(formatCurrency(20000));
+  const [specializedFee, setSpecializedFee] = useState<string>(
+    formatCurrency(20000)
+  );
   const [notes, setNotes] = useState<string>(
     "Please, make sure your medical history has been filled and completed."
   );
@@ -136,7 +144,8 @@ const CreateAppointScreen = () => {
   const validate = () => {
     if (!title?.trim()) return "Please enter a title.";
     if (!user?.id) return "User ID is not available.";
-    if (!duration || duration <= 0) return "Please select an appointment duration.";
+    if (!duration || duration <= 0)
+      return "Please select an appointment duration.";
     const feeNum = parseCurrency(fee);
     const fupNum = parseCurrency(followUpFee);
     const specNum = parseCurrency(specializedFee);
@@ -145,7 +154,8 @@ const CreateAppointScreen = () => {
     if (Number.isNaN(specNum)) return "Please enter a valid specialized fee.";
     // Ensure at least one time slot exists in the week
     const hasAnySlot = schedule.some((d) => d.slots.length > 0);
-    if (!hasAnySlot) return "Please add at least one time slot in your weekly schedule.";
+    if (!hasAnySlot)
+      return "Please add at least one time slot in your weekly schedule.";
     return null;
   };
 
@@ -187,7 +197,7 @@ const CreateAppointScreen = () => {
   return (
     <CustomSafeArea removeTopSpacing>
       <ScrollView style={styles.container}>
-        <Spacer space={16} />
+        <Spacer space={24} />
 
         {/* Title */}
         <TitleText title="Title" />
@@ -197,6 +207,7 @@ const CreateAppointScreen = () => {
           value={title}
           onChangeText={setTitle}
           inputStyles={styles.input}
+          containerViewStyle={styles.inputBlock}
           hideIcon
         />
 
@@ -204,40 +215,58 @@ const CreateAppointScreen = () => {
 
         {/* Duration & Gap */}
         <View style={styles.sectionHeader}>
-      <Ionicons name="time-outline" size={18} color={Colors.OTHERS.SUGAR_PINE} />
-          <Text style={styles.sectionHeaderText}>Appointment duration and time gaps.</Text>
+          <Ionicons
+            name="time-outline"
+            size={18}
+            color={Colors.OTHERS.SUGAR_PINE}
+          />
+          <Text style={styles.sectionHeaderText}>
+            Appointment duration and time gaps.
+          </Text>
         </View>
         <Text style={styles.helperText}>
-          How long should each appointment last? And what is time gap between each session?
+          How long should each appointment last? And what is time gap between
+          each session?
         </Text>
         <View style={styles.row}>
           <View style={styles.rowItem}>
             <SelectInput
-        label="Duration"
-        placeholder="Select duration"
-        options={DURATIONS.map((m) => ({ label: `${m} minutes`, value: m }))}
-        value={duration}
-        onSelect={(val) => setDuration(Number(val))}
+              label="Duration"
+              placeholder="Select duration"
+              options={DURATIONS.map((m) => ({
+                label: `${m} minutes`,
+                value: m,
+              }))}
+              value={duration}
+              onSelect={(val) => setDuration(Number(val))}
+              containerViewStyle={styles.selectBlock}
             />
           </View>
           <View style={styles.spacer} />
           <View style={styles.rowItem}>
             <SelectInput
-        label="Time Gap"
-        placeholder="Select gap"
-        options={GAPS.map((m) => ({ label: `${m} minutes`, value: m }))}
-        value={timeGap}
-        onSelect={(val) => setTimeGap(Number(val))}
+              label="Time Gap"
+              placeholder="Select gap"
+              options={GAPS.map((m) => ({ label: `${m} minutes`, value: m }))}
+              value={timeGap}
+              onSelect={(val) => setTimeGap(Number(val))}
+              containerViewStyle={styles.selectBlock}
             />
           </View>
         </View>
 
-        <Spacer space={16} />
+        <Spacer space={20} />
 
         {/* Fees */}
         <View style={styles.sectionHeader}>
-          <Ionicons name="cash-outline" size={18} color={Colors.OTHERS.SUGAR_PINE} />
-          <Text style={styles.sectionHeaderText}>Appointment Fee Preferences</Text>
+          <Ionicons
+            name="cash-outline"
+            size={18}
+            color={Colors.OTHERS.SUGAR_PINE}
+          />
+          <Text style={styles.sectionHeaderText}>
+            Appointment Fee Preferences
+          </Text>
         </View>
         <Input
           name="fee"
@@ -245,12 +274,17 @@ const CreateAppointScreen = () => {
           value={fee}
           onChangeText={(txt) => handleCurrencyInput(txt, setFee)}
           inputStyles={styles.input}
+          containerViewStyle={styles.inputBlock}
           hideIcon
         />
 
-        <Spacer space={8} />
+        <Spacer space={12} />
         <View style={styles.sectionHeader}>
-          <Ionicons name="refresh-outline" size={18} color={Colors.OTHERS.SUGAR_PINE} />
+          <Ionicons
+            name="refresh-outline"
+            size={18}
+            color={Colors.OTHERS.SUGAR_PINE}
+          />
           <Text style={styles.sectionHeaderText}>Follow Appointment Fee</Text>
         </View>
         <Input
@@ -259,13 +293,20 @@ const CreateAppointScreen = () => {
           value={followUpFee}
           onChangeText={(txt) => handleCurrencyInput(txt, setFollowUpFee)}
           inputStyles={styles.input}
+          containerViewStyle={styles.inputBlock}
           hideIcon
         />
 
-        <Spacer space={8} />
+        <Spacer space={12} />
         <View style={styles.sectionHeader}>
-          <Ionicons name="medkit-outline" size={18} color={Colors.OTHERS.SUGAR_PINE} />
-          <Text style={styles.sectionHeaderText}>Specialized Appointment Fee</Text>
+          <Ionicons
+            name="medkit-outline"
+            size={18}
+            color={Colors.OTHERS.SUGAR_PINE}
+          />
+          <Text style={styles.sectionHeaderText}>
+            Specialized Appointment Fee
+          </Text>
         </View>
         <Input
           name="specializedFee"
@@ -273,10 +314,11 @@ const CreateAppointScreen = () => {
           value={specializedFee}
           onChangeText={(txt) => handleCurrencyInput(txt, setSpecializedFee)}
           inputStyles={styles.input}
+          containerViewStyle={styles.inputBlock}
           hideIcon
         />
 
-        <Spacer space={16} />
+        <Spacer space={20} />
 
         {/* General availability */}
         <TitleText title="General availability" />
@@ -295,7 +337,15 @@ const CreateAppointScreen = () => {
                     placeholder="Start"
                     options={timeOptions}
                     value={slot.start}
-                    onSelect={(val) => handleSlotChange(dayIndex, slotIndex, "start", String(val))}
+                    onSelect={(val) =>
+                      handleSlotChange(
+                        dayIndex,
+                        slotIndex,
+                        "start",
+                        String(val)
+                      )
+                    }
+                    containerViewStyle={styles.selectCompact}
                   />
                 </View>
                 <Text style={styles.toText}>–</Text>
@@ -305,7 +355,10 @@ const CreateAppointScreen = () => {
                     placeholder="End"
                     options={timeOptions}
                     value={slot.end}
-                    onSelect={(val) => handleSlotChange(dayIndex, slotIndex, "end", String(val))}
+                    onSelect={(val) =>
+                      handleSlotChange(dayIndex, slotIndex, "end", String(val))
+                    }
+                    containerViewStyle={styles.selectCompact}
                   />
                 </View>
                 <TouchableOpacity
@@ -313,34 +366,51 @@ const CreateAppointScreen = () => {
                   onPress={() => handleRemoveSlot(dayIndex, slotIndex)}
                   style={styles.iconBtn}
                 >
-                  <Ionicons name="trash-outline" size={18} color={Colors.RED.SEVEN} />
+                  <Ionicons
+                    name="trash-outline"
+                    size={18}
+                    color={Colors.RED.SEVEN}
+                  />
                 </TouchableOpacity>
                 <TouchableOpacity
                   accessibilityLabel={`Add slot for ${d.day}`}
                   onPress={() => handleAddSlot(dayIndex)}
                   style={styles.iconBtn}
                 >
-                  <Ionicons name="add-circle-outline" size={20} color={Colors.GREEN.ELEVEN} />
+                  <Ionicons
+                    name="add-circle-outline"
+                    size={20}
+                    color={Colors.GREEN.ELEVEN}
+                  />
                 </TouchableOpacity>
               </View>
             ))}
             {d.slots.length === 0 && (
-              <TouchableOpacity onPress={() => handleAddSlot(dayIndex)} style={styles.addSlotCta}>
-                <Ionicons name="add-outline" size={16} color={Colors.GREEN.ELEVEN} />
+              <TouchableOpacity
+                onPress={() => handleAddSlot(dayIndex)}
+                style={styles.addSlotCta}
+              >
+                <Ionicons
+                  name="add-outline"
+                  size={16}
+                  color={Colors.GREEN.ELEVEN}
+                />
                 <Text style={styles.addSlotText}>Add time slot</Text>
               </TouchableOpacity>
             )}
           </View>
         ))}
 
-        <Spacer space={12} />
+        <Spacer space={16} />
         <TitleText title="Notes for Patients" />
-        <Text style={styles.helperText}>What patients need to know before an appointment.</Text>
-  <MultilineTextInput
+        <Text style={styles.helperText}>
+          What patients need to know before an appointment.
+        </Text>
+        <MultilineTextInput
           numberOfLines={4}
           value={notes}
           onChangeText={setNotes}
-          style={{ minHeight: 100 }}
+          inputStyles={{ minHeight: 120, marginTop: 8, marginBottom: 8 }}
         />
 
         <Button
@@ -350,6 +420,7 @@ const CreateAppointScreen = () => {
           loading={mutation.isPending}
           extraStyles={{ marginTop: 20 }}
         />
+        <Spacer space={60} />
       </ScrollView>
     </CustomSafeArea>
   );
@@ -362,25 +433,33 @@ const styles = StyleSheet.create({
   input: {
     marginTop: 6,
   },
+  inputBlock: {
+    marginTop: 8,
+    marginBottom: 18,
+  },
   sectionHeader: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
+    marginTop: 12,
+    marginBottom: 6,
   },
   sectionHeaderText: {
     fontSize: 14,
-  color: Colors.OTHERS.SUGAR_PINE,
+    color: Colors.OTHERS.SUGAR_PINE,
     fontWeight: "500",
   },
   helperText: {
-  color: Colors.OTHERS.SUGAR_PINE,
+    color: Colors.OTHERS.SUGAR_PINE,
     fontSize: 12,
-    marginTop: 6,
-    marginBottom: 8,
+    marginTop: 4,
+    marginBottom: 12,
   },
   row: {
     flexDirection: "row",
     alignItems: "center",
+    marginTop: 8,
+    marginBottom: 16,
   },
   rowItem: {
     flex: 1,
@@ -389,26 +468,32 @@ const styles = StyleSheet.create({
     width: 12,
   },
   dayBlock: {
-    marginTop: 10,
-    paddingVertical: 8,
+    marginTop: 16,
+    paddingVertical: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
-  borderBottomColor: Colors.BROWN.BASE,
+    borderBottomColor: Colors.BROWN.BASE,
   },
   dayTitle: {
     fontSize: 14,
     fontWeight: "600",
-    marginBottom: 8,
-  color: Colors.OTHERS.KYOTO_HOUSE,
+    marginBottom: 10,
+    color: Colors.OTHERS.KYOTO_HOUSE,
   },
   slotRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    marginBottom: 8,
+    marginBottom: 12,
+  },
+  selectBlock: {
+    marginBottom: 0,
+  },
+  selectCompact: {
+    marginBottom: 0,
   },
   toText: {
     marginHorizontal: 6,
-  color: Colors.OTHERS.SUGAR_PINE,
+    color: Colors.OTHERS.SUGAR_PINE,
   },
   iconBtn: {
     padding: 6,
@@ -417,10 +502,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    paddingVertical: 4,
+    paddingVertical: 6,
+    marginBottom: 8,
   },
   addSlotText: {
-  color: Colors.GREEN.ELEVEN,
+    color: Colors.GREEN.ELEVEN,
     fontWeight: "500",
   },
 });

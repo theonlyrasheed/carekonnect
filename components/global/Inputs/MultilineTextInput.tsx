@@ -18,6 +18,7 @@ interface MultilineTextInputProps extends TextInputProps {
   placeholder?: string;
   maxLength?: number;
   errorMessage?: string;
+  inputStyles?: object;
 }
 
 const MultilineTextInput: React.FC<MultilineTextInputProps> = ({
@@ -27,6 +28,7 @@ const MultilineTextInput: React.FC<MultilineTextInputProps> = ({
   placeholder = "Enter text...",
   maxLength,
   errorMessage,
+  inputStyles,
   ...rest
 }) => {
   const {scrollToRef} = useAutoScroll()
@@ -38,7 +40,7 @@ const MultilineTextInput: React.FC<MultilineTextInputProps> = ({
       {label && <Text style={styles.label}>{label}</Text>}
 
       <TextInput
-        style={styles.input}
+        style={[styles.input, inputStyles]}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
