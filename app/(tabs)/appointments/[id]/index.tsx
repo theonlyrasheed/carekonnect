@@ -30,6 +30,8 @@ import RescheduleModal from "../../../../components/organisms/Appointments/Resch
 import FullScreenLoader from "@/components/global/Loader/FullScreenLoader";
 import { IAppointmentStatus } from "@/interfaces/appointments";
 import CancelAppointment from "@/components/organisms/Appointments/CancelAppointment";
+import { IUser } from "@/interfaces/user-account";
+import PatientCard from "@/components/molecules/Appointments/PatientCard";
 
 const { width } = Dimensions.get("window");
 
@@ -66,6 +68,8 @@ const AppointmentDetails = () => {
     );
   }
 
+  const patient = appointment?.data?.user as IUser;
+
   return (
     <CustomSafeArea removeTopSpacing>
       <ScrollView
@@ -77,21 +81,26 @@ const AppointmentDetails = () => {
           />
         }
       >
-        {appointment?.data && (
+        {/* {appointment?.data && (
           <>
+            {status?.toLowerCase() !== "completed" && (
+              <PatientCard patient={patient} />
+            )}
             <CancelAppointment
               openModal={openCancelAppointmentModal}
               setOpenModal={setOpenCancelAppointmentModal}
               appointmentId={id as string}
             />
-            <View style={styles.container}>
-              <AppointmentDetailsTemplate
-                {...appointment.data}
-                status={status as IAppointmentStatus}
-              />
-            </View>
+          </>
+        )} */}
+        <View style={styles.container}>
+          <AppointmentDetailsTemplate
+            {...appointment.data}
+            status={status as IAppointmentStatus}
+          />
+        </View>
 
-            {/* {status?.toLowerCase() === "pending" && (
+        {/* {status?.toLowerCase() === "pending" && (
               <View
                 style={{
                   padding: 20,
@@ -116,41 +125,40 @@ const AppointmentDetails = () => {
               </View>
             )} */}
 
-            {/* {status?.toLowerCase() === "completed" && <LeaveReviewButton />} */}
+        {/* {status?.toLowerCase() === "completed" && <LeaveReviewButton />} */}
 
-            {!reschedule && status?.toLowerCase() === "upcoming" && (
-              <View style={{ padding: 20 }}>
-                <Button
-                  text="Accept"
-                  onPress={() => setReschedule(false)}
-                  extraStyles={[
-                    styles.button,
-                    {
-                      marginBottom: 10,
-                    },
-                  ]}
-                />
-
-                <Button
-                  text="Reschedule Appointment"
-                  variant="secondary"
-                  onPress={() => setReschedule(true)}
-                  extraStyles={styles.button}
-                />
-              </View>
-            )}
-            
-            <RescheduleModal
-              visible={reschedule && status?.toLowerCase() === "upcoming"}
-              onClose={() => setReschedule(false)}
-              appointment={appointment.data || null}
-              onRescheduleComplete={() => {
-                setReschedule(false);
-                appointment.refetch();
-              }}
+        {!reschedule && status?.toLowerCase() === "upcoming" && (
+          <View style={{ padding: 20 }}>
+            <Button
+              text="Accept"
+              onPress={() => setReschedule(false)}
+              extraStyles={[
+                styles.button,
+                {
+                  marginBottom: 10,
+                },
+              ]}
             />
-          </>
+
+            <Button
+              text="Reschedule Appointment"
+              variant="secondary"
+              onPress={() => setReschedule(true)}
+              extraStyles={styles.button}
+            />
+          </View>
         )}
+
+        <RescheduleModal
+          visible={reschedule && status?.toLowerCase() === "upcoming"}
+          onClose={() => setReschedule(false)}
+          appointment={appointment.data || null}
+          onRescheduleComplete={() => {
+            setReschedule(false);
+            appointment.refetch();
+          }}
+        />
+
         {!appointment.isPending && !appointment?.data && (
           <EmptyFallback
             title={`This Appointment currently not available.`}

@@ -94,7 +94,7 @@ const AppointmentsTemplate = () => {
     const doctorDetails = timeAvailability?.doctorDetails;
     const user = doctorDetails?.users;
 
-    console.log('doctorDetails', doctorDetails)
+    console.log('doctorDetailssss', doctorDetails)
 
     return (
       <View key={item?.id} style={styles.appointmentCard}>
@@ -105,7 +105,7 @@ const AppointmentsTemplate = () => {
           useFullWidth
           doctorName={
             user
-              ? `Dr. ${user.firstName} ${user.lastName}`
+              ? `Dr. ${user?.firstName} ${user?.lastName}`
               : "This Doctor not available."
           }
           id={item?.id}

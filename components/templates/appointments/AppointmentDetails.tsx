@@ -9,7 +9,7 @@ import JoinConsultation from "@/components/atoms/Appointments/JoinConsultation";
 import TextStyles from "@/constants/TextStyles";
 import { DateTime } from "luxon";
 import { IUser } from "@/interfaces/user-account";
-import {  IDoctorUser } from "@/interfaces/doctors";
+import { IDoctorUser } from "@/interfaces/doctors";
 import { formatCurrency } from "@/utils/currency";
 import { IAppointmentStatus } from "@/interfaces/appointments";
 
@@ -50,6 +50,7 @@ const AppointmentDetailsTemplate = ({
 
   return (
     <View style={styles.container}>
+   
       <ScreenSection
         sectionTitle="Appointment Details"
         titleStyles={{ ...TextStyles.BODY.LG, fontWeight: "700" }}
@@ -68,7 +69,7 @@ const AppointmentDetailsTemplate = ({
           data={{ description: appointment?.notes }}
         />
       </ScreenSection>
-      {(status)?.toLowerCase() === "completed" && (
+      {status?.toLowerCase() === "completed" && (
         <>
           <DoctorsComment />
           <PatientDiagnosis />
@@ -81,7 +82,7 @@ const AppointmentDetailsTemplate = ({
         </>
       )}
 
-      {(status)?.toLowerCase() === "ongoing" && (
+      {status?.toLowerCase() === "ongoing" && (
         <JoinConsultation {...appointment} />
       )}
     </View>
