@@ -11,6 +11,10 @@ import { IUser } from "@/interfaces/user-account";
 import PatientCard from "@/components/molecules/Appointments/PatientCard";
 import { Colors } from "@/constants/Colors";
 import Button from "@/components/global/Button";
+import JoinConsultation from "@/components/atoms/Appointments/JoinConsultation";
+import RescheduleModal from "@/components/organisms/Appointments/RescheduleModal";
+import CancelAppointment from "@/components/organisms/Appointments/CancelAppointment";
+import { router } from "expo-router";
 
 type AppointmentDetailsProps = {
   status: IAppointmentStatus;
@@ -19,6 +23,9 @@ type AppointmentDetailsProps = {
 
 const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
   const { status, ...appointment } = props;
+  const statusLc = (status || "").toLowerCase();
+  const [openReschedule, setOpenReschedule] = React.useState(false);
+  const [openCancel, setOpenCancel] = React.useState(false);
   const startDate = DateTime.fromISO(appointment?.appointmentStartAt).toUTC();
   const date = startDate.toLocaleString(DateTime.DATE_MED);
   const time = startDate.toLocaleString(DateTime.TIME_SIMPLE);
@@ -50,12 +57,32 @@ const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
     Amount: formatCurrency(appointment?.fee || 0),
   };
 
+  console.log("statusLccc", statusLc);
+
   return (
     <View>
       <PatientCard patient={patient} />
-      <TouchableOpacity>
-        <Text style={styles.reviewButton}>Leave a Review</Text>
-      </TouchableOpacity>
+
+      {statusLc === "completed" && (
+        <TouchableOpacity>
+          <Text style={styles.reviewButton}>Leave a Review</Text>
+        </TouchableOpacity>
+      )}
+
+      {statusLc === "upcoming" ||
+        (statusLc === "rescheduled" && (
+          <CancelAppointment
+            openModal={openCancel}
+            setOpenModal={setOpenCancel}
+            appointmentId={(appointment as any)?.id as string}
+          />
+        ))}
+
+      {statusLc === "ongoing" && (
+        <View style={styles.actionsRow}>
+          <JoinConsultation {...appointment} />
+        </View>
+      )}
       <ScreenSection
         sectionTitle=""
         titleStyles={{ ...TextStyles.BODY.LG, fontWeight: "700" }}
@@ -63,20 +90,65 @@ const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
       >
         <AppointmentDetailsBox data={data} />
 
-        <View
-          style={{
-            marginTop: 50,
-          }}
-        >
-          <Button
-            text="Create Prescription"
-            extraStyles={{
-              marginBlock: 20,
+        {statusLc === "completed" && (
+          <View
+            style={{
+              marginTop: 50,
             }}
-          />
-          <Button text="Add Notes" variant="secondary" />
-        </View>
+          >
+            <Button
+              text="Create Prescription"
+              extraStyles={{
+                marginBlock: 20,
+              }}
+            />
+            <Button text="Add Notes" variant="secondary" />
+          </View>
+        )}
+
+        {(statusLc === "upcoming" || statusLc === "rescheduled") && (
+          <View style={styles.actionsRow}>
+            <Button
+              text="Accept Appointment"
+              onPress={() => {
+                /* TODO: wire accept action when API is available */
+              }}
+            />
+            <Button
+              text="Reschedule Appointment"
+              variant="secondary"
+              onPress={() => setOpenReschedule(true)}
+            />
+
+            {/* <Button
+            text="Cancel Appointment"
+            variant="secondary"
+            onPress={() => setOpenCancel(true)}
+          /> */}
+          </View>
+        )}
       </ScreenSection>
+
+      {statusLc === "cancelled" && (
+        <View style={{ paddingHorizontal: 20, marginTop: 24 }}>
+          <Button
+            text="Go Back"
+            variant="secondary"
+            onPress={() => router.back()}
+          />
+        </View>
+      )}
+
+      {/* Modals */}
+      <RescheduleModal
+        visible={
+          openReschedule &&
+          (statusLc === "upcoming" || statusLc === "reschedule")
+        }
+        onClose={() => setOpenReschedule(false)}
+        appointment={(appointment as any) || null}
+        onRescheduleComplete={() => setOpenReschedule(false)}
+      />
     </View>
   );
 };
@@ -91,5 +163,10 @@ const styles = StyleSheet.create({
     textAlign: "right",
     textDecorationStyle: "solid",
     textDecorationLine: "underline",
+  },
+  actionsRow: {
+    gap: 12,
+    paddingHorizontal: 20,
+    marginBottom: 12,
   },
 });
