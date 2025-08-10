@@ -220,7 +220,8 @@ export const APP_ROUTES = {
     CREATE: "/(tabs)/appointments/create",
     APPOINTMENT_DETAILS: "/(tabs)/appointments/[id]",
     CANCELLED_APPOINTMENT_SUCCESS: "/cancelled-appointment",
-    CREATED_SUCCESSFULLY: "/(appointments)/created-successfully"
+    CREATED_SUCCESSFULLY: "/(appointments)/created-successfully",
+    COMPLETED_APPOINTMENT_DOCTOR: "/(tabs)/appointments/[id]/completed",
   },
   PATIENTS: {
     INDEX: "/(tabs)/home/patients",

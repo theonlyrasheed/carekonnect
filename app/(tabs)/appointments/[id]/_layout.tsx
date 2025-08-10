@@ -39,10 +39,10 @@ export default function AppointmentPaymentLayout() {
         }}
       />
       <Stack.Screen
-        name="video-consultation"
+        name="completed"
         options={{
           // headerShown: true,
-          title: "Video Consultation",
+          title: "Appointment Details",
           headerTitleAlign: "left",
           headerLeft: () => <TopLeftNavIcons />,
           // headerRight: () => <TopRightNavIcons />,

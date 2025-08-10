@@ -32,6 +32,7 @@ import { IAppointmentStatus } from "@/interfaces/appointments";
 import CancelAppointment from "@/components/organisms/Appointments/CancelAppointment";
 import { IUser } from "@/interfaces/user-account";
 import PatientCard from "@/components/molecules/Appointments/PatientCard";
+import DoctorAppointmentDetailsTemplate from "@/components/templates/appointments/doctor/appointment-details";
 
 const { width } = Dimensions.get("window");
 
@@ -81,24 +82,16 @@ const AppointmentDetails = () => {
           />
         }
       >
-        {/* {appointment?.data && (
+        {appointment?.data ? (
           <>
-            {status?.toLowerCase() !== "completed" && (
-              <PatientCard patient={patient} />
-            )}
-            <CancelAppointment
-              openModal={openCancelAppointmentModal}
-              setOpenModal={setOpenCancelAppointmentModal}
-              appointmentId={id as string}
-            />
+            <View style={styles.container}>
+              <DoctorAppointmentDetailsTemplate
+                {...appointment.data}
+                status={status as IAppointmentStatus}
+              />
+            </View>
           </>
-        )} */}
-        <View style={styles.container}>
-          <AppointmentDetailsTemplate
-            {...appointment.data}
-            status={status as IAppointmentStatus}
-          />
-        </View>
+        ) : null}
 
         {/* {status?.toLowerCase() === "pending" && (
               <View

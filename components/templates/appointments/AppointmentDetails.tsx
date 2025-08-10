@@ -13,23 +13,25 @@ import { IDoctorUser } from "@/interfaces/doctors";
 import { formatCurrency } from "@/utils/currency";
 import { IAppointmentStatus } from "@/interfaces/appointments";
 
-const AppointmentDetailsTemplate = ({
-  status,
-  ...appointment
-}: {
+type AppointmentDetailsProps = {
   status: IAppointmentStatus;
   [key: string]: any;
-}) => {
+};
+
+const AppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
+  const { status, ...appointment } = props;
   const startDate = DateTime.fromISO(appointment?.appointmentStartAt).toUTC();
   const date = startDate.toLocaleString(DateTime.DATE_MED);
   const time = startDate.toLocaleString(DateTime.TIME_SIMPLE);
 
-  const patient = appointment.user as IUser;
-  const doctor = appointment.doctor as {
+  const patient = appointment?.user as IUser;
+  const doctor = appointment?.doctor as {
     users: IDoctorUser;
     [key: string]: any;
   };
-  const doctorName = `${doctor?.users?.firstName} ${doctor?.users?.lastName}`;
+  const doctorFirst = doctor?.users?.firstName || "";
+  const doctorLast = doctor?.users?.lastName || "";
+  const doctorName = `${doctorFirst} ${doctorLast}`.trim();
 
   const data = {
     appointmentRef: appointment?.id
@@ -39,13 +41,13 @@ const AppointmentDetailsTemplate = ({
       .toUpperCase(),
     doctorName,
     clinicName: doctor?.clinicName || `${doctorName} services`,
-    PatientName: `${patient.firstName} ${patient.lastName}`,
+  PatientName: `${patient?.firstName || ""} ${patient?.lastName || ""}`.trim(),
     date,
     time,
     consultationType: "Virtual Consultation",
     " ": " ",
     "  ": "  ",
-    Amount: formatCurrency(appointment.fee),
+  Amount: formatCurrency(appointment?.fee || 0),
   };
 
   return (

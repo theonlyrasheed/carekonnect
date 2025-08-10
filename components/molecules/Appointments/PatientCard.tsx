@@ -93,7 +93,7 @@ export default PatientCard;
 
 const styles = StyleSheet.create({
   cardContainer: {
-    backgroundColor: Colors.light.background,
+    backgroundColor: Colors.light.white,
     borderRadius: 16,
     padding: 16,
     shadowColor: "#000",
