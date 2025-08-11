@@ -26,10 +26,10 @@ export default function useReview({ itemId, refetchReviews }: Props) {
       review_category: "",
       review_tags: [],
     });
-    
+
     setReviewRating(0);
     setShowReviewModal(false);
-    
+
     setResetForm(true);
     setTimeout(() => {
       setResetForm(false);

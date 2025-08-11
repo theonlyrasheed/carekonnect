@@ -122,7 +122,7 @@ export default function ReviewModal({
                     color={rating !== null && rating >= i ? "gold" : "black"}
                     key={i}
                     onPress={() => {
-                      alert(i);
+                      // alert(i);
                       setRating?.(i as IReviewRating);
                     }}
                   />
@@ -174,7 +174,7 @@ export default function ReviewModal({
                           items = items.filter((txt) => text !== txt);
                         }
                         setTags(items);
-                        setValue?.("review_tags", selectedTags);
+                        setValue?.("review_tags", items);
                       }}
                     >
                       {text}

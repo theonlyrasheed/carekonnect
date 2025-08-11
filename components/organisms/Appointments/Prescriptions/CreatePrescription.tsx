@@ -11,6 +11,7 @@ import TextStyles from "@/constants/TextStyles";
 import MultilineTextInput from "@/components/global/Inputs/MultilineTextInput";
 import Button from "@/components/global/Button";
 import { router } from "expo-router";
+import useToast from "@/hooks/useToast";
 import { APP_ROUTES } from "@/config/routes";
 
 const PrescriptionSchema = z.object({
@@ -56,6 +57,7 @@ const CreatePrescriptionForm = (props: Props) => {
   const {
     control,
     handleSubmit,
+    trigger,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(
@@ -70,6 +72,7 @@ const CreatePrescriptionForm = (props: Props) => {
     control,
     name: "prescriptions",
   });
+  const { showErrorToast } = useToast();
 
   const onSubmit = (data: { prescriptions: Array<any> }) => {
     console.log("Submitting prescriptions:", data.prescriptions);
@@ -222,7 +225,17 @@ const CreatePrescriptionForm = (props: Props) => {
         ))}
         <Pressable
           style={styles.addMoreRow}
-          onPress={() => append({ ...defaultPrescription })}
+          onPress={async () => {
+            const isValid = await trigger();
+            if (!isValid) {
+              showErrorToast(
+                "Incomplete form",
+                "Please complete all fields before adding another prescription."
+              );
+              return;
+            }
+            append({ ...defaultPrescription });
+          }}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
           <View style={styles.addMoreCircle}>

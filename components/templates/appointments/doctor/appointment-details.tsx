@@ -17,6 +17,7 @@ import { router } from "expo-router";
 import ApplicationRoutes from "@/config/routes";
 import { updateDoctorStatus } from "@/services/appointment.service";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import PatientReview from "./patient-review";
 
 type AppointmentDetailsProps = {
   status: IAppointmentStatus;
@@ -33,6 +34,7 @@ const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
   const time = startDate.toLocaleString(DateTime.TIME_SIMPLE);
 
   const patient = appointment?.user as IUser;
+  const doctorDetailsId = appointment?.doctor?.id;
 
   const data = {
     PatientName:
@@ -55,22 +57,20 @@ const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
   const isOngoing = statusLc === "ongoing";
   const isCancelled = statusLc === "cancelled";
   const queryClient = useQueryClient();
-  const apptId = (appointment)?.id as string;
+  const apptId = appointment?.id as string;
   const acceptMutation = useMutation({
     mutationFn: updateDoctorStatus,
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["fetchAppointmentById:" + apptId] });
-      console.log('yayyy')
+      await queryClient.invalidateQueries({
+        queryKey: ["fetchAppointmentById:" + apptId],
+      });
+      console.log("yayyy");
     },
   });
 
   const renderTopActions = () => {
     if (isCompleted) {
-      return (
-        <TouchableOpacity>
-          <Text style={styles.reviewButton}>Leave a Review</Text>
-        </TouchableOpacity>
-      );
+      return <PatientReview userId={(doctorDetailsId as string) || ""} />;
     }
 
     if (isUpcoming || isRescheduled) {
@@ -165,19 +165,19 @@ const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
 export default DoctorAppointmentDetailsTemplate;
 
 const styles = StyleSheet.create({
-  reviewButton: {
-    color: Colors.GREEN.ELEVEN,
-    marginTop: 12,
-    marginBottom: 12,
-    textAlign: "right",
-    textDecorationStyle: "solid",
-    textDecorationLine: "underline",
-  },
+  // reviewButton: {
+  //   color: Colors.GREEN.ELEVEN,
+  //   marginTop: 12,
+  //   marginBottom: 12,
+  //   textAlign: "right",
+  //   textDecorationStyle: "solid",
+  //   textDecorationLine: "underline",
+  // },
   actionsRow: {
     gap: 12,
     paddingHorizontal: 20,
     marginBlock: 12,
-    marginTop: 40
+    marginTop: 40,
   },
   secondaryActions: {
     marginTop: 50,
