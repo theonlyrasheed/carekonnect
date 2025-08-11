@@ -237,4 +237,9 @@ export const APP_ROUTES = {
     PATIENT_DETAILS: "/(tabs)/home/patients/[id]",
     ALL_PATIENTS: "/(tabs)/home/patients/all",
   },
+  NOTES: {
+    INDEX: "/(tabs)/appointments/notes",
+    CREATE: "/(tabs)/appointments/notes/create",
+    NOTE_DETAILS: "/(tabs)/appointments/notes/[id]",
+  },
 } as const;

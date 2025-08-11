@@ -14,7 +14,7 @@ import JoinConsultation from "@/components/atoms/Appointments/JoinConsultation";
 import RescheduleModal from "@/components/organisms/Appointments/RescheduleModal";
 import CancelAppointment from "@/components/organisms/Appointments/CancelAppointment";
 import { router } from "expo-router";
-import ApplicationRoutes from "@/config/routes";
+import ApplicationRoutes, { APP_ROUTES } from "@/config/routes";
 import { updateDoctorStatus } from "@/services/appointment.service";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import PatientReview from "./patient-review";
@@ -111,7 +111,16 @@ const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
                 })
               }
             />
-            <Button text="Add Notes" variant="secondary" />
+            <Button
+              text="Add Notes"
+              variant="secondary"
+              onPress={() =>
+                router.push({
+                  pathname: APP_ROUTES.NOTES.CREATE,
+                  params: { appointmentId: apptId, patientId: (patient?.id as string) || "" },
+                })
+              }
+            />
           </View>
         )}
       </ScreenSection>
