@@ -19,11 +19,11 @@ export async function fetchMyPrescriptions(): Promise<IPrescription[] | null> {
 interface IPrescriptionPayload {
   userId: string;
   appointmentId?: string;
-  inventoryId: string;
-  inventoryDoseId: string;
-  dosageInstructions: string;
+  dose: string;
+  name: string;
   quantity: number;
   duration: string;
+  frequency: string;
   notes?: string;
 }
 
@@ -31,7 +31,7 @@ export async function addPrescription(
   payload: IPrescriptionPayload
 ): Promise<IPrescription | null> {
   try {
-    return ApiService.post<IPrescription>(`/pharmacies/prescriptions`, payload);
+    return ApiService.post<IPrescription>(`/prescriptions`, payload);
   } catch (error) {
     throw error;
   }
