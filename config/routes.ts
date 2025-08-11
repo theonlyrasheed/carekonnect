@@ -241,5 +241,6 @@ export const APP_ROUTES = {
     INDEX: "/(tabs)/appointments/notes",
     CREATE: "/(tabs)/appointments/notes/create",
     NOTE_DETAILS: "/(tabs)/appointments/notes/[id]",
+    CREATED_SUCCESSFULLY: "/(tabs)/appointments/notes/created-successfully",
   },
 } as const;

@@ -1,6 +1,12 @@
-import ApiService from './api.service';
-import { CreateDoctorNotePayload, DoctorNoteResponse } from '@/interfaces/notes';
+import { ICreateDoctorNotePayload, IDoctorNote } from "@/interfaces/notes";
+import ApiService from "./api.service";
 
-export async function createDoctorNote(payload: CreateDoctorNotePayload) {
-  return ApiService.post<DoctorNoteResponse>('/doctor-notes', payload);
+interface IDoctorNoteResponse {
+  message: string;
+  data: IDoctorNote;
+}
+export async function createDoctorNote(
+  payload: ICreateDoctorNotePayload
+): Promise<IDoctorNoteResponse | null> {
+  return ApiService.post<IDoctorNoteResponse>("/doctors/note", payload);
 }

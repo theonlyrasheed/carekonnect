@@ -1,13 +1,7 @@
-import { IUser } from "@/interfaces/user-account";
 import ApiService from "./api.service";
-import {
-  IDoctorUser,
-  ISpecialization,
-  ITimeAvailability,
-} from "@/interfaces/doctors";
+import { IDoctorUser, ISpecialization } from "@/interfaces/doctors";
 import { IPaginationMeta, IServices } from "@/interfaces/general";
-import { IAppointment, IAppointmentSlot } from "@/interfaces/appointments";
-import { IPatient } from "@/interfaces/patient";
+import { IAppointmentSlot } from "@/interfaces/appointments";
 import { IDoctorDetail } from "@/interfaces/doctors";
 
 export async function fetchAllDoctors(
@@ -75,7 +69,9 @@ export async function fetchDoctorDetails(
   doctorDetailId: string
 ): Promise<IDoctorDetail | null> {
   try {
-    const doctor = await ApiService.get<IDoctorUser>(`/doctors/${doctorDetailId}`);
+    const doctor = await ApiService.get<IDoctorUser>(
+      `/doctors/${doctorDetailId}`
+    );
     return doctor?.doctorDetails ?? null;
   } catch (error) {
     throw error;

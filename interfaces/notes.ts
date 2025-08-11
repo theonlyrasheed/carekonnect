@@ -1,22 +1,35 @@
+import { IAppointmentApi } from "./doctors";
+import { IInventory } from "./inventory";
+import { ILaboratoryTest } from "./lab_test";
+import { IUser } from "./user-account";
+
 export type NoteType = 'patient' | 'appointment' | 'lab_test' | 'drug';
 
-export interface CreateDoctorNotePayload {
-  patientId: string; // uuid
-  appointmentId?: string; // uuid (required if labTestId & drugId missing)
-  labTestId?: string; // uuid (required if appointmentId & drugId missing)
-  drugId?: string; // uuid (required if appointmentId & labTestId missing)
+
+export interface ICreateDoctorNotePayload {
+  patientId: string;
+  appointmentId?: string;
+  labTestId?: string;
+  drugId?: string;
   noteType?: NoteType;
   content: string;
 }
 
-export interface DoctorNoteResponse {
+
+export interface IDoctorNote {
   id: string;
-  content: string;
-  noteType: NoteType | null;
+  doctorId: string;
   patientId: string;
   appointmentId?: string | null;
   labTestId?: string | null;
   drugId?: string | null;
-  createdAt: string;
+  noteType?: NoteType | null; // 'patient' | 'appointment' | 'lab_test' | 'drug'
+  content: string;
+  createdAt: string;    
   updatedAt: string;
+  doctor?: IUser;
+  patient?: IUser;
+  appointment?: IAppointmentApi;
+  labTest?: ILaboratoryTest;
+  drug?: IInventory;
 }

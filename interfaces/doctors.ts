@@ -2,6 +2,9 @@ import { ComponentType, SVGProps } from "react";
 import { IStats } from "./Pagination";
 import { ILocationData } from "./location";
 import { IUser } from "./user-account";
+import { ILaboratoryTest } from "./lab_test";
+import { IInventory } from "./inventory";
+import { NoteType } from "./notes";
 import { IAppointmentStatus, IMeeting } from "./appointments";
 import { IPrescription } from "./prescription";
 
@@ -162,3 +165,4 @@ export interface IService {
   id: string;
   name: string;
 }
+

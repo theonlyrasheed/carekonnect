@@ -5,17 +5,18 @@ import TextStyles from "@/constants/TextStyles";
 import MultilineTextInput from "@/components/global/Inputs/MultilineTextInput";
 import { SYMPTOMS, DIAGNOSIS } from "@/constants/doctorNotes";
 import Button from "@/components/global/Button";
-import { useLocalSearchParams, router } from "expo-router";
+import { router } from "expo-router";
 import { useMutation } from "@tanstack/react-query";
-import { createDoctorNote } from "@/services/notes.service";
 import useToast from "@/hooks/useToast";
-import type { CreateDoctorNotePayload } from "@/interfaces/notes";
+import { ICreateDoctorNotePayload } from "@/interfaces/notes";
+import { createDoctorNote } from "@/services/notes.service";
+import { APP_ROUTES } from "@/config/routes";
 
-const CreateNote = () => {
-  const { appointmentId, patientId } = useLocalSearchParams<{
-    appointmentId?: string;
-    patientId?: string;
-  }>();
+interface Props {
+  appointmentId?: string;
+  patientId?: string;
+}
+const CreateNote = ({ appointmentId, patientId }: Props) => {
   const [selectedSymptoms, setSelectedSymptoms] = React.useState<string[]>([]);
   const [selectedDiagnosis, setSelectedDiagnosis] = React.useState<string[]>(
     []
@@ -24,10 +25,11 @@ const CreateNote = () => {
   const { showErrorToast, showSuccessToast } = useToast();
 
   const mutation = useMutation({
-    mutationFn: (payload: CreateDoctorNotePayload) => createDoctorNote(payload),
+    mutationFn: (payload: ICreateDoctorNotePayload) =>
+      createDoctorNote(payload),
     onSuccess: () => {
       showSuccessToast("Note added", "Your note has been saved successfully.");
-      router.back();
+      router.push({ pathname: APP_ROUTES.NOTES.CREATED_SUCCESSFULLY });
     },
     onError: (err) => {
       console.error(err);
@@ -45,7 +47,7 @@ const CreateNote = () => {
       return;
     }
 
-    const payload: CreateDoctorNotePayload = {
+    const payload: ICreateDoctorNotePayload = {
       patientId: String(patientId),
       appointmentId: appointmentId ? String(appointmentId) : undefined,
       noteType: appointmentId ? "appointment" : "patient",
@@ -140,8 +142,9 @@ const CreateNote = () => {
       </View>
 
       <Button
-        text={mutation.isPending ? "Sending..." : "Send"}
+        text={"Send"}
         disabled={mutation.isPending}
+        // loading={mutation.isPending}
         extraStyles={styles.sendButton}
         onPress={handleSend}
       />
