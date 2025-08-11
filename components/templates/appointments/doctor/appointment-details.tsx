@@ -12,6 +12,7 @@ import { Colors } from "@/constants/Colors";
 import Button from "@/components/global/Button";
 import JoinConsultation from "@/components/atoms/Appointments/JoinConsultation";
 import RescheduleModal from "@/components/organisms/Appointments/RescheduleModal";
+import RescheduleNotAllowedModal from "@/components/organisms/Appointments/RescheduleNotAllowedModal";
 import CancelAppointment from "@/components/organisms/Appointments/CancelAppointment";
 import { router } from "expo-router";
 import ApplicationRoutes, { APP_ROUTES } from "@/config/routes";
@@ -28,6 +29,7 @@ const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
   const { status, ...appointment } = props;
   const statusLc = (status || "").toLowerCase();
   const [openReschedule, setOpenReschedule] = React.useState(false);
+  const [openRescheduleBlocked, setOpenRescheduleBlocked] = React.useState(false);
   const [openCancel, setOpenCancel] = React.useState(false);
   const startDate = DateTime.fromISO(appointment?.appointmentStartAt).toUTC();
   const date = startDate.toLocaleString(DateTime.DATE_MED);
@@ -155,7 +157,15 @@ const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
           <Button
             text="Reschedule Appointment"
             variant="secondary"
-            onPress={() => setOpenReschedule(true)}
+            onPress={() => {
+              const now = DateTime.utc();
+              const hoursDiff = startDate.diff(now, "hours").hours || 0;
+              if (hoursDiff < 24) {
+                setOpenRescheduleBlocked(true);
+                return;
+              }
+              setOpenReschedule(true);
+            }}
           />
         </View>
       )}
@@ -166,6 +176,10 @@ const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
         onClose={() => setOpenReschedule(false)}
         appointment={(appointment as any) || null}
         onRescheduleComplete={() => setOpenReschedule(false)}
+      />
+      <RescheduleNotAllowedModal
+        visible={openRescheduleBlocked}
+        onClose={() => setOpenRescheduleBlocked(false)}
       />
     </View>
   );

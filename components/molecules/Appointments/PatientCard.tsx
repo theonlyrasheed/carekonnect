@@ -79,7 +79,7 @@ const PatientCard: React.FC<PatientCardProps> = ({ patient }) => {
             <Ionicons
               name="person-circle-outline"
               size={16}
-              color={Colors.OTHERS.KYOTO_HOUSE}
+              color={Colors.GREEN.ELEVEN}
             />
             <Text style={styles.actionText}>View profile</Text>
           </Pressable>
@@ -131,12 +131,12 @@ const styles = StyleSheet.create({
   badgeRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 4,
-    marginBottom: 4,
+    marginTop: 12,
+    marginBottom: 12,
   },
   badge: {
-    backgroundColor: Colors.GREEN.THREE,
-    borderRadius: 12,
+    backgroundColor: Colors.OTHERS.CREME_DE_MENTHE,
+    borderRadius: 20,
     paddingHorizontal: 8,
     paddingVertical: 2,
     alignSelf: "flex-start",
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
   badgeText: {
     fontSize: 12,
     color: Colors.GREEN.ELEVEN,
-    fontWeight: "600",
+    fontWeight: "400",
   },
   metaRow: {
     flexDirection: "row",
