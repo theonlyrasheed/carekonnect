@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
   cancelTextContainer: {
     flexDirection: "row",
     justifyContent: "flex-end",
-    marginBottom: 10,
+    marginBlock: 30,
   },
   cancelText: {
     color: Colors.OTHERS.HEARTWARMING,

@@ -109,6 +109,7 @@ export const Colors = {
     MORE_THAN_A_WEEK: '#8C8C8C',
     CASCADING_WHITE: "#F6F6F6",
     NIGHT_SKY: "#292D32",
+    ARGENT: "#888",
 
     // regular name
     mainBackground: "#F8FAF0",

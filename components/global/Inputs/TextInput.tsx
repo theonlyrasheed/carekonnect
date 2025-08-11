@@ -58,6 +58,7 @@ interface InputProps extends TextInputProps {
   hideIcon?: boolean;
   disabled?: boolean;
   onIconPress?: () => void;
+  placeholderTextColor?: string;
 }
 
 const Input = React.forwardRef<TextInput, InputProps>(
@@ -80,9 +81,10 @@ const Input = React.forwardRef<TextInput, InputProps>(
       textAlignVertical = "top",
       disabled = false,
       onIconPress,
+      placeholderTextColor,
       ...rest
     },
-    ref,
+    ref
   ) => {
     const [showText, setShowText] = useState(secure);
     const [isFocused, setIsFocused] = useState(false);
@@ -157,7 +159,9 @@ const Input = React.forwardRef<TextInput, InputProps>(
                   ref={ref}
                   style={[styles.input, inputStyles]}
                   placeholder={placeholder}
-                  placeholderTextColor={Colors.light.text}
+                  placeholderTextColor={
+                    placeholderTextColor || Colors.OTHERS.ARGENT
+                  }
                   keyboardType={keyboardType ?? type}
                   secureTextEntry={showText}
                   onChangeText={onChangeText}
@@ -199,7 +203,7 @@ const Input = React.forwardRef<TextInput, InputProps>(
       </KeyboardAvoidingView>
       // </View>
     );
-  },
+  }
 );
 
 const styles = StyleSheet.create({

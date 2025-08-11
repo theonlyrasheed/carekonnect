@@ -1,11 +1,9 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   View,
   Text,
   StyleSheet,
   Pressable,
-  FlatList,
-  TouchableOpacity,
   StyleProp,
   ScrollView,
   ViewStyle,
@@ -25,7 +23,7 @@ export interface SelectInputProps {
   error?: string | null;
   containerViewStyle?: StyleProp<ViewStyle>;
   beforeIcon?: JSX.Element | string;
-  disabled?: boolean; 
+  disabled?: boolean;
   onIconPress?: () => void;
   iconSvg?: React.ReactNode;
 }
@@ -39,7 +37,7 @@ const SelectInput: React.FC<SelectInputProps> = ({
   error,
   containerViewStyle,
   beforeIcon,
-  disabled = false, 
+  disabled = false,
   onIconPress,
   ...rest
 }) => {
@@ -56,49 +54,50 @@ const SelectInput: React.FC<SelectInputProps> = ({
     }
   };
 
-  const selectedOptionLabel =
-    options?.find((option) => option.value === value)?.label || placeholder;
+  const selectedOptionLabel = useMemo(() => {
+    return options?.find((option) => option.value === value)?.label || placeholder;
+  }, [options, value, placeholder]);
 
   const borderStyle = error
     ? styles.errorBorder
     : isDropdownVisible || value
-    ? styles.activeBorder
-    : styles.defaultBorder;
+      ? styles.activeBorder
+      : styles.defaultBorder;
 
-    const inputIcon = () => {
-      if (!beforeIcon && rest.iconSvg) {
-        return rest.iconSvg;
-      }
-      const iconProps = {
-        size: 24,
-        color: Colors.light.text,
-        onPress: onIconPress,
-      };
-
-      if (beforeIcon) {
-        switch (beforeIcon) {
-          case "user":
-            return <FontAwesome name="user-circle-o" {...iconProps} />;
-          case "email":
-            return <Ionicons name="mail" {...iconProps} />;
-          case "password":
-            return <Feather name="lock" {...iconProps} />;
-
-          case "phone":
-            return <FontAwesome name="phone" {...iconProps} />;
-
-          case "address":
-            return <FontAwesome name="map-marker" {...iconProps} />;
-          case "logistics":
-            return <Ionicons name="car-outline" {...iconProps} />;
-          default:
-            if (typeof beforeIcon === 'string') {
-             return <Ionicons name={beforeIcon as any} {...iconProps} />;
-            }
-            return beforeIcon;
-        }
-      }
+  const inputIcon = () => {
+    if (!beforeIcon && rest.iconSvg) {
+      return rest.iconSvg;
+    }
+    const iconProps = {
+      size: 24,
+      color: Colors.light.text,
+      onPress: onIconPress,
     };
+
+    if (beforeIcon) {
+      switch (beforeIcon) {
+        case "user":
+          return <FontAwesome name="user-circle-o" {...iconProps} />;
+        case "email":
+          return <Ionicons name="mail" {...iconProps} />;
+        case "password":
+          return <Feather name="lock" {...iconProps} />;
+
+        case "phone":
+          return <FontAwesome name="phone" {...iconProps} />;
+
+        case "address":
+          return <FontAwesome name="map-marker" {...iconProps} />;
+        case "logistics":
+          return <Ionicons name="car-outline" {...iconProps} />;
+        default:
+          if (typeof beforeIcon === "string") {
+            return <Ionicons name={beforeIcon as any} {...iconProps} />;
+          }
+          return beforeIcon;
+      }
+    }
+  };
   return (
     <View style={[styles.container, containerViewStyle]}>
       <View
@@ -113,24 +112,27 @@ const SelectInput: React.FC<SelectInputProps> = ({
         )}
         <View style={styles.labelAndSelectContainer}>
           <Text style={styles.label}>{label}</Text>
-          <Pressable
+      <Pressable
             style={styles.selectContainer}
             onPress={toggleDropdown}
-            disabled={disabled} 
+            disabled={disabled}
           >
             <Text
               style={[
                 styles.selectedOptionText,
                 value ? styles.valueSelected : styles.placeholderText,
-                disabled && styles.disabledText, 
+                disabled && styles.disabledText,
               ]}
+              numberOfLines={1}
+              ellipsizeMode="tail"
             >
               {selectedOptionLabel}
             </Text>
             <View style={styles.iconContainer}>
               <FontAwesome
                 name={isDropdownVisible ? "chevron-up" : "chevron-down"}
-                color={disabled ? Colors.OTHERS.ISHTAR : Colors.light.text}
+                size={18}
+        color={disabled ? Colors.OTHERS.ISHTAR : Colors.GREEN.ELEVEN}
               />
             </View>
           </Pressable>
@@ -141,21 +143,48 @@ const SelectInput: React.FC<SelectInputProps> = ({
 
       {isDropdownVisible && !disabled && (
         <>
-            <View style={styles.dropdownContainer}>
-              <ScrollView style={styles.scrollView}>
-                {options?.map((item, index) => (
-                  <TouchableOpacity
-                    key={index}
-                    style={styles.option}
-                    onPress={() => handleSelect(item.value)}
-                    disabled={disabled} 
-                  >
-                    <Text style={styles.optionText}>{item.label}</Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            </View>
-          </>
+          <View style={styles.dropdownContainer}>
+            <ScrollView style={styles.scrollView}>
+              {options && options.length > 0 ? (
+                options.map((item, index) => {
+                  const isSelected = item.value === value;
+                  const isLast = index === options.length - 1;
+                  return (
+                    <Pressable
+                      key={`${item.value}-${index}`}
+                      onPress={() => handleSelect(item.value)}
+                      disabled={disabled}
+                      style={({ pressed }) => [
+                        styles.option,
+                        !isLast && styles.optionDivider,
+                        isSelected && styles.optionSelected,
+                        pressed && styles.optionPressed,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.optionText,
+                          isSelected && styles.optionTextSelected,
+                        ]}
+                        numberOfLines={1}
+                        ellipsizeMode="tail"
+                      >
+                        {item.label}
+                      </Text>
+                      {isSelected && (
+                        <Feather name="check" size={18} color={Colors.GREEN.ELEVEN} />
+                      )}
+                    </Pressable>
+                  );
+                })
+              ) : (
+                <View style={styles.emptyState}>
+                  <Text style={styles.emptyStateText}>No options available</Text>
+                </View>
+              )}
+            </ScrollView>
+          </View>
+        </>
       )}
     </View>
   );
@@ -168,12 +197,14 @@ const styles = StyleSheet.create({
   },
   iconAndSelectContainer: {
     backgroundColor: "#EFF2E7",
-    borderRadius: 4,
+  borderRadius: 8,
     flexDirection: "row",
     justifyContent: "flex-start",
     alignItems: "center",
     borderBottomWidth: 1,
-    padding: 15,
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    minHeight: 56,
   },
   disabledContainer: {
     opacity: 0.5,
@@ -185,7 +216,7 @@ const styles = StyleSheet.create({
   },
   label: {
     ...TextStyles.BODY.SM,
-    fontSize: 10,
+    fontSize: 12,
     color: Colors.GREEN.ELEVEN,
   },
   selectContainer: {
@@ -199,13 +230,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     height: 40,
     // width: 46,
-    paddingRight: 8
+    paddingRight: 8,
   },
   iconContainer: {
-    marginRight: 8,
+    marginLeft: 12,
+    marginRight: 4,
   },
   defaultBorder: {
-    borderBottomColor: Colors.BROWN.BASE,
+  borderBottomColor: Colors.OTHERS.SKELETON,
   },
   activeBorder: {
     borderBottomColor: Colors.GREEN.ELEVEN,
@@ -215,17 +247,18 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.OTHERS.KISS_OF_A_VAMPIRE,
   },
   selectedOptionText: {
-    fontSize: 14,
+    ...TextStyles.BODY.LG,
+    fontWeight: "500",
     flex: 1,
   },
   placeholderText: {
-    color: Colors.light.text,
+  color: Colors.OTHERS.ARGENT,
   },
   valueSelected: {
     color: Colors.dark.text,
   },
   disabledText: {
-    color: Colors.OTHERS.ISHTAR, 
+    color: Colors.OTHERS.ISHTAR,
   },
   errorText: {
     color: Colors.OTHERS.KISS_OF_A_VAMPIRE,
@@ -238,28 +271,57 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     backgroundColor: "#FFF",
-    borderRadius: 4,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: Colors.BROWN.BASE,
-    maxHeight: 300,
-    zIndex: 10,
-    elevation: 5,
+    borderColor: Colors.OTHERS.SKELETON,
+    maxHeight: 320,
+    zIndex: 20,
+    elevation: 6,
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    marginTop: 6,
+    overflow: "hidden",
   },
   scrollView: {
-    maxHeight: 300,
+    maxHeight: 320,
   },
   option: {
-    padding: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.BROWN.BASE,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: Colors.OTHERS.WHITE,
+  },
+  optionDivider: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: Colors.OTHERS.SKELETON,
+  },
+  optionPressed: {
+    backgroundColor: Colors.OTHERS.WISDOM,
+  },
+  optionSelected: {
+    backgroundColor: Colors.OTHERS.GREAT_JOY,
   },
   optionText: {
     fontSize: 14,
     color: Colors.dark.text,
+  },
+  optionTextSelected: {
+    color: Colors.GREEN.ELEVEN,
+    fontWeight: "600",
+  },
+  emptyState: {
+    paddingVertical: 16,
+    paddingHorizontal: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  emptyStateText: {
+    ...TextStyles.BODY.MD,
+    color: Colors.OTHERS.PENDING_TEXT,
   },
 });
 

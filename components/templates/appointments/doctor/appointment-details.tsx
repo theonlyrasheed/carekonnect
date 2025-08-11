@@ -6,7 +6,6 @@ import TextStyles from "@/constants/TextStyles";
 import { formatCurrency } from "@/utils/currency";
 import { DateTime } from "luxon";
 import { IAppointmentStatus } from "@/interfaces/appointments";
-import { IDoctorUser } from "@/interfaces/doctors";
 import { IUser } from "@/interfaces/user-account";
 import PatientCard from "@/components/molecules/Appointments/PatientCard";
 import { Colors } from "@/constants/Colors";
@@ -15,6 +14,9 @@ import JoinConsultation from "@/components/atoms/Appointments/JoinConsultation";
 import RescheduleModal from "@/components/organisms/Appointments/RescheduleModal";
 import CancelAppointment from "@/components/organisms/Appointments/CancelAppointment";
 import { router } from "expo-router";
+import ApplicationRoutes from "@/config/routes";
+import { updateDoctorStatus } from "@/services/appointment.service";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 type AppointmentDetailsProps = {
   status: IAppointmentStatus;
@@ -31,14 +33,6 @@ const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
   const time = startDate.toLocaleString(DateTime.TIME_SIMPLE);
 
   const patient = appointment?.user as IUser;
-  const doctor = appointment?.doctor as {
-    users: IDoctorUser;
-    [key: string]: any;
-  };
-
-  const doctorFirst = doctor?.users?.firstName || "";
-  const doctorLast = doctor?.users?.lastName || "";
-  const doctorName = `${doctorFirst} ${doctorLast}`.trim();
 
   const data = {
     PatientName:
@@ -60,6 +54,15 @@ const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
   const isRescheduled = statusLc === "rescheduled";
   const isOngoing = statusLc === "ongoing";
   const isCancelled = statusLc === "cancelled";
+  const queryClient = useQueryClient();
+  const apptId = (appointment)?.id as string;
+  const acceptMutation = useMutation({
+    mutationFn: updateDoctorStatus,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["fetchAppointmentById:" + apptId] });
+      console.log('yayyy')
+    },
+  });
 
   const renderTopActions = () => {
     if (isCompleted) {
@@ -98,6 +101,15 @@ const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
             <Button
               text="Create Prescription"
               extraStyles={{ marginBlock: 20 }}
+              onPress={() =>
+                router.push({
+                  pathname: ApplicationRoutes.PRESCRIPTIONS.CREATE,
+                  params: {
+                    userId: (patient?.id as string) || "",
+                    appointmentId: (appointment as any)?.id as string,
+                  },
+                })
+              }
             />
             <Button text="Add Notes" variant="secondary" />
           </View>
@@ -118,6 +130,27 @@ const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
           <JoinConsultation {...appointment} />
         </View>
       )}
+      {(isRescheduled || isUpcoming) && (
+        <View style={styles.actionsRow}>
+          <Button
+            text="Accept Appointment"
+            onPress={async () => {
+              if (acceptMutation.isPending) return;
+              await acceptMutation.mutateAsync({
+                appointmentStatus: "accepted",
+                id: apptId,
+              });
+            }}
+            disabled={acceptMutation.isPending}
+          />
+          <Button
+            text="Reschedule Appointment"
+            variant="secondary"
+            onPress={() => setOpenReschedule(true)}
+          />
+        </View>
+      )}
+
       {/* Modals */}
       <RescheduleModal
         visible={openReschedule && (isUpcoming || isRescheduled)}
@@ -143,7 +176,8 @@ const styles = StyleSheet.create({
   actionsRow: {
     gap: 12,
     paddingHorizontal: 20,
-    marginBottom: 12,
+    marginBlock: 12,
+    marginTop: 40
   },
   secondaryActions: {
     marginTop: 50,

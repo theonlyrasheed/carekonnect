@@ -102,3 +102,17 @@ export async function cancelAppointment(payload: {
     throw error;
   }
 }
+
+export async function updateDoctorStatus(payload: {
+  appointmentStatus: "accepted" | "cancelled" | "rejected";
+  id: string;
+}): Promise<any> {
+  const reqPayload = {
+    status: payload.appointmentStatus,
+    id: payload.id,
+  };
+
+  try {
+    return ApiService.patch(`/appointments/`, reqPayload);
+  } catch (error) {}
+}

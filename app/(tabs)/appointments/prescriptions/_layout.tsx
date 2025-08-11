@@ -10,7 +10,11 @@ import { CartAndMenuIcons } from "@/components/global/Nav/CartAndMenu";
 
 const PrescriptionsLayout = () => {
   return (
-    <Stack>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+      }}
+    >
       <Stack.Screen
         name="[appointmentId]"
         options={{
@@ -92,6 +96,26 @@ const PrescriptionsLayout = () => {
           headerTitleStyle: styles.headerTitleStyle,
           headerLeft: () => <TopLeftNavIcons />,
           headerRight: () => <TopRightNavIcons />,
+        }}
+      />
+      <Stack.Screen
+        name="create"
+        options={{
+          title: "Create Prescription",
+          headerTitleAlign: "left",
+          headerStyle: styles.headerStyle,
+          headerTitleStyle: styles.headerTitleStyle,
+          headerLeft: () => <TopLeftNavIcons />,
+        }}
+      />
+      <Stack.Screen
+        name="preview"
+        options={{
+          title: "Create Prescription",
+          headerTitleAlign: "left",
+          headerStyle: styles.headerStyle,
+          headerTitleStyle: styles.headerTitleStyle,
+          headerLeft: () => <TopLeftNavIcons />,
         }}
       />
     </Stack>

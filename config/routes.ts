@@ -98,6 +98,7 @@ const ApplicationRoutes = {
     PHARMACY_DRUGS: "/(tabs)/appointments/prescriptions/pharmacy-drugs",
     UPLOAD_PRESCRIPTION:
       "/(tabs)/appointments/prescriptions/upload-prescription",
+    CREATE: "/(tabs)/appointments/prescriptions/create",
   },
   LAB_TESTS: {
     COMPLETED_TESTS: "/(tabs)/appointments/lab-tests/[appointmentId]",
@@ -213,7 +214,6 @@ const ApplicationRoutes = {
 
 export default ApplicationRoutes;
 
-
 export const APP_ROUTES = {
   APPOINTMENTS: {
     INDEX: "/(tabs)/appointments",
@@ -223,10 +223,14 @@ export const APP_ROUTES = {
     CREATED_SUCCESSFULLY: "/(appointments)/created-successfully",
     COMPLETED_APPOINTMENT_DOCTOR: "/(tabs)/appointments/[id]/completed",
   },
+  PRESCRIPTIONS: {
+    INDEX: "/(tabs)/appointments/prescriptions",
+    CREATE: "/(tabs)/appointments/prescriptions/create",
+    PREVIEW: "/(tabs)/appointments/prescriptions/preview",
+  },
   PATIENTS: {
     INDEX: "/(tabs)/home/patients",
     PATIENT_DETAILS: "/(tabs)/home/patients/[id]",
     ALL_PATIENTS: "/(tabs)/home/patients/all",
   },
-  
 } as const;
