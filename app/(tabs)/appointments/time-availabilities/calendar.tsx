@@ -43,9 +43,8 @@ const CalendarScreen = () => {
     ) || [];
 
   const renderAppointmentItem = ({ item: appointment }: { item: any }) => {
-    const { timeAvailability, status, appointmentStartAt } = appointment || {};
+    const { timeAvailability, status, appointmentStartAt, user, notes } = appointment || {};
     const doctorDetails = timeAvailability?.doctorDetails as any;
-    const user = doctorDetails?.users as any;
 
     return (
       <View style={styles.appointmentItem}>
@@ -55,9 +54,10 @@ const CalendarScreen = () => {
           hospitalName={doctorDetails?.clinicName}
           doctorName={
             user
-              ? `Dr. ${user.firstName} ${user.lastName}`
-              : "This Doctor not available."
+              ? `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() || "Patient"
+              : "Patient"
           }
+          tagText={notes || undefined}
           id={appointment?.id}
           paymentStatus={appointment.status}
           useFullWidth={true}

@@ -49,10 +49,9 @@ const NewAppointments = () => {
           snapToInterval={ITEM_WIDTH + SPACING}
           decelerationRate="fast"
           renderItem={({ item: appointment, index }) => {
-            const { timeAvailability, status, appointmentStartAt } =
+            const { timeAvailability, status, appointmentStartAt, user, notes } =
               (appointment || {}) as any;
             const doctorDetails = timeAvailability?.doctorDetails as any;
-            const user = doctorDetails?.users as any;
 
             return (
               <ThemedView
@@ -67,9 +66,10 @@ const NewAppointments = () => {
                   hospitalName={doctorDetails?.clinicName}
                   doctorName={
                     user
-                      ? `Dr. ${user.firstName} ${user.lastName}`
-                      : "This Doctor notttt available."
+                      ? `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() || "Patient"
+                      : "Patient"
                   }
+                  tagText={notes || undefined}
                   id={appointment?.id}
                   paymentStatus={appointment.status}
                 />

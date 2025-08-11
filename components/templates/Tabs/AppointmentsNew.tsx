@@ -90,11 +90,9 @@ const AppointmentsTemplate = () => {
   };
 
   const renderItem = ({ item }: { item: IAppointmentApi }) => {
-    const { timeAvailability, status, appointmentStartAt } = item || {};
+    const { timeAvailability, status, appointmentStartAt, user, notes } = item || {};
     const doctorDetails = timeAvailability?.doctorDetails;
-    const user = doctorDetails?.users;
-
-    console.log('doctorDetailssss', doctorDetails)
+    const patient = user;
 
     return (
       <View key={item?.id} style={styles.appointmentCard}>
@@ -104,10 +102,11 @@ const AppointmentsTemplate = () => {
           hospitalName={doctorDetails?.clinicName as string}
           useFullWidth
           doctorName={
-            user
-              ? `Dr. ${user?.firstName} ${user?.lastName}`
-              : "This Doctor not available."
+            patient
+              ? `${patient?.firstName ?? ""} ${patient?.lastName ?? ""}`.trim() || "Patient"
+              : "Patient"
           }
+          tagText={notes || undefined}
           id={item?.id}
           paymentStatus={status}
         />

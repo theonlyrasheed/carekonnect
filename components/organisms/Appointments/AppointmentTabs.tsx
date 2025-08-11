@@ -53,10 +53,9 @@ const AppointmentTabs: React.FC<AppointmentTabsProps> = (props) => {
           refreshControl={props.refresh as any}
         >
           {getActiveTabData()?.map((appointment: IAppointment) => {
-            const { timeAvailability, status, appointmentStartAt } =
+            const { timeAvailability, status, appointmentStartAt, user, notes } =
               (appointment || {}) as any;
             const doctorDetails = timeAvailability?.doctorDetails as any;
-            const user = doctorDetails?.users as any;
 
             return (
               <ThemedView key={appointment?.id} style={{ marginVertical: 10 }}>
@@ -66,11 +65,12 @@ const AppointmentTabs: React.FC<AppointmentTabsProps> = (props) => {
                   hospitalName={doctorDetails?.clinicName}
                   doctorName={
                     user
-                      ? `Dr. ${user.firstName} ${user.lastName}`
-                      : "This Doctor not available."
+                      ? `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() || "Patient"
+                      : "Patient"
                   }
+                  tagText={notes || undefined}
                   id={appointment?.id}
-                  paymentStatus="paid"
+                  paymentStatus={status}
                 />
               </ThemedView>
             );

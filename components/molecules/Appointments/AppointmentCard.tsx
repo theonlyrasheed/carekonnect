@@ -2,9 +2,6 @@ import { Dimensions, Pressable, StyleSheet, Text, View } from "react-native";
 import React from "react";
 import TextStyles from "@/constants/TextStyles";
 import { Colors } from "@/constants/Colors";
-import StatusBadge from "@/components/global/StatusBadge";
-import AntDesign from "@expo/vector-icons/AntDesign";
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { Href, RelativePathString, router } from "expo-router";
 import ApplicationRoutes from "@/config/routes";
 import { IAppointmentStatus } from "@/interfaces/appointments";
@@ -18,6 +15,7 @@ interface Props {
   appointmentStatus: IAppointmentStatus;
   paymentStatus: IAppointmentStatus;
   useFullWidth?: boolean;
+  tagText?: string;
 }
 const AppointmentCard = ({
   id,
@@ -27,64 +25,53 @@ const AppointmentCard = ({
   appointmentStatus,
   paymentStatus,
   useFullWidth = false,
+  tagText,
 }: Props) => {
-  const getStatusColor = () => {
-    switch (appointmentStatus) {
-      case "ongoing":
-        return Colors.OTHERS.CHESTNUT_GREEN;
-      case "upcoming":
-        return Colors.OTHERS.HORNBLENDE_GREEN;
-      default:
-        return Colors.OTHERS.COPPER_PYRITE_GREEN;
-    }
+  const navigateToDetails = () =>
+    router.push({
+      pathname: ApplicationRoutes.TABS.APPOINTMENTS
+        .APPOINTMENT_DETAILS as RelativePathString,
+      params: { id },
+    });
+
+  const cap = (s?: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
+  const extractTime = (s: string) => {
+    const match =
+      s.match(/\b(\d{1,2}(:\d{2})?\s?(AM|PM))\b/i) ||
+      s.match(/\b\d{1,2}:\d{2}\b/);
+    return match ? match[0].toUpperCase() : "";
   };
   return (
-    <Pressable
-      onPress={() =>
-        router.push({
-          pathname: ApplicationRoutes.TABS.APPOINTMENTS
-            .APPOINTMENT_DETAILS as RelativePathString,
-          params: { id },
-        })
-      }
+    <View
+      style={[
+        styles.container,
+        {
+          maxWidth: useFullWidth ? "100%" : width - 100,
+        },
+      ]}
     >
-      <View
-        style={[
-          styles.container,
-          {
-            maxWidth: useFullWidth ? "100%" : width - 100,
-          },
-        ]}
-      >
-        <View style={styles.titlesContainer}>
-          <Text style={styles.titles}>{hospitalName}</Text>
-          {paymentStatus && <Text style={styles.titles}>Payment Status</Text>}
+      <Text style={styles.tagText}>{(tagText || hospitalName) as string}</Text>
+
+      <Text style={styles.nameText}>{doctorName}</Text>
+
+      <View style={styles.infoContainer}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.infoText} numberOfLines={1}>
+            {`${cap(appointmentStatus)} Appointment`}
+            {extractTime(appointmentDate)
+              ? ` | ${extractTime(appointmentDate)}`
+              : ""}
+          </Text>
+          <Text style={styles.infoSubText} numberOfLines={1}>
+            {appointmentDate}
+          </Text>
         </View>
 
-        <View style={styles.titlesContainer}>
-          <Text style={styles.doctorName}>{doctorName}</Text>
-
-          {paymentStatus && (
-            <StatusBadge
-              backgroundColor={Colors.OTHERS.COLD_BLOODED}
-              text={paymentStatus}
-              icon={<AntDesign name="check" size={12} color="black" />}
-            />
-          )}
-        </View>
-
-        <View style={styles.infoContainer}>
-          <Text style={styles.time}>{appointmentDate}</Text>
-
-          <StatusBadge
-            backgroundColor={getStatusColor()}
-            text={appointmentStatus as any}
-            icon={<MaterialIcons name="access-time" size={12} color="white" />}
-            textColor="white"
-          />
-        </View>
+        <Pressable onPress={navigateToDetails} style={styles.viewPill}>
+          <Text style={styles.viewPillText}>View</Text>
+        </Pressable>
       </View>
-    </Pressable>
+    </View>
   );
 };
 
@@ -93,38 +80,51 @@ export default AppointmentCard;
 const styles = StyleSheet.create({
   container: {
     width: "100%",
-    padding: 20,
-    gap: 6,
-    backgroundColor: "#FFFFFF",
-    // maxWidth: width - 100,
+    padding: 16,
+    gap: 8,
+    backgroundColor: Colors.OTHERS.WHITE,
+    borderRadius: 16,
   },
-  titlesContainer: {
-    width: "100%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  titles: {
+  tagText: {
     ...TextStyles.BODY.SM,
-    fontWeight: "500",
-    color: "#002020",
+    color: Colors.OTHERS.CHINA_GREEN_BLUE,
+    marginBottom: 2,
   },
-  doctorName: {
+  nameText: {
     ...TextStyles.BODY.LG,
-    fontWeight: "600",
+    fontWeight: "700",
+    color: Colors.BROWN.SIX,
+    marginBottom: 8,
   },
   infoContainer: {
-    paddingVertical: 8,
-    paddingHorizontal: 15,
-    borderRadius: 4,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: 12,
     backgroundColor: Colors.OTHERS.GREAT_JOY,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    gap: 10,
+    gap: 12,
   },
-  time: {
+  infoText: {
     ...TextStyles.BODY.MD,
-    color: "#191D16",
-    width: "50%",
+    color: Colors.OTHERS.TWILIGHT_ZONE,
+  },
+  infoSubText: {
+    ...TextStyles.BODY.SM,
+    color: Colors.OTHERS.TWILIGHT_ZONE,
+    opacity: 0.9,
+    marginTop: 2,
+  },
+  viewPill: {
+    backgroundColor: Colors.OTHERS.DRUID_GREEN,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 14,
+  },
+  viewPillText: {
+    ...TextStyles.BODY.SM,
+    color: Colors.OTHERS.WHITE,
+    fontWeight: "600",
   },
 });
