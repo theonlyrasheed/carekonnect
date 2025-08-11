@@ -51,9 +51,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
-    // backgroundColor: Colors.OTHERS.FORGOTTEN_PINK,
-    backgroundColor: "pink",
-
+    backgroundColor: Colors.OTHERS.FORGOTTEN_PINK,
   },
   message: {
     ...TextStyles.BODY.MD,

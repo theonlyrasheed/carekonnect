@@ -35,7 +35,7 @@ const Button: React.FC<ButtonProps> = ({
   backgroundColor = Colors.GREEN.EIGHT, // Default to green background
   hoverColor = Colors.BROWN.THREE, // change background color to this when clicked
   borderColor = "transparent", // Default to transparent border
-  textColor = "#ffffff", // Default to white text
+  textColor = Colors.OTHERS.WHITE, // Default to white text
   extraStyles,
   disabled,
   loading,
@@ -69,6 +69,25 @@ const Button: React.FC<ButtonProps> = ({
     outputRange: [backgroundColor, hoverColor], // Original and target colors
   });
 
+  const getSpinnerColor = () => {
+    if (disabled) return Colors.OTHERS.BLACK_HALLOW;
+    if (variant) {
+      switch (variant) {
+        case "primary":
+          return "#ffffff";
+        case "secondary":
+          return Colors.GREEN.ELEVEN;
+        case "danger":
+          return Colors.RED.SEVEN;
+        case "tertiary":
+          return Colors.BROWN.THREE;
+        default:
+      return textColor || Colors.OTHERS.WHITE;
+      }
+    }
+    return textColor || Colors.OTHERS.WHITE;
+  };
+
   return (
     <Pressable
       disabled={disabled}
@@ -98,7 +117,7 @@ const Button: React.FC<ButtonProps> = ({
           },
         ]}
       >
-        {loading && <ActivityIndicator color="white" />}
+  {loading && <ActivityIndicator color={getSpinnerColor()} />}
         {!loading && (
           <Text
             style={[
@@ -146,7 +165,7 @@ const styles = StyleSheet.create({
   } as ViewStyle,
   buttonText: {
     ...sharedButtonTextStyles,
-    color: "#ffffff",
+  color: Colors.OTHERS.WHITE,
   } as TextStyle,
   primary: {
     ...sharedButtonStyles,
@@ -156,7 +175,7 @@ const styles = StyleSheet.create({
   // danger shares the same button styles as secondary but different text colors
   secondary: {
     ...sharedButtonStyles,
-    backgroundColor: "white",
+  backgroundColor: Colors.OTHERS.WHITE,
     borderColor: Colors.OTHERS.SUGAR_PINE,
   },
   secondaryText: {

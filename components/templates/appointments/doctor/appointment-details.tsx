@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { View, StyleSheet } from "react-native";
 import React from "react";
 import ScreenSection from "@/components/global/ScreenSection";
 import AppointmentDetailsBox from "@/components/organisms/Appointments/AppointmentDetailsBox";
@@ -8,7 +8,6 @@ import { DateTime } from "luxon";
 import { IAppointmentStatus } from "@/interfaces/appointments";
 import { IUser } from "@/interfaces/user-account";
 import PatientCard from "@/components/molecules/Appointments/PatientCard";
-import { Colors } from "@/constants/Colors";
 import Button from "@/components/global/Button";
 import JoinConsultation from "@/components/atoms/Appointments/JoinConsultation";
 import RescheduleModal from "@/components/organisms/Appointments/RescheduleModal";
@@ -29,7 +28,8 @@ const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
   const { status, ...appointment } = props;
   const statusLc = (status || "").toLowerCase();
   const [openReschedule, setOpenReschedule] = React.useState(false);
-  const [openRescheduleBlocked, setOpenRescheduleBlocked] = React.useState(false);
+  const [openRescheduleBlocked, setOpenRescheduleBlocked] =
+    React.useState(false);
   const [openCancel, setOpenCancel] = React.useState(false);
   const startDate = DateTime.fromISO(appointment?.appointmentStartAt).toUTC();
   const date = startDate.toLocaleString(DateTime.DATE_MED);
@@ -119,7 +119,10 @@ const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
               onPress={() =>
                 router.push({
                   pathname: APP_ROUTES.NOTES.CREATE,
-                  params: { appointmentId: apptId, patientId: (patient?.id as string) || "" },
+                  params: {
+                    appointmentId: apptId,
+                    patientId: (patient?.id as string) || "",
+                  },
                 })
               }
             />
@@ -188,14 +191,6 @@ const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
 export default DoctorAppointmentDetailsTemplate;
 
 const styles = StyleSheet.create({
-  // reviewButton: {
-  //   color: Colors.GREEN.ELEVEN,
-  //   marginTop: 12,
-  //   marginBottom: 12,
-  //   textAlign: "right",
-  //   textDecorationStyle: "solid",
-  //   textDecorationLine: "underline",
-  // },
   actionsRow: {
     gap: 12,
     paddingHorizontal: 20,

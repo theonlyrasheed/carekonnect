@@ -132,6 +132,7 @@ export default function RescheduleAppointmentCreate({ appointment, onRescheduleC
         disabled={isPending || !dateOptions.length}
       />
 
+      <View style={styles.sectionSpacer} />
       <TitleText title="Available Time" />
       <SelectInput
         label="Time"
@@ -144,21 +145,21 @@ export default function RescheduleAppointmentCreate({ appointment, onRescheduleC
       />
       {error && <Text style={styles.errorText}>Failed to load times.</Text>}
 
+      <View style={styles.sectionSpacer} />
       <TitleText title="Notes for Patients" />
       <Text style={styles.helperText}>Share any details the patient should know.</Text>
       <MultilineTextInput
         numberOfLines={4}
         value={notes}
         onChangeText={setNotes}
-        inputStyles={{ minHeight: 120, marginTop: 8, marginBottom: 8 }}
+        inputStyles={{ minHeight: 120, marginTop: 12, marginBottom: 12 }}
       />
-
+      <View style={{ height: 8 }} />
       <Button
         text={isSubmitting ? "Rescheduling..." : "Confirm Reschedule"}
         onPress={handleSubmit}
         disabled={!selectedDate || !selectedSlot || isSubmitting}
         loading={isSubmitting}
-        extraStyles={{ marginTop: 8, maxWidth: "85%", alignSelf: "center" }}
       />
     </ScrollView>
   );
@@ -166,19 +167,22 @@ export default function RescheduleAppointmentCreate({ appointment, onRescheduleC
 
 const styles = StyleSheet.create({
   container: {
-    padding: 16,
+    padding: 20,
   },
   inputBlock: {
-    marginTop: 8,
-    marginBottom: 16,
+    marginTop: 10,
+    marginBottom: 18,
+  },
+  sectionSpacer: {
+    height: 12,
   },
   helperText: {
     color: Colors.OTHERS.SUGAR_PINE,
     fontSize: 12,
-    marginBottom: 8,
+    marginBottom: 10,
   },
   errorText: {
     color: Colors.RED.SEVEN,
-    marginBottom: 8,
+    marginBottom: 10,
   },
 });

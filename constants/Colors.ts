@@ -106,11 +106,11 @@ export const Colors = {
     WISDOM: "#E1E4D9",
     HEARTWARMING: "#BA1A1A",
     TWILIGHT_ZONE: "#191D16",
-    MORE_THAN_A_WEEK: '#8C8C8C',
+    MORE_THAN_A_WEEK: "#8C8C8C",
     CASCADING_WHITE: "#F6F6F6",
     NIGHT_SKY: "#292D32",
     ARGENT: "#888",
-    FORGOTTEN_PINK: "#FFDAD6",
+    FORGOTTEN_PINK: "#FFEDEE",
 
     // regular name
     mainBackground: "#F8FAF0",

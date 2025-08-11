@@ -22,7 +22,11 @@ export default function RescheduleModal({
       onClose={onClose}
       title="Reschedule Appointment"
       extraStyles={{ height: "85%" }}
-      displayContainerStyle={{ flex: 1, width: "100%", flexDirection: "column" }}
+      displayContainerStyle={{
+        flex: 1,
+        width: "100%",
+        flexDirection: "column",
+      }}
     >
       <RescheduleAppointmentCreate
         appointment={appointment}
