@@ -1,28 +1,27 @@
-import {
-  View,
-  Text,
-  Pressable,
-  ActivityIndicator,
-  StyleSheet,
-  ScrollView,
-} from "react-native";
+import { View, Text, StyleSheet, ScrollView } from "react-native";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import DetailsLayoutItem from "@/components/global/DetailsLayout/DetailsLayoutItem";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { addPrescription } from "@/services/prescriptions.service";
 import { useMutation } from "@tanstack/react-query";
 import CustomSafeArea from "@/components/CustomSafeArea";
 import { useUser } from "@/hooks/useUser";
+import { APP_ROUTES } from "@/config/routes";
+import useToast from "@/hooks/useToast";
+import Button from "@/components/global/Button";
+import Spacer from "@/components/global/Spacer";
+import EmptyFallback from "@/components/global/EmptyFallback";
 
 const PreviewPrescriptionScreen = () => {
   const { user } = useUser();
+  const { showSuccessToast, showErrorToast } = useToast();
+
   const params = useLocalSearchParams<{
     prescriptions?: string;
     id?: string;
   }>();
   const router = useRouter();
-  const [success, setSuccess] = useState(false);
 
   const mutation = useMutation({
     mutationFn: async (payload: any) => addPrescription(payload),
@@ -32,30 +31,44 @@ const PreviewPrescriptionScreen = () => {
     if (params.prescriptions) {
       try {
         const arr = JSON.parse(params.prescriptions);
+        console.log("Parsed prescriptions:", arr);
         if (Array.isArray(arr)) return arr;
-      } catch {}
+      } catch {
+        console.error("Failed to parse prescriptions", params.prescriptions);
+        showErrorToast("Error", "Failed to parse prescriptions data");
+      }
     }
     return [];
   }, [params.prescriptions]);
 
   const handleSend = async () => {
-    setSuccess(false);
     try {
       const prescriptionsPayload = prescriptions.map((pres) => ({
         userId: user?.id || "",
         appointmentId: params.id,
         name: pres.drugName,
-        form: pres.form, 
+        form: pres.form,
         frequency: pres.frequency,
         dose: pres.dosage,
         duration: pres.duration,
         notes: pres.notes?.trim() ? pres.notes.trim() : undefined,
       }));
-      await mutation.mutateAsync({ prescriptions: prescriptionsPayload });
-      setSuccess(true);
+      console.log("Sending prescriptions:", prescriptionsPayload);
+      await mutation.mutateAsync(
+        { prescriptions: prescriptionsPayload },
+        {
+          onSuccess: () => {
+            showSuccessToast("Success", "Prescription(s) sent successfully!");
+            router.push(APP_ROUTES.PRESCRIPTIONS.CREATE_SUCCESSFUL);
+          },
+          onError: (error: any) => {
+            console.log("erroorr", error);
+          },
+        }
+      );
     } catch (e: any) {
-        console.log('errorrr', e);
-      // error handled by mutation
+      console.log("errorrr", e);
+      showErrorToast("Error", e?.message || "Failed to send prescription(s)");
     }
   };
 
@@ -66,7 +79,10 @@ const PreviewPrescriptionScreen = () => {
       >
         <View style={styles.card}>
           {prescriptions.length === 0 && (
-            <Text>No prescriptions to preview.</Text>
+            <EmptyFallback
+              title="No prescriptions to preview."
+              message="You have no prescriptions to review at this time."
+            />
           )}
           {prescriptions.map((pres, idx) => (
             <View
@@ -80,43 +96,46 @@ const PreviewPrescriptionScreen = () => {
               <DetailsLayoutItem
                 label="Drug Name"
                 value={pres.drugName || ""}
+                wrapperStyles={{ marginBottom: 12 }}
               />
-              <DetailsLayoutItem label="Dosage" value={pres.dosage || ""} />
+              <DetailsLayoutItem
+                label="Dosage"
+                value={pres.dosage || ""}
+                wrapperStyles={{ marginBottom: 12 }}
+              />
+              <DetailsLayoutItem
+                label="Form"
+                value={pres.form || ""}
+                wrapperStyles={{ marginBottom: 12 }}
+              />
               <DetailsLayoutItem
                 label="Frequency"
                 value={pres.frequency || ""}
+                wrapperStyles={{ marginBottom: 12 }}
               />
-              <DetailsLayoutItem label="Duration" value={pres.duration || ""} />
-              <DetailsLayoutItem label="Notes" value={pres.notes || ""} />
+              <DetailsLayoutItem
+                label="Duration"
+                value={pres.duration || ""}
+                wrapperStyles={{ marginBottom: 12 }}
+              />
+              <DetailsLayoutItem
+                label="Notes"
+                value={pres.notes || ""}
+                wrapperStyles={{ marginBottom: 12 }}
+              />
             </View>
           ))}
         </View>
-        {mutation.isError && (
-          <Text style={{ color: "red", textAlign: "center", marginTop: 12 }}>
-            {mutation.error?.message || "Failed to send prescription(s)"}
-          </Text>
-        )}
-        {success && (
-          <Text style={{ color: "green", textAlign: "center", marginTop: 12 }}>
-            Prescription(s) sent!
-          </Text>
-        )}
-        <View style={{ flex: 1 }} />
-        <Pressable
-          style={({ pressed }) => [
-            styles.sendButton,
-            pressed && { opacity: 0.8 },
-            mutation.isPending && { opacity: 0.6 },
-          ]}
-          onPress={handleSend}
-          disabled={mutation.isPending || prescriptions.length === 0}
-        >
-          {mutation.isPending ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <Text style={styles.sendButtonText}>Send</Text>
-          )}
-        </Pressable>
+        <Spacer space={50} />
+        <View style={{ alignItems: "center" }}>
+          <Button
+            disabled={mutation.isPending || prescriptions.length === 0}
+            onPress={handleSend}
+            text="Send"
+            loading={mutation.isPending}
+            extraStyles={{ width: "90%" }}
+          />
+        </View>
       </ScrollView>
     </CustomSafeArea>
   );
@@ -139,21 +158,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     marginBottom: 8,
     color: "#446832",
-  },
-  sendButton: {
-    backgroundColor: "#446832",
-    borderRadius: 24,
-    marginHorizontal: 16,
-    marginTop: 32,
-    height: 48,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 24,
-  },
-  sendButtonText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "500",
   },
 });
 

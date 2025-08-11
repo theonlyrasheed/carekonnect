@@ -1,11 +1,6 @@
 import { View, Text, StyleSheet, ScrollView } from "react-native";
 import React from "react";
-import {
-  Controller,
-  SubmitHandler,
-  useForm,
-  useFieldArray,
-} from "react-hook-form";
+import { Controller, useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import SelectInput from "@/components/global/Inputs/SelectInput";
@@ -15,8 +10,6 @@ import { Colors } from "@/constants/Colors";
 import TextStyles from "@/constants/TextStyles";
 import MultilineTextInput from "@/components/global/Inputs/MultilineTextInput";
 import Button from "@/components/global/Button";
-import { IAppointmentApi } from "@/interfaces/doctors";
-import { useUser } from "@/hooks/useUser";
 import { router } from "expo-router";
 import { APP_ROUTES } from "@/config/routes";
 
@@ -25,8 +18,9 @@ const PrescriptionSchema = z.object({
   dosage: z.string().min(2).max(100),
   quantity: z.string().min(1).max(10),
   duration: z.string().min(1).max(10),
+  form: z.string().min(1).max(100),
   frequency: z.string().min(1).max(100),
-  notes: z.string().max(500).optional(),
+  notes: z.string().max(3000).optional(),
 });
 
 const medications = [
@@ -59,14 +53,10 @@ const defaultPrescription = {
 };
 
 const CreatePrescriptionForm = (props: Props) => {
-  const { user } = useUser();
-
   const {
     control,
     handleSubmit,
     formState: { errors },
-    setValue,
-    setError,
   } = useForm({
     resolver: zodResolver(
       z.object({ prescriptions: z.array(PrescriptionSchema) })
@@ -82,6 +72,7 @@ const CreatePrescriptionForm = (props: Props) => {
   });
 
   const onSubmit = (data: { prescriptions: Array<any> }) => {
+    console.log("Submitting prescriptions:", data.prescriptions);
     router.push({
       pathname: APP_ROUTES.PRESCRIPTIONS.PREVIEW,
       params: {

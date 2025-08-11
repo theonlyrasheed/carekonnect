@@ -215,6 +215,9 @@ const ApplicationRoutes = {
 export default ApplicationRoutes;
 
 export const APP_ROUTES = {
+  HOME: {
+    INDEX: "/(tabs)/home",
+  },
   APPOINTMENTS: {
     INDEX: "/(tabs)/appointments",
     CREATE: "/(tabs)/appointments/create",
@@ -227,6 +230,7 @@ export const APP_ROUTES = {
     INDEX: "/(tabs)/appointments/prescriptions",
     CREATE: "/(tabs)/appointments/prescriptions/create",
     PREVIEW: "/(tabs)/appointments/prescriptions/preview",
+    CREATE_SUCCESSFUL: "/(tabs)/appointments/prescriptions/create-successful",
   },
   PATIENTS: {
     INDEX: "/(tabs)/home/patients",
