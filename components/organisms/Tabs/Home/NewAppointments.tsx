@@ -13,9 +13,7 @@ import { formatDateTime, maxItemsToShowFromArray } from "@/utils/general";
 import { fetchMyAppointments } from "@/services/appointment.service";
 import { ThemedView } from "@/components/ThemedView";
 import EmptyFallback from "@/components/global/EmptyFallback";
-import GroupAppointmentCardSkeleton, {
-  SingleAppointmentCardSkeleton,
-} from "@/components/global/Loader/Skeletons/AppointmentCardSkeleton";
+import GroupAppointmentCardSkeleton from "@/components/global/Loader/Skeletons/AppointmentCardSkeleton";
 import { IAppointmentApi } from "@/interfaces/doctors";
 import { IPagination } from "@/interfaces/Pagination";
 const { width } = Dimensions.get("screen");
@@ -25,8 +23,8 @@ const NewAppointments = () => {
     queryKey: ["my-appointment"],
     queryFn: () => fetchMyAppointments({ limit: 3, page: 1 }),
   });
-  const ITEM_WIDTH = 130;
-  const SPACING = 10;
+  const SPACING = 12;
+  const ITEM_WIDTH = Math.round(width * 0.8); // ~80% width so next card peeks
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const offsetX = event.nativeEvent.contentOffset.x;
@@ -53,6 +51,9 @@ const NewAppointments = () => {
     <ScreenSection
       sectionTitle="Upcoming appointments"
       link={{ text: "View All", href: "/appointments" }}
+      containerStyles={{
+        marginBottom: 34,
+      }}
     >
       {upcomingAppointments.length === 0 ? (
         <EmptyFallback
@@ -66,9 +67,9 @@ const NewAppointments = () => {
             5
           )}
           horizontal
-          pagingEnabled
           snapToInterval={ITEM_WIDTH + SPACING}
           decelerationRate="fast"
+          snapToAlignment="start"
           renderItem={({ item: appointment, index }) => {
             const {
               timeAvailability,
@@ -82,8 +83,8 @@ const NewAppointments = () => {
             return (
               <ThemedView
                 style={{
-                  maxWidth: width,
-                  paddingRight: 15,
+                  width: ITEM_WIDTH,
+                  marginRight: SPACING,
                 }}
               >
                 <AppointmentCard
@@ -99,6 +100,7 @@ const NewAppointments = () => {
                   tagText={notes || undefined}
                   id={appointment.id}
                   paymentStatus={status}
+                  useFullWidth
                 />
               </ThemedView>
             );
