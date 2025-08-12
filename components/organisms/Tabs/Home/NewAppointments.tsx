@@ -5,7 +5,7 @@ import {
   NativeSyntheticEvent,
   NativeScrollEvent,
 } from "react-native";
-import React from "react";
+import React, { useMemo } from "react";
 import ScreenSection from "@/components/global/ScreenSection";
 import AppointmentCard from "@/components/molecules/Appointments/AppointmentCard";
 import { useQuery } from "@tanstack/react-query";
@@ -18,9 +18,13 @@ import { IAppointmentApi } from "@/interfaces/doctors";
 import { IPagination } from "@/interfaces/Pagination";
 const { width } = Dimensions.get("screen");
 
-const NewAppointments = () => {
+interface NewAppointmentsProps {
+  selectedDate?: Date | string | number | null;
+}
+
+const NewAppointments: React.FC<NewAppointmentsProps> = ({ selectedDate }) => {
   const appointment = useQuery<IPagination<IAppointmentApi> | null>({
-    queryKey: ["my-appointment"],
+    queryKey: ["my-appointment", { page: 1, limit: 3, scope: "home" }],
     queryFn: () => fetchMyAppointments({ limit: 3, page: 1 }),
   });
   const SPACING = 12;
@@ -42,10 +46,21 @@ const NewAppointments = () => {
     );
   }
 
-  const upcomingAppointments =
-    appointment?.data?.data?.filter(
-      (appointment) => appointment.status === "upcoming"
-    ) || [];
+  const upcomingAppointments = appointment?.data?.data || [];
+  const displayedAppointments = useMemo(() => {
+    if (!selectedDate) return upcomingAppointments;
+    const target = new Date(selectedDate);
+    return upcomingAppointments.filter((a) => {
+      const iso = a.appointmentStartAt || a.timeAvailability?.startDateTime;
+      if (!iso) return false;
+      const d = new Date(iso);
+      return (
+        d.getFullYear() === target.getFullYear() &&
+        d.getMonth() === target.getMonth() &&
+        d.getDate() === target.getDate()
+      );
+    });
+  }, [upcomingAppointments, selectedDate]);
 
   return (
     <ScreenSection
@@ -55,17 +70,14 @@ const NewAppointments = () => {
         marginBottom: 34,
       }}
     >
-      {upcomingAppointments.length === 0 ? (
+    {displayedAppointments.length === 0 ? (
         <EmptyFallback
           title="No Upcoming Appointments"
           message="You have no upcoming appointments."
         />
       ) : (
         <FlatList<IAppointmentApi>
-          data={maxItemsToShowFromArray(
-            upcomingAppointments as IAppointmentApi[],
-            5
-          )}
+      data={maxItemsToShowFromArray(displayedAppointments as IAppointmentApi[], 5)}
           horizontal
           snapToInterval={ITEM_WIDTH + SPACING}
           decelerationRate="fast"

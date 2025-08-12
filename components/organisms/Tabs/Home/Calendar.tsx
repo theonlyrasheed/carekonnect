@@ -6,6 +6,7 @@ import {
   ScrollView,
   Dimensions,
   Pressable,
+  Alert,
 } from "react-native";
 import CustomDatePicker from "@/molecules/Input/CustomDatePicker";
 import { CalendarDay, DateType } from "react-native-ui-datepicker";
@@ -23,11 +24,21 @@ import { formatDateTime } from "@/utils/general";
 import { IPagination } from "@/interfaces/Pagination";
 
 const lightColors = Colors.light;
-const { width } = Dimensions.get("screen");
 
 
-const HomeCalendar = () => {
-  const [selectedDate, setSelectedDate] = useState<DateType>();
+interface HomeCalendarProps {
+  selectedDate?: DateType;
+  onSelectDate?: (date: DateType) => void;
+}
+
+const HomeCalendar: React.FC<HomeCalendarProps> = ({
+  selectedDate: controlledSelectedDate,
+  onSelectDate,
+}) => {
+  const [internalSelectedDate, setInternalSelectedDate] = useState<DateType>(
+    controlledSelectedDate ?? new Date()
+  );
+  const selectedDate = controlledSelectedDate ?? internalSelectedDate;
   const { data: apptData } = useQuery<IPagination<IAppointmentApi> | null>({
     queryKey: ["my-appointment"],
     queryFn: () => fetchMyAppointments({ limit: 200, page: 1 }),
@@ -40,13 +51,7 @@ const HomeCalendar = () => {
   // Track current visible month/year to style outside days
   const [viewMonth, setViewMonth] = useState<number>(DateTime.now().month);
   const [viewYear, setViewYear] = useState<number>(DateTime.now().year);
-  // Helper to compare dates by day
-  const isSameDay = useCallback((a?: DateType, b?: DateType) => {
-    if (!a || !b) return false;
-    const da = DateTime.fromJSDate(new Date(a as string));
-    const db = DateTime.fromJSDate(new Date(b as string));
-    return da.hasSame(db, "day");
-  }, []);
+
   const selectedDateAppointments = useMemo<IAppointmentApi[]>(() => {
     if (!selectedDate) return [];
     const d = DateTime.fromJSDate(new Date(selectedDate as string));
@@ -58,18 +63,11 @@ const HomeCalendar = () => {
     });
   }, [selectedDate, appointments]);
 
-  // Check if a date has appointments/is available
   const isDateAvailable = (_date: DateType): boolean => true;
 
-  // Handle date selection
   const handleDateSelect = ({ date }: { date: DateType }) => {
-    setSelectedDate(date);
-  };
-
-  const formatSelectedDate = (date: DateType) => {
-    return DateTime.fromJSDate(new Date(date as string)).toFormat(
-      "cccc, MMMM d, yyyy"
-    );
+    if (onSelectDate) onSelectDate(date);
+    else setInternalSelectedDate(date);
   };
 
   const getAppointmentCountForDate = (date: DateType): number => {
@@ -90,23 +88,46 @@ const HomeCalendar = () => {
     const isOutsideMonth = d.month !== viewMonth || d.year !== viewYear;
     const count = getAppointmentCountForDate(date);
     const showDots = count > 0;
+    const isActive = selectedDate
+      ? DateTime.fromJSDate(new Date(selectedDate as string)).hasSame(
+          DateTime.fromJSDate(new Date(date as string)),
+          "day"
+        )
+      : false;
     const dotsToShow = Math.min(count, 3);
     const dots = new Array(dotsToShow).fill(0);
 
+    const handleDotDayPress = () => {
+      // Ensure the clicked date becomes the active selection
+      handleDateSelect({ date });
+      if (onPress) onPress();
+      const dateLabel = DateTime.fromJSDate(new Date(date as string)).toFormat(
+        "cccc, MMM dd, yyyy"
+      );
+      Alert.alert(
+        "Appointments",
+        `${count} appointment${count > 1 ? "s" : ""} on ${dateLabel}`
+      );
+    };
+
     return (
-      <Pressable style={styles.dayContainer} onPress={onPress} hitSlop={8}>
+      <Pressable
+        style={styles.dayContainer}
+        onPress={showDots ? handleDotDayPress : undefined}
+        hitSlop={8}
+      >
         <View
           style={[
             styles.dayButton,
-            isSelected && styles.selectedDay,
-            isToday && !isSelected && styles.todayDay,
+            (isSelected || isActive) && styles.selectedDay,
+            isToday && !(isSelected || isActive) && styles.todayDay,
           ]}
         >
           <Text
             style={[
               styles.dayText,
-              isSelected && styles.selectedDayText,
-              isToday && !isSelected && styles.todayDayText,
+              (isSelected || isActive) && styles.selectedDayText,
+              isToday && !(isSelected || isActive) && styles.todayDayText,
               isOutsideMonth && styles.disabledDayText,
             ]}
           >
@@ -114,7 +135,12 @@ const HomeCalendar = () => {
           </Text>
         </View>
         {showDots && (
-          <View style={styles.appointmentDots}>
+          <View
+            style={[
+              styles.appointmentDots,
+              (isSelected || isActive) && styles.appointmentDotsActive,
+            ]}
+          >
             {dots.map((_, i) => (
               <View key={i} style={styles.dot} />
             ))}
@@ -317,8 +343,8 @@ const styles = StyleSheet.create({
   dayContainer: {
     alignItems: "center",
     justifyContent: "center",
-    width: 44,
-    height: 44,
+  width: 44,
+  height: 48,
     position: "relative",
   },
   dayButton: {
@@ -359,8 +385,11 @@ const styles = StyleSheet.create({
   appointmentDots: {
     flexDirection: "row",
     position: "absolute",
-    bottom: 2,
+  bottom: 4,
     gap: 3,
+  },
+  appointmentDotsActive: {
+  bottom: 0,
   },
   dot: {
     width: 5,

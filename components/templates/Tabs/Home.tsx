@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import React from "react";
+import React, { useState } from "react";
 import HomeTopBar from "@/components/organisms/Tabs/Home/TopBar";
 import NewAppointments from "@/components/organisms/Tabs/Home/NewAppointments";
 import TopSpecialists from "@/components/organisms/Tabs/Home/TopSpecialists";
@@ -10,16 +10,25 @@ import RateCard from "@/components/molecules/Doctors/RateCard";
 import DoctorStats from "@/components/organisms/Tabs/Home/Stats";
 import HomeCalendar from "@/components/organisms/Tabs/Home/Calendar";
 import Patients from "@/components/organisms/Tabs/Home/Patients";
+import { DateType } from "react-native-ui-datepicker";
 
 const HomeTemplate = () => {
   const { user } = useUser();
+  const [selectedDate, setSelectedDate] = useState<DateType | undefined>(
+    new Date()
+  );
   return (
     <View style={styles.container}>
       <HomeTopBar />
       <View style={styles.sectionsContainer}>
         <DoctorStats />
-        <HomeCalendar />
-        <NewAppointments />
+        <HomeCalendar
+          selectedDate={selectedDate}
+          onSelectDate={(d: DateType) => setSelectedDate(d)}
+        />
+        <NewAppointments
+          selectedDate={selectedDate ? (new Date(selectedDate as any) as Date) : null}
+        />
         <Patients />
       </View>
     </View>
