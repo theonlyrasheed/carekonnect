@@ -124,11 +124,12 @@ const CustomDatePicker: React.FC<ICustomDatePickerProps> = ({
     month_selector_label: styles.activeLabel,
     year_selector_label: styles.activeLabel,
 
+    // Make 'today' look like any other day unless selected
     today: {
-      borderRadius: 100,
-      borderWidth: 1,
+      borderWidth: 0,
+      backgroundColor: 'transparent',
     },
-    today_label: styles.monthYearLabel,
+    today_label: undefined,
     selected_month: styles.monthYear,
     selected_month_label: styles.monthYearText,
     selected_year: styles.monthYear,

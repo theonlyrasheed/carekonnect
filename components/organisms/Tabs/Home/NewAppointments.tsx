@@ -35,17 +35,7 @@ const NewAppointments: React.FC<NewAppointmentsProps> = ({ selectedDate }) => {
     const index = Math.round(offsetX / (ITEM_WIDTH + SPACING));
   };
 
-  if (appointment?.isLoading) {
-    return (
-      <ScreenSection
-        sectionTitle="Upcoming appointments"
-        link={{ text: "View All", href: "/appointments" }}
-      >
-        <GroupAppointmentCardSkeleton num={3} />
-      </ScreenSection>
-    );
-  }
-
+  // Always compute data-driven memo before any early returns to keep hook order stable
   const upcomingAppointments = appointment?.data?.data || [];
   const displayedAppointments = useMemo(() => {
     if (!selectedDate) return upcomingAppointments;
@@ -61,6 +51,17 @@ const NewAppointments: React.FC<NewAppointmentsProps> = ({ selectedDate }) => {
       );
     });
   }, [upcomingAppointments, selectedDate]);
+
+  if (appointment?.isLoading) {
+    return (
+      <ScreenSection
+        sectionTitle="Upcoming appointments"
+        link={{ text: "View All", href: "/appointments" }}
+      >
+        <GroupAppointmentCardSkeleton num={3} />
+      </ScreenSection>
+    );
+  }
 
   return (
     <ScreenSection
