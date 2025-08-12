@@ -1,4 +1,10 @@
-import { Dimensions, FlatList, StyleSheet } from "react-native";
+import {
+  Dimensions,
+  FlatList,
+  StyleSheet,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
+} from "react-native";
 import React from "react";
 import ScreenSection from "@/components/global/ScreenSection";
 import AppointmentCard from "@/components/molecules/Appointments/AppointmentCard";
@@ -7,23 +13,35 @@ import { formatDateTime, maxItemsToShowFromArray } from "@/utils/general";
 import { fetchMyAppointments } from "@/services/appointment.service";
 import { ThemedView } from "@/components/ThemedView";
 import EmptyFallback from "@/components/global/EmptyFallback";
+import GroupAppointmentCardSkeleton, {
+  SingleAppointmentCardSkeleton,
+} from "@/components/global/Loader/Skeletons/AppointmentCardSkeleton";
+import { IAppointmentApi } from "@/interfaces/doctors";
+import { IPagination } from "@/interfaces/Pagination";
 const { width } = Dimensions.get("screen");
 
 const NewAppointments = () => {
-  const appointment = useQuery({
+  const appointment = useQuery<IPagination<IAppointmentApi> | null>({
     queryKey: ["my-appointment"],
     queryFn: () => fetchMyAppointments({ limit: 3, page: 1 }),
   });
   const ITEM_WIDTH = 130;
   const SPACING = 10;
 
-  const handleScroll = (event: any) => {
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const offsetX = event.nativeEvent.contentOffset.x;
     const index = Math.round(offsetX / (ITEM_WIDTH + SPACING));
   };
 
   if (appointment?.isLoading) {
-    return null;
+    return (
+      <ScreenSection
+        sectionTitle="Upcoming appointments"
+        link={{ text: "View All", href: "/appointments" }}
+      >
+        <GroupAppointmentCardSkeleton num={3} />
+      </ScreenSection>
+    );
   }
 
   const upcomingAppointments =
@@ -42,16 +60,24 @@ const NewAppointments = () => {
           message="You have no upcoming appointments."
         />
       ) : (
-        <FlatList
-          data={maxItemsToShowFromArray(upcomingAppointments, 5)}
+        <FlatList<IAppointmentApi>
+          data={maxItemsToShowFromArray(
+            upcomingAppointments as IAppointmentApi[],
+            5
+          )}
           horizontal
           pagingEnabled
           snapToInterval={ITEM_WIDTH + SPACING}
           decelerationRate="fast"
           renderItem={({ item: appointment, index }) => {
-            const { timeAvailability, status, appointmentStartAt, user, notes } =
-              (appointment || {}) as any;
-            const doctorDetails = timeAvailability?.doctorDetails as any;
+            const {
+              timeAvailability,
+              status,
+              appointmentStartAt,
+              user,
+              notes,
+            } = appointment || ({} as IAppointmentApi);
+            const doctorDetails = timeAvailability?.doctorDetails;
 
             return (
               <ThemedView
@@ -63,20 +89,21 @@ const NewAppointments = () => {
                 <AppointmentCard
                   appointmentDate={formatDateTime(appointmentStartAt) as string}
                   appointmentStatus={status || "Upcoming"}
-                  hospitalName={doctorDetails?.clinicName}
+                  hospitalName={(doctorDetails?.clinicName as string) || ""}
                   doctorName={
                     user
-                      ? `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() || "Patient"
+                      ? `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() ||
+                        "Patient"
                       : "Patient"
                   }
                   tagText={notes || undefined}
-                  id={appointment?.id}
-                  paymentStatus={appointment.status}
+                  id={appointment.id}
+                  paymentStatus={status}
                 />
               </ThemedView>
             );
           }}
-          keyExtractor={(item, index) => index.toString()}
+          keyExtractor={(item) => item.id}
           showsHorizontalScrollIndicator={false}
           onScroll={handleScroll}
         />
