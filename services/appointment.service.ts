@@ -111,8 +111,12 @@ export async function updateDoctorStatus(payload: {
     status: payload.appointmentStatus,
     id: payload.id,
   };
+  console.log("Updating doctor status:", reqPayload);
 
   try {
-    return ApiService.patch(`/appointments/`, reqPayload);
-  } catch (error) {}
+    return ApiService.patch(`/appointments/${payload.id}/doctor-status`, reqPayload);
+  } catch (error) {
+    console.error("Error updating doctor status:", error);
+    throw error;
+  }
 }

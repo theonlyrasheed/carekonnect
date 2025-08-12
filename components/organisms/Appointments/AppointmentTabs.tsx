@@ -39,7 +39,6 @@ const AppointmentTabs: React.FC<AppointmentTabsProps> = (props) => {
     return props.appointments || [];
   };
 
-  console.log("Appointments data:", props.appointments);
 
   return (
     <View style={styles.container}>

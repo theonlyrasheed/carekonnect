@@ -17,11 +17,15 @@ interface Props {
   openModal: boolean;
   setOpenModal: (open: boolean) => void;
   appointmentId: string;
+  firstname?: string;
+  lastname?: string;
 }
 const CancelAppointment = ({
   openModal,
   setOpenModal,
   appointmentId,
+  firstname,
+  lastname,
 }: Props) => {
   const { control, watch } = useForm();
   const reasonValue = watch("reason");
@@ -34,7 +38,15 @@ const CancelAppointment = ({
         "Success",
         "Your appointment has been successfully cancelled."
       );
-      router.push(APP_ROUTES.APPOINTMENTS.CANCELLED_APPOINTMENT_SUCCESS);
+      setOpenModal(false);
+
+      router.push({
+        pathname: APP_ROUTES.SUCCESS_SCREEN.APPOINTMENTS.CANCELLED,
+        params: {
+          firstname,
+          lastname,
+        },
+      });
     },
     onError: (error) => {
       showErrorToast(

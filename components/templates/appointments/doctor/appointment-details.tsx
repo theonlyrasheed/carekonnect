@@ -60,15 +60,33 @@ const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
   const isCancelled = statusLc === "cancelled";
   const queryClient = useQueryClient();
   const apptId = appointment?.id as string;
+
   const acceptMutation = useMutation({
     mutationFn: updateDoctorStatus,
     onSuccess: async () => {
       await queryClient.invalidateQueries({
         queryKey: ["fetchAppointmentById:" + apptId],
       });
-      console.log("yayyy");
+      router.push({
+        pathname: APP_ROUTES.SUCCESS_SCREEN.APPOINTMENTS.DOCTOR_ACCEPTED,
+        params: {
+          firstname: patient?.firstName,
+          lastname: patient?.lastName,
+        },
+      });
+    },
+    onError: (error) => {
+      console.error("Error accepting appointment:", error);
     },
   });
+
+  const handleAcceptAppointment = async () => {
+    if (acceptMutation.isPending) return;
+    await acceptMutation.mutateAsync({
+      appointmentStatus: "accepted",
+      id: apptId,
+    });
+  };
 
   const renderTopActions = () => {
     if (isCompleted) {
@@ -80,6 +98,8 @@ const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
         <CancelAppointment
           openModal={openCancel}
           setOpenModal={setOpenCancel}
+          firstname={patient?.firstName}
+          lastname={patient?.lastName}
           appointmentId={(appointment as any)?.id as string}
         />
       );
@@ -148,14 +168,8 @@ const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
         <View style={styles.actionsRow}>
           <Button
             text="Accept Appointment"
-            onPress={async () => {
-              if (acceptMutation.isPending) return;
-              await acceptMutation.mutateAsync({
-                appointmentStatus: "accepted",
-                id: apptId,
-              });
-            }}
-            disabled={acceptMutation.isPending}
+            onPress={handleAcceptAppointment}
+            loading={acceptMutation.isPending}
           />
           <Button
             text="Reschedule Appointment"

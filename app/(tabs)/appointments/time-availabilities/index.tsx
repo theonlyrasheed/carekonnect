@@ -94,7 +94,7 @@ const CreateAppointScreen = () => {
     mutationFn: createAvailabilities,
     onSuccess: (data) => {
       showSuccessToast("Success", "Appointment created successfully.");
-      router.push(APP_ROUTES.APPOINTMENTS.CREATED_SUCCESSFULLY);
+      router.push(APP_ROUTES.SUCCESS_SCREEN.TIME_AVAILABILITY.CREATED);
     },
     onError: (error) => {
       console.log("failed time available", error);

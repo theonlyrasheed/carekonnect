@@ -26,7 +26,7 @@ const ApplicationRoutes = {
       REVIEW_SUCCESS: "appointments/review-success",
       CALL: "/(tabs)/appointments/call",
       CREATE: "/(tabs)/appointments/time-availabilities",
-      CALENDAR: "/(tabs)/appointments/time-availabilities/calendar",
+      // CALENDAR: "/(tabs)/appointments/time-availabilities/calendar",
       TIME_AVAILABILITY: {
         SUCCESSFUL:
           "/(tabs)/appointments/time-availabilities/created-successfully",
@@ -222,8 +222,9 @@ export const APP_ROUTES = {
     INDEX: "/(tabs)/appointments",
     CREATE: "/(tabs)/appointments/create",
     APPOINTMENT_DETAILS: "/(tabs)/appointments/[id]",
-    CANCELLED_APPOINTMENT_SUCCESS: "/cancelled-appointment",
-    CREATED_SUCCESSFULLY: "/(appointments)/created-successfully",
+    CANCELLED_APPOINTMENT_SUCCESS:
+      "/(tabs)/appointments/cancelled-successfully",
+    CREATED_SUCCESSFULLY: "/(tabs)/appointments/created-successfully",
     COMPLETED_APPOINTMENT_DOCTOR: "/(tabs)/appointments/[id]/completed",
   },
   PRESCRIPTIONS: {
@@ -242,5 +243,21 @@ export const APP_ROUTES = {
     CREATE: "/(tabs)/appointments/notes/create",
     NOTE_DETAILS: "/(tabs)/appointments/notes/[id]",
     CREATED_SUCCESSFULLY: "/(tabs)/appointments/notes/created-successfully",
+  },
+  TIME_AVAILABILITY: {
+    CALENDAR: "/(tabs)/appointments/time-availabilities/calendar",
+    CREATE: "/(tabs)/appointments/time-availabilities",
+  },
+  SUCCESS_SCREEN: {
+    APPOINTMENTS: {
+      CREATED: "/success-screen/appointments/created",
+      CANCELLED: "/success-screen/appointments/cancelled",
+      DOCTOR_ACCEPTED: "/success-screen/appointments/doctor-accepted",
+    },
+    TIME_AVAILABILITY: {
+      CREATED: "/success-screen/time-availability/created",
+      // UPDATED: "/success-screen/time-availability/updated",
+      // DELETED: "/success-screen/time-availability/deleted",
+    },
   },
 } as const;

@@ -4,7 +4,7 @@ import NotificationIcon from "@/assets/icons/Notification";
 import MenuDotIcon from "@/assets/icons/MenuDot";
 import NavIconContainer from "../../NavIconContainer";
 import { usePathname, router } from "expo-router";
-import ApplicationRoutes from "@/config/routes";
+import ApplicationRoutes, { APP_ROUTES } from "@/config/routes";
 import CartButtonAndModal from "@/components/navigation/CartButtonAndModal";
 import useNotifications from "@/hooks/useNotifications";
 import CalendarIcon from "@/assets/icons/Calendar";
@@ -24,7 +24,6 @@ const TopBarButtons = ({ isNotification = false, ...props }: Props) => {
     }
   };
 
-
   return (
     <View style={styles.container}>
       <TouchableOpacity
@@ -43,7 +42,7 @@ const TopBarButtons = ({ isNotification = false, ...props }: Props) => {
       </TouchableOpacity>
 
       <TouchableOpacity
-        onPress={() => router.push(ApplicationRoutes.TABS.APPOINTMENTS.CREATE)}
+        onPress={() => router.push(APP_ROUTES.TIME_AVAILABILITY.CREATE)}
       >
         <CalendarIcon />
       </TouchableOpacity>
