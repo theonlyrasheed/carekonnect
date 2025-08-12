@@ -1,16 +1,14 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useCallback } from "react";
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
   Dimensions,
-  Alert,
   Pressable,
 } from "react-native";
 import CustomDatePicker from "@/molecules/Input/CustomDatePicker";
-import { DateType } from "react-native-ui-datepicker";
-import { IAppointment, IAppointmentStatus } from "@/interfaces/appointments";
+import { CalendarDay, DateType } from "react-native-ui-datepicker";
 import AppointmentCard from "@/components/molecules/Appointments/AppointmentCard";
 import { ThemedView } from "@/components/ThemedView";
 import { ThemedText } from "@/components/atoms/ThemedText";
@@ -20,133 +18,52 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchMyAppointments } from "@/services/appointment.service";
 import { Colors } from "@/constants/Colors";
 import EmptyFallback from "@/components/global/EmptyFallback";
+import { IAppointmentApi } from "@/interfaces/doctors";
+import { formatDateTime } from "@/utils/general";
+import { IPagination } from "@/interfaces/Pagination";
 
 const lightColors = Colors.light;
 const { width } = Dimensions.get("screen");
 
-// Mock data for doctor's available dates (replace with actual service call)
-const mockAvailableDates = [
-  "2025-06-30",
-  "2025-07-01",
-  "2025-07-02",
-  "2025-07-03",
-  "2025-07-07",
-  "2025-07-08",
-  "2025-07-09",
-  "2025-07-10",
-  "2025-07-14",
-  "2025-07-15",
-  "2025-07-16",
-  "2025-07-17",
-  "2025-07-21",
-  "2025-07-22",
-  "2025-07-23",
-];
-
-// Mock appointments data (replace with actual service call)
-const mockAppointments: Record<string, IAppointment[]> = {
-  "2025-06-30": [
-    {
-      id: "1",
-      hospitalName: "City General Hospital",
-      appointmentDate: "2025-06-30 09:00 AM",
-      appointmentStartAt: "09:00",
-      doctorName: "Dr. Sarah Johnson",
-      firstName: "John",
-      lastName: "Doe",
-      appointmentStatus: "confirmed" as IAppointmentStatus,
-      paymentStatus: "paid",
-    },
-    {
-      id: "2",
-      hospitalName: "Metro Health Center",
-      appointmentDate: "2025-06-30 02:30 PM",
-      appointmentStartAt: "14:30",
-      doctorName: "Dr. Michael Chen",
-      firstName: "Jane",
-      lastName: "Smith",
-      appointmentStatus: "pending" as IAppointmentStatus,
-      paymentStatus: "unpaid",
-    },
-  ],
-  "2025-07-01": [
-    {
-      id: "3",
-      hospitalName: "Wellness Clinic",
-      appointmentDate: "2025-07-01 10:15 AM",
-      appointmentStartAt: "10:15",
-      doctorName: "Dr. Emily Rodriguez",
-      firstName: "Robert",
-      lastName: "Wilson",
-      appointmentStatus: "upcoming" as IAppointmentStatus,
-      paymentStatus: "paid",
-    },
-  ],
-  "2025-07-02": [
-    {
-      id: "4",
-      hospitalName: "Family Care Center",
-      appointmentDate: "2025-07-02 11:00 AM",
-      appointmentStartAt: "11:00",
-      doctorName: "Dr. David Brown",
-      firstName: "Lisa",
-      lastName: "Anderson",
-      appointmentStatus: "confirmed" as IAppointmentStatus,
-      paymentStatus: "paid",
-    },
-    {
-      id: "5",
-      hospitalName: "Specialist Medical Group",
-      appointmentDate: "2025-07-02 03:45 PM",
-      appointmentStartAt: "15:45",
-      doctorName: "Dr. Jennifer Lee",
-      firstName: "Mark",
-      lastName: "Taylor",
-      appointmentStatus: "confirmed" as IAppointmentStatus,
-      paymentStatus: "paid",
-    },
-  ],
-};
 
 const HomeCalendar = () => {
   const [selectedDate, setSelectedDate] = useState<DateType>();
-  const selectedDateAppointments = useMemo(() => {
+  const { data: apptData } = useQuery<IPagination<IAppointmentApi> | null>({
+    queryKey: ["my-appointment"],
+    queryFn: () => fetchMyAppointments({ limit: 200, page: 1 }),
+  });
+  const appointments = useMemo<IAppointmentApi[]>(
+    () => apptData?.data ?? [],
+    [apptData]
+  );
+
+  // Track current visible month/year to style outside days
+  const [viewMonth, setViewMonth] = useState<number>(DateTime.now().month);
+  const [viewYear, setViewYear] = useState<number>(DateTime.now().year);
+  // Helper to compare dates by day
+  const isSameDay = useCallback((a?: DateType, b?: DateType) => {
+    if (!a || !b) return false;
+    const da = DateTime.fromJSDate(new Date(a as string));
+    const db = DateTime.fromJSDate(new Date(b as string));
+    return da.hasSame(db, "day");
+  }, []);
+  const selectedDateAppointments = useMemo<IAppointmentApi[]>(() => {
     if (!selectedDate) return [];
-    const dateKey = DateTime.fromJSDate(
-      new Date(selectedDate as string)
-    ).toFormat("yyyy-MM-dd");
-    return mockAppointments[dateKey] || [];
-  }, [selectedDate]);
+    const d = DateTime.fromJSDate(new Date(selectedDate as string));
+    return appointments.filter((a) => {
+      const iso = a.appointmentStartAt || a.timeAvailability?.startDateTime;
+      if (!iso) return false;
+      const ad = DateTime.fromISO(iso);
+      return ad.isValid && ad.hasSame(d, "day");
+    });
+  }, [selectedDate, appointments]);
 
   // Check if a date has appointments/is available
-  const isDateAvailable = (date: DateType): boolean => {
-    const dateKey = DateTime.fromJSDate(new Date(date as string)).toFormat(
-      "yyyy-MM-dd"
-    );
-    return mockAvailableDates.includes(dateKey);
-  };
+  const isDateAvailable = (_date: DateType): boolean => true;
 
   // Handle date selection
   const handleDateSelect = ({ date }: { date: DateType }) => {
     setSelectedDate(date);
-    const dateKey = DateTime.fromJSDate(new Date(date as string)).toFormat(
-      "yyyy-MM-dd"
-    );
-
-    if (!isDateAvailable(date)) {
-      Alert.alert(
-        "Unavailable Date",
-        "No appointments are available for the selected date.",
-        [{ text: "OK" }]
-      );
-      return;
-    }
-
-    // Optional: Fetch appointments for the selected date
-    // You can replace this with actual API call
-    console.log(
-      `Selected date: ${dateKey}, Appointments: ${selectedDateAppointments.length}`
-    );
   };
 
   const formatSelectedDate = (date: DateType) => {
@@ -156,10 +73,55 @@ const HomeCalendar = () => {
   };
 
   const getAppointmentCountForDate = (date: DateType): number => {
-    const dateKey = DateTime.fromJSDate(new Date(date as string)).toFormat(
-      "yyyy-MM-dd"
+    const d = DateTime.fromJSDate(new Date(date as string));
+    if (!d.isValid) return 0;
+    return appointments.reduce((acc, a) => {
+      const iso = a.appointmentStartAt || a.timeAvailability?.startDateTime;
+      const ad = iso ? DateTime.fromISO(iso) : null;
+      return ad && ad.isValid && ad.hasSame(d, "day") ? acc + 1 : acc;
+    }, 0);
+  };
+
+  // Custom Day cell with green dots indicating appointment counts
+  const DayWithDots = (day: CalendarDay) => {
+    const { date, isSelected, isToday } = day;
+    const onPress = (day as any).onPress as (() => void) | undefined;
+    const d = DateTime.fromJSDate(new Date(date as string));
+    const isOutsideMonth = d.month !== viewMonth || d.year !== viewYear;
+    const count = getAppointmentCountForDate(date);
+    const showDots = count > 0;
+    const dotsToShow = Math.min(count, 3);
+    const dots = new Array(dotsToShow).fill(0);
+
+    return (
+      <Pressable style={styles.dayContainer} onPress={onPress} hitSlop={8}>
+        <View
+          style={[
+            styles.dayButton,
+            isSelected && styles.selectedDay,
+            isToday && !isSelected && styles.todayDay,
+          ]}
+        >
+          <Text
+            style={[
+              styles.dayText,
+              isSelected && styles.selectedDayText,
+              isToday && !isSelected && styles.todayDayText,
+              isOutsideMonth && styles.disabledDayText,
+            ]}
+          >
+            {DateTime.fromJSDate(new Date(date as string)).toFormat("d")}
+          </Text>
+        </View>
+        {showDots && (
+          <View style={styles.appointmentDots}>
+            {dots.map((_, i) => (
+              <View key={i} style={styles.dot} />
+            ))}
+          </View>
+        )}
+      </Pressable>
     );
-    return mockAppointments[dateKey]?.length || 0;
   };
 
   return (
@@ -171,10 +133,13 @@ const HomeCalendar = () => {
             value={selectedDate}
             onChange={handleDateSelect}
             minDate={new Date()}
-            enabledDates={isDateAvailable}
-            showOutsideDays={false}
+            // Allow all dates selectable; show outside days to match UI
+            showOutsideDays
             hideHeader={false}
             containerHeight={350}
+            components={{ Day: DayWithDots as any }}
+            onMonthChange={(m) => setViewMonth(m)}
+            onYearChange={(y) => setViewYear(y)}
           />
         </View>
 
@@ -183,24 +148,38 @@ const HomeCalendar = () => {
         {/* Appointments List */}
         {selectedDate && selectedDateAppointments.length > 0 && (
           <View style={styles.appointmentsSection}>
-            {selectedDateAppointments.map((appointment, index) => (
-              <View
-                key={appointment.id}
-                style={styles.appointmentCardContainer}
-              >
-                <AppointmentCard
-                  id={appointment.id}
-                  hospitalName={appointment.hospitalName}
-                  appointmentDate={appointment.appointmentDate}
-                  doctorName={appointment.doctorName}
-                  appointmentStatus={appointment.appointmentStatus}
-                  paymentStatus={
-                    appointment.paymentStatus as IAppointmentStatus
-                  }
-                  useFullWidth={true}
-                />
-              </View>
-            ))}
+            {selectedDateAppointments.map(
+              (appointment: IAppointmentApi, index: number) => (
+                <View
+                  key={appointment.id}
+                  style={styles.appointmentCardContainer}
+                >
+                  <AppointmentCard
+                    id={appointment.id}
+                    hospitalName={
+                      (appointment.timeAvailability?.doctorDetails
+                        ?.clinicName as string) || ""
+                    }
+                    appointmentDate={
+                      (formatDateTime(
+                        appointment.appointmentStartAt
+                      ) as string) || ""
+                    }
+                    doctorName={
+                      appointment.user
+                        ? `${appointment.user.firstName ?? ""} ${
+                            appointment.user.lastName ?? ""
+                          }`.trim() || "Patient"
+                        : "Patient"
+                    }
+                    appointmentStatus={appointment.status}
+                    paymentStatus={appointment.status}
+                    tagText={appointment.notes || undefined}
+                    useFullWidth={true}
+                  />
+                </View>
+              )
+            )}
           </View>
         )}
 
@@ -248,9 +227,14 @@ const styles = StyleSheet.create({
   },
   calendarContainer: {
     marginHorizontal: 16,
-    backgroundColor: lightColors.white,
-    borderRadius: 12,
-    padding: 16,
+    backgroundColor: Colors.OTHERS.WHITE,
+    borderRadius: 16,
+    paddingVertical: 14,
+    paddingHorizontal: 12,
+    shadowColor: "#000",
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
   },
   selectedDateContainer: {
     margin: 16,
@@ -333,14 +317,14 @@ const styles = StyleSheet.create({
   dayContainer: {
     alignItems: "center",
     justifyContent: "center",
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
     position: "relative",
   },
   dayButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
+    width: 36,
+    height: 36,
+    borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "transparent",
@@ -370,21 +354,19 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   disabledDayText: {
-    color: "#999",
+    color: "#C6C6C6",
   },
   appointmentDots: {
     flexDirection: "row",
     position: "absolute",
     bottom: 2,
-    gap: 2,
+    gap: 3,
   },
   dot: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: "transparent",
-    borderWidth: 1,
-    borderColor: Colors.GREEN.ELEVEN,
+    width: 5,
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: Colors.GREEN.ELEVEN,
   },
   // Weekday styles
   weekdayContainer: {
