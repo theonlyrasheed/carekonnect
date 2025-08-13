@@ -1,5 +1,5 @@
-import { View, Text, StyleSheet } from "react-native";
 import React from "react";
+import { View, Text, StyleSheet } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { fetchPatientVitalsByUserId } from "@/services/patients.service";
 import FullScreenLoader from "@/components/global/Loader/FullScreenLoader";
@@ -16,6 +16,7 @@ const PatientVitals = ({ userId }: Props) => {
   const vitals = useQuery({
     queryKey: ["patientVitals", userId],
     queryFn: () => fetchPatientVitalsByUserId(userId),
+    enabled: !!userId,
   });
 
   const vitalsData = vitals?.data?.[0];
@@ -25,82 +26,87 @@ const PatientVitals = ({ userId }: Props) => {
     const date = DateTime.fromISO(vitalsData.updatedAt);
     return date.isValid ? date.toRelative() : "N/A";
   };
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Vitals</Text>
 
       {vitals.isPending && (
-        <FullScreenLoader size="small" heading="" loadingText="" />
+        <FullScreenLoader hideLoadingText size="small" heading="" loadingText="" />
       )}
       {vitals.isError && (
         <ErrorFallback
           message={
-            vitals.error instanceof Error
-              ? vitals.error.message
-              : "Failed to fetch vitals."
+            vitals.error instanceof Error ? vitals.error.message : "Failed to fetch vitals."
           }
         />
       )}
       {vitals.isSuccess && !Boolean(vitals.data) && (
         <EmptyFallback message="No vitals data found." />
       )}
+
       {vitals.data && (
-        <View style={styles.vitalsContainer}>
-          <View>
+        <View style={styles.vitalsRow}>
+          <View style={styles.leftCol}>
             <Text style={styles.vitalsText}>
               Blood Pressure: {vitalsData?.bloodPressure} mmHg
             </Text>
+            <Text style={styles.vitalsText}>Heart Rate: {vitalsData?.heartRate} bpm</Text>
             <Text style={styles.vitalsText}>
-              Heart Rate: {vitalsData?.heartRate} bpm
+              Height: {(vitalsData?.height || 0) + " " + (vitalsData?.heightUnit || "")}
             </Text>
             <Text style={styles.vitalsText}>
-              Height:{" "}
-              {(vitalsData?.height || 0) + " " + (vitalsData?.heightUnit || "")}
-            </Text>
-            <Text style={styles.vitalsText}>
-              Weight:{" "}
-              {(vitalsData?.weight || 0) + " " + (vitalsData?.weightUnit || "")}
+              Weight: {(vitalsData?.weight || 0) + " " + (vitalsData?.weightUnit || "")}
             </Text>
           </View>
-          <Text style={styles.lastUpdate}>Updated {lastUpdated()}</Text>
+          <View style={styles.badgeWrap}>
+            <Text style={styles.badge}>Updated {lastUpdated()}</Text>
+          </View>
         </View>
       )}
     </View>
   );
 };
-
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    // flex: 1,
     padding: 16,
-    borderRadius: 12,
-    backgroundColor: Colors.OTHERS.COPPER_PYRITE_GREEN,
-  },
-  vitalsContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    borderRadius: 16,
+    backgroundColor: Colors.OTHERS.USMC_GREEN,
   },
   title: {
     color: Colors.OTHERS.BASILISK_LIZARD,
     textDecorationLine: "underline",
-    fontWeight: "500",
+    fontWeight: "600",
     fontSize: 14,
     marginBottom: 8,
   },
+  vitalsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  leftCol: {
+    flex: 1,
+    paddingRight: 12,
+  },
   vitalsText: {
     fontSize: 12,
-    color: Colors.light.white,
+    color: Colors.OTHERS.WHITE,
     fontWeight: "500",
-    marginBottom: 4,
+    marginBottom: 6,
   },
-  lastUpdate: {
-    fontSize: 10,
+  badgeWrap: {
+    alignItems: "flex-end",
+  },
+  badge: {
+    fontSize: 12,
     color: Colors.OTHERS.HORNBLENDE_GREEN,
-    fontWeight: "400",
+    fontWeight: "600",
     backgroundColor: Colors.OTHERS.COLD_BLOODED,
-    padding: 8,
-    borderRadius: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 12,
   },
 });
 

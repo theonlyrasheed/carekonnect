@@ -1,22 +1,13 @@
-import {
-  View,
-  Text,
-  FlatList,
-  StyleSheet,
-  TouchableOpacity,
-} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import React from "react";
 import NavIconContainer from "@/components/molecules/NavIconContainer";
-import { ISpecialization } from "@/interfaces/doctors";
-import StethoscopeIcon from "@/assets/icons/Stethoscope";
-import { isTablet } from "@/utils/general";
+import { Colors } from "@/constants/Colors";
 
 interface IProps {
   specialties: { name: string; icon: any; route: string }[];
 }
 
 const Specializations = (props: IProps) => {
-  const numColumns = isTablet() ? 7 : 4;
   return (
     <View style={styles.container}>
       <View style={styles.gridContainer}>
@@ -34,7 +25,6 @@ const Specializations = (props: IProps) => {
           </View>
         ))}
       </View>
-      <View style={{ height: 20 }} />
     </View>
   );
 };
@@ -48,21 +38,24 @@ const styles = StyleSheet.create({
   gridContainer: {
     flexDirection: "row",
     flexWrap: "wrap",
+    justifyContent: "space-between",
   },
   iconWrapper: {
     alignItems: "center",
   },
   iconContainer: {
-    marginBottom: 8,
     aspectRatio: 1,
     width: 58,
     height: 58,
     maxWidth: "100%",
     borderRadius: 39,
+    backgroundColor: Colors.OTHERS.NATURE_DELIGHT,
   },
   itemContainer: {
-    marginBottom: 20,
-    width: isTablet() ? "14%" : "25%",
+    width: "30%",
+    borderRadius: 8,
+    padding: 12,
+    backgroundColor: Colors.OTHERS.GREAT_JOY,
   },
   itemText: {
     fontSize: 12,

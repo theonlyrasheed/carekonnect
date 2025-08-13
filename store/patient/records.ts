@@ -13,29 +13,30 @@ export const patientRecords = [
     icon: PrescriptionIcon,
     route: APP_ROUTES.PATIENTS.PATIENT_DETAILS,
   },
-  {
-    name: "Notes",
-    icon: NoteIcon,
-    route: APP_ROUTES.PATIENTS.PATIENT_DETAILS,
-  },
+
   {
     name: "Lab Results",
     icon: LabIcon,
     route: APP_ROUTES.PATIENTS.PATIENT_DETAILS,
   },
   {
-    name: "Message",
-    icon: MailIcon,
+    name: "Medical History",
+    icon: NoteIcon,
     route: APP_ROUTES.PATIENTS.PATIENT_DETAILS,
   },
-  {
-    name: "Emergency Call",
-    icon: PhoneCallIcon,
-    route: APP_ROUTES.PATIENTS.PATIENT_DETAILS,
-  },
-  {
-    name: "Video",
-    icon: CallIcon,
-    route: APP_ROUTES.PATIENTS.PATIENT_DETAILS,
-  },
+  // {
+  //   name: "Message",
+  //   icon: MailIcon,
+  //   route: APP_ROUTES.PATIENTS.PATIENT_DETAILS,
+  // },
+  // {
+  //   name: "Emergency Call",
+  //   icon: PhoneCallIcon,
+  //   route: APP_ROUTES.PATIENTS.PATIENT_DETAILS,
+  // },
+  // {
+  //   name: "Video",
+  //   icon: CallIcon,
+  //   route: APP_ROUTES.PATIENTS.PATIENT_DETAILS,
+  // },
 ];

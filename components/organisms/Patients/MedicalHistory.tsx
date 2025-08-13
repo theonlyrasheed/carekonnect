@@ -99,7 +99,7 @@ const PatientMedicalHistory = ({ items = mockItems, onView }: Props) => {
 
   return (
     <ScreenSection
-      sectionTitle="Medical Appointment History"
+      sectionTitle="Medical History"
       link={{ text: 'View All', href: '/(tabs)/home/patients/medical-history' as any }}
     >
       <FlatList
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
   card: {
     padding: 16,
     backgroundColor: Colors.OTHERS.WHITE,
-    borderRadius: 12,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: Colors.OTHERS.SILENT_STORM,
   },

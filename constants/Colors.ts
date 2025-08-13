@@ -111,6 +111,7 @@ export const Colors = {
     NIGHT_SKY: "#292D32",
     ARGENT: "#888",
     FORGOTTEN_PINK: "#FFEDEE",
+    NATURE_DELIGHT: "#A9D292",
 
     // regular name
     mainBackground: "#F8FAF0",
