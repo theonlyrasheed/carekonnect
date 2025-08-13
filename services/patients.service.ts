@@ -47,11 +47,11 @@ export async function fetchPatientVitalsByUserId(
 }
 
 export async function fetchPatientMedicalHistory(
-  userId: string
+  patientId: string
 ): Promise<IMedicalHistoryRecord | null> {
   try {
     return ApiService.get<IMedicalHistoryRecord>(
-      `/medical-history?userId=${userId}`
+      `/medical-history?userId=${patientId}`
     );
   } catch (error) {
     throw error;

@@ -28,6 +28,14 @@ export default function AppointmentNoteLayout() {
           headerLeft: () => <TopLeftNavIcons />,
         }}
       />
+      <Stack.Screen
+        name="[id]"
+        options={{
+          title: "Note",
+          headerTitleAlign: "left",
+          headerLeft: () => <TopLeftNavIcons />,
+        }}
+      />
     </Stack>
   );
 }

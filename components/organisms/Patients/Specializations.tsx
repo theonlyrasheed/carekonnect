@@ -5,7 +5,8 @@ import { Colors } from "@/constants/Colors";
 import { RelativePathString, router } from "expo-router";
 
 interface IProps {
-  specialties: { name: string; icon: any; route: string  }[];
+  specialties: { name: string; icon: any; route: string }[];
+  patientId?: string;
 }
 
 const Specializations = (props: IProps) => {
@@ -16,7 +17,14 @@ const Specializations = (props: IProps) => {
           <View key={index} style={styles.itemContainer}>
             <TouchableOpacity
               style={styles.iconWrapper}
-              onPress={() => router.push(item.route as RelativePathString)}
+              onPress={() =>
+                router.push({
+                  pathname: item.route as RelativePathString,
+                  params: props.patientId
+                    ? { patientId: props.patientId }
+                    : undefined,
+                })
+              }
             >
               <NavIconContainer
                 isActive

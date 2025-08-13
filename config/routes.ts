@@ -240,7 +240,7 @@ export const APP_ROUTES = {
     MEDICAL_HISTORY: "/(tabs)/home/patients/medical-history",
   },
   NOTES: {
-    INDEX: "/(tabs)/appointments/notes/index",
+  INDEX: "/(tabs)/appointments/notes",
     CREATE: "/(tabs)/appointments/notes/create",
     NOTE_DETAILS: "/(tabs)/appointments/notes/[id]",
   },

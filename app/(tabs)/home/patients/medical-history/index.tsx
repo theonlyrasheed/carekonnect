@@ -30,7 +30,7 @@ export default function MedicalHistoryScreen() {
         <Spacer space={12} />
 
         {userId ? (
-          <PatientMedicalHistory userId={userId} query={query} />
+          <PatientMedicalHistory patientUserId={userId} query={query} />
         ) : (
           <EmptyFallback
             title="No patient selected"

@@ -92,7 +92,7 @@ const PatientProfileScreen = () => {
             <PatientVitals userId={(id as string) || ""} />
             <Spacer space={38} />
 
-            <Specializations specialties={patientRecords} />
+            <Specializations specialties={patientRecords} patientId={(id as string) || undefined} />
             <Spacer space={38} />
 
             <ScreenSection

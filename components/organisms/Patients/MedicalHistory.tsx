@@ -25,20 +25,22 @@ export type MedicalHistoryItem = {
 
 interface Props {
   patient?: IPatient
-  userId?: string
+  patientUserId?: string
   query?: string
   onView?: (id: string) => void
 }
 
-const PatientMedicalHistory = ({ patient, userId, query, onView }: Props) => {
-  const resolvedUserId = patient?.id || userId || ''
-  console.log({resolvedUserId})
+const PatientMedicalHistory = ({ patient, patientUserId, query, onView }: Props) => {
+  const patientId = patient?.id || patientUserId || ""
+  console.log({patientId})
 
   const { data, isPending, isError, error } = useQuery({
-    queryKey: ['patient-medical-history', resolvedUserId],
-    queryFn: () => fetchPatientMedicalHistory(resolvedUserId),
-    enabled: !!resolvedUserId,
+    queryKey: ['patient-medical-history', patientId],
+    queryFn: () => fetchPatientMedicalHistory(patientId),
+    enabled: !!patientId,
   })
+
+  console.log('data', data)
 
   const items: MedicalHistoryItem[] = !data
     ? []
@@ -129,24 +131,24 @@ const PatientMedicalHistory = ({ patient, userId, query, onView }: Props) => {
 
   return (
     <>
-      {!resolvedUserId && (
+      {!patientId && (
         <EmptyFallback
           title="No patient selected"
           message="This section needs a patient to load medical history."
         />
       )}
 
-      {resolvedUserId && isPending && (
+      {patientId && isPending && (
         <FullScreenLoader hideLoadingText size="small" heading="" loadingText="" />
       )}
 
-      {resolvedUserId && isError && (
+      {patientId && isError && (
         <ErrorFallback
           message={error instanceof Error ? error.message : 'Failed to load medical history.'}
         />
       )}
 
-      {resolvedUserId && !isPending && !isError && (
+      {patientId && !isPending && !isError && (
         filtered.length ? (
           <FlatList
             data={filtered}
