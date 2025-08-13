@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
   },
   monthYear: { backgroundColor: theme.light.primary },
   monthYearText: { color: theme.light.white },
-  selected: { backgroundColor: theme.light.primary, borderRadius: 66 },
+  // selected: { backgroundColor: theme.light.primary, borderRadius: 66 },
 });
 
 export default CustomDatePicker;

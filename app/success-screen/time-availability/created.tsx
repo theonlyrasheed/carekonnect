@@ -12,7 +12,7 @@ const ScheduleCreatedSuccessfully = () => {
         successMesssageBody={`Your schedule has been saved successfully.`}
         buttonText="Go To Calendar"
         nextFunc={() => {
-          router.push(APP_ROUTES.TIME_AVAILABILITY.CREATE);
+          router.push(APP_ROUTES.TIME_AVAILABILITY.CALENDAR);
         }}
       />
     </CustomSafeArea>

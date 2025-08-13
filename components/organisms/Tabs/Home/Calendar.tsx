@@ -17,7 +17,6 @@ interface HomeCalendarProps {
   selectedDate?: DateType;
   onSelectDate?: (date: DateType) => void;
 }
-
 const HomeCalendar: React.FC<HomeCalendarProps> = ({
   selectedDate: controlledSelectedDate,
   onSelectDate,

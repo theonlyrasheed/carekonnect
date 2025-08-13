@@ -1,10 +1,16 @@
-import { View, StyleSheet, ScrollView, FlatList } from "react-native";
-import React, { useState } from "react";
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  FlatList,
+  Text,
+  Pressable,
+} from "react-native";
+import React, { useMemo, useState } from "react";
 import CustomDatePicker from "@/molecules/Input/CustomDatePicker";
 import CustomSafeArea from "@/components/CustomSafeArea";
 import Spacer from "@/components/global/Spacer";
 import SearchInput from "@/components/global/Inputs/SearchInput";
-import ScreenSection from "@/components/global/ScreenSection";
 import AppointmentCard from "@/components/molecules/Appointments/AppointmentCard";
 import { useQuery } from "@tanstack/react-query";
 import { fetchMyAppointments } from "@/services/appointment.service";
@@ -14,13 +20,19 @@ import ApplicationRoutes from "@/config/routes";
 import useAppStore from "@/store/zustand/app.zustand";
 import FullScreenLoader from "@/components/global/Loader/FullScreenLoader";
 import EmptyFallback from "@/components/global/EmptyFallback";
+import { CalendarDay, DateType } from "react-native-ui-datepicker";
+import { DateTime } from "luxon";
+import { Colors } from "@/constants/Colors";
 
 const CalendarScreen = () => {
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [selectedDate, setSelectedDate] = useState<DateType>(new Date());
+  const [viewMonth, setViewMonth] = useState<number>(DateTime.now().month);
+  const [viewYear, setViewYear] = useState<number>(DateTime.now().year);
 
-  const appointments = useQuery({
+  const appointmentsQuery = useQuery({
     queryKey: ["my-appointments"],
-    queryFn: () => fetchMyAppointments({ limit: 10, page: 1 }),
+    queryFn: () => fetchMyAppointments({ limit: 200, page: 1 }),
   });
 
   const handlePatientSearch = (
@@ -36,25 +48,115 @@ const CalendarScreen = () => {
     }
   };
 
-  // Filter upcoming appointments
-  const upcomingAppointments =
-    appointments?.data?.data?.filter(
-      (appointment) => appointment.status === "upcoming"
-    ) || [];
+  const appointments = useMemo(
+    () => appointmentsQuery.data?.data ?? [],
+    [appointmentsQuery.data]
+  );
+  const isActiveStatus = (s?: string) => {
+    const st = s?.toLowerCase();
+    return st === "upcoming" || st === "ongoing";
+  };
+  const activeAppointments = useMemo(
+    () => appointments.filter((a: any) => isActiveStatus(a?.status)),
+    [appointments]
+  );
+
+  const getAppointmentCountForDate = (date: DateType): number => {
+    const d = DateTime.fromJSDate(new Date(date as string));
+    if (!d.isValid) return 0;
+    return activeAppointments.reduce((acc: number, a: any) => {
+      const iso = a?.appointmentStartAt || a?.timeAvailability?.startDateTime;
+      const ad = iso ? DateTime.fromISO(iso) : null;
+      return ad && ad.isValid && ad.hasSame(d, "day") ? acc + 1 : acc;
+    }, 0);
+  };
+
+  const DayWithDots = (day: CalendarDay) => {
+    const { date, isSelected } = day;
+    const onPress = (day as any).onPress as (() => void) | undefined;
+    const d = DateTime.fromJSDate(new Date(date as string));
+    const isOutsideMonth = d.month !== viewMonth || d.year !== viewYear;
+    const count = getAppointmentCountForDate(date);
+    const showDots = count > 0;
+    const isActive = selectedDate
+      ? DateTime.fromJSDate(new Date(selectedDate as string)).hasSame(
+          DateTime.fromJSDate(new Date(date as string)),
+          "day"
+        )
+      : false;
+    const dotsToShow = Math.min(count, 3);
+    const dots = new Array(dotsToShow).fill(0);
+
+    const handleDotDayPress = () => {
+      setSelectedDate(date);
+      if (onPress) onPress();
+    };
+
+    return (
+      <Pressable
+        style={styles.dayContainer}
+        onPress={showDots ? handleDotDayPress : undefined}
+        hitSlop={8}
+      >
+        <View
+          style={[
+            styles.dayButton,
+            (isSelected || isActive) && styles.selectedDay,
+          ]}
+        >
+          <Text
+            style={[
+              styles.dayText,
+              (isSelected || isActive) && styles.selectedDayText,
+              isOutsideMonth && styles.disabledDayText,
+            ]}
+          >
+            {DateTime.fromJSDate(new Date(date as string)).toFormat("d")}
+          </Text>
+        </View>
+        {showDots && (
+          <View
+            style={[
+              styles.appointmentDots,
+              (isSelected || isActive) && styles.appointmentDotsActive,
+            ]}
+          >
+            {dots.map((_, i) => (
+              <View key={i} style={styles.dot} />
+            ))}
+          </View>
+        )}
+      </Pressable>
+    );
+  };
+
+  // Appointments for the currently selected day
+  const selectedDayAppointments = useMemo(() => {
+    if (!selectedDate) return [] as any[];
+    const d = DateTime.fromJSDate(new Date(selectedDate as string));
+    if (!d.isValid) return [] as any[];
+    return activeAppointments.filter((a: any) => {
+      const iso = a?.appointmentStartAt || a?.timeAvailability?.startDateTime;
+      const ad = iso ? DateTime.fromISO(iso) : null;
+      return ad && ad.isValid && ad.hasSame(d, "day");
+    });
+  }, [activeAppointments, selectedDate]);
 
   const renderAppointmentItem = ({ item: appointment }: { item: any }) => {
-    const { timeAvailability, status, appointmentStartAt, user, notes } = appointment || {};
+    const { timeAvailability, status, appointmentStartAt, user, notes } =
+      appointment || {};
     const doctorDetails = timeAvailability?.doctorDetails as any;
 
     return (
       <View style={styles.appointmentItem}>
         <AppointmentCard
           appointmentDate={formatDateTime(appointmentStartAt) as string}
-          appointmentStatus={status || "Upcoming"}
+          appointmentStatus={status || "upcoming"}
           hospitalName={doctorDetails?.clinicName}
           doctorName={
             user
-              ? `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() || "Patient"
+              ? `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() ||
+                "Patient"
               : "Patient"
           }
           tagText={notes || undefined}
@@ -80,49 +182,44 @@ const CalendarScreen = () => {
 
         <Spacer space={20} />
 
-        {/* Calendar */}
-        <CustomDatePicker
-          mode="single"
-          initialView="day"
-          // value={selectedDate}
-          showOutsideDays={false}
-          minDate={new Date()}
-        />
+        <View style={styles.calendarContainer}>
+          <CustomDatePicker
+            mode="single"
+            value={selectedDate}
+            onChange={({ date }) => setSelectedDate(date)}
+            minDate={new Date()}
+            showOutsideDays
+            hideHeader={false}
+            containerHeight={350}
+            components={{ Day: DayWithDots as any }}
+            onMonthChange={(m) => setViewMonth(m)}
+            onYearChange={(y) => setViewYear(y)}
+          />
+        </View>
 
         <Spacer space={30} />
 
-        {/* Upcoming Appointments */}
-        <ScreenSection
-          sectionTitle="Upcoming Appointments"
-          link={{
-            text: "View All",
-            href: ApplicationRoutes.TABS.APPOINTMENTS
-              .INDEX as RelativePathString,
-          }}
-        >
-          {appointments.isLoading ? (
-            <FullScreenLoader
-              loadingText=""
-              size="small"
-              heading=""
-              hideLoadingText
-            />
-          ) : upcomingAppointments.length > 0 ? (
-            <FlatList
-              data={upcomingAppointments}
-              renderItem={renderAppointmentItem}
-              keyExtractor={(item) => item.id}
-              scrollEnabled={false}
-              showsVerticalScrollIndicator={false}
-            />
-          ) : (
-            <EmptyFallback
-              title="No Upcoming Appointments"
-              message="You have no upcoming appointments."
-              // messageStyle={{ fontSize: 15 }}
-            />
-          )}
-        </ScreenSection>
+        {appointmentsQuery.isLoading ? (
+          <FullScreenLoader
+            loadingText=""
+            size="small"
+            heading=""
+            hideLoadingText
+          />
+        ) : selectedDayAppointments.length > 0 ? (
+          <FlatList
+            data={selectedDayAppointments}
+            renderItem={renderAppointmentItem}
+            keyExtractor={(item) => item.id}
+            scrollEnabled={false}
+            showsVerticalScrollIndicator={false}
+          />
+        ) : (
+          <EmptyFallback
+            title="No Upcoming/Ongoing Appointments"
+            message="You have no upcoming or ongoing appointments for this day."
+          />
+        )}
       </ScrollView>
     </CustomSafeArea>
   );
@@ -137,6 +234,17 @@ const styles = StyleSheet.create({
     borderColor: "#E5E5E5",
     borderRadius: 8,
   },
+  calendarContainer: {
+    marginHorizontal: 0,
+    backgroundColor: Colors.OTHERS.WHITE,
+    borderRadius: 16,
+    paddingVertical: 14,
+    paddingHorizontal: 12,
+    shadowColor: "#000",
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+  },
   appointmentItem: {
     marginBottom: 10,
   },
@@ -149,6 +257,52 @@ const styles = StyleSheet.create({
     padding: 20,
     alignItems: "center",
     justifyContent: "center",
+  },
+  // Day cell styles (mirrors Home Calendar)
+  dayContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+    width: 44,
+    height: 48,
+    position: "relative",
+  },
+  dayButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "transparent",
+  },
+  selectedDay: {
+    backgroundColor: Colors.GREEN.ELEVEN,
+  },
+  dayText: {
+    fontSize: 16,
+    fontWeight: "400",
+    color: Colors.OTHERS.DARK_CHARCOAL,
+  },
+  selectedDayText: {
+    color: Colors.light.white,
+    fontWeight: "600",
+  },
+  disabledDayText: {
+    color: "#C6C6C6",
+  },
+  appointmentDots: {
+    flexDirection: "row",
+    position: "absolute",
+    bottom: 4,
+    gap: 3,
+  },
+  appointmentDotsActive: {
+    bottom: 0,
+  },
+  dot: {
+    width: 5,
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: Colors.GREEN.ELEVEN,
   },
 });
 

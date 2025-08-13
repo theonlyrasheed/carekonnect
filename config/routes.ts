@@ -250,7 +250,6 @@ export const APP_ROUTES = {
   },
   SUCCESS_SCREEN: {
     APPOINTMENTS: {
-      CREATED: "/success-screen/appointments/created",
       CANCELLED: "/success-screen/appointments/cancelled",
       DOCTOR_ACCEPTED: "/success-screen/appointments/doctor-accepted",
     },
