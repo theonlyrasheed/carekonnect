@@ -19,16 +19,16 @@ export const patientRecords = [
     icon: LabIcon,
     route: APP_ROUTES.PATIENTS.PATIENT_DETAILS,
   },
-  {
-    name: "Medical History",
-    icon: NoteIcon,
-    route: APP_ROUTES.PATIENTS.MEDICAL_HISTORY,
-  },
   // {
-  //   name: "Message",
-  //   icon: MailIcon,
-  //   route: APP_ROUTES.PATIENTS.PATIENT_DETAILS,
+  //   name: "Medical History",
+  //   icon: NoteIcon,
+  //   route: APP_ROUTES.PATIENTS.MEDICAL_HISTORY,
   // },
+  {
+    name: "Notes",
+    icon: NoteIcon,
+    route: APP_ROUTES.NOTES.INDEX,
+  },
   // {
   //   name: "Emergency Call",
   //   icon: PhoneCallIcon,

@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
-  alignItems: 'center',
+    alignItems: 'center',
   },
   summaryLabel: {
     ...TextStyles.BODY.MD,
@@ -216,8 +216,8 @@ const styles = StyleSheet.create({
   summaryValue: {
     ...TextStyles.BODY.MD,
     fontWeight: '600',
-  marginLeft: 6,
-  flexShrink: 1,
+    marginLeft: 6,
+    flexShrink: 1,
   },
   viewButton: {
     paddingVertical: 6,

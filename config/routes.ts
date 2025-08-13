@@ -240,10 +240,9 @@ export const APP_ROUTES = {
     MEDICAL_HISTORY: "/(tabs)/home/patients/medical-history",
   },
   NOTES: {
-    INDEX: "/(tabs)/appointments/notes",
+    INDEX: "/(tabs)/appointments/notes/index",
     CREATE: "/(tabs)/appointments/notes/create",
     NOTE_DETAILS: "/(tabs)/appointments/notes/[id]",
-    CREATED_SUCCESSFULLY: "/(tabs)/appointments/notes/created-successfully",
   },
   TIME_AVAILABILITY: {
     CALENDAR: "/(tabs)/appointments/time-availabilities/calendar",
@@ -256,8 +255,9 @@ export const APP_ROUTES = {
     },
     TIME_AVAILABILITY: {
       CREATED: "/success-screen/time-availability/created",
-      // UPDATED: "/success-screen/time-availability/updated",
-      // DELETED: "/success-screen/time-availability/deleted",
+    },
+    NOTE: {
+      CREATED: "/success-screen/note/created",
     },
   },
   NOTIFICATIONS: {

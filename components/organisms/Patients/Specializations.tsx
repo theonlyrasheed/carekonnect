@@ -43,6 +43,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
+    gap: 15,
   },
   iconWrapper: {
     alignItems: "center",

@@ -29,10 +29,10 @@ const CreateNote = ({ appointmentId, patientId }: Props) => {
       createDoctorNote(payload),
     onSuccess: () => {
       showSuccessToast("Note added", "Your note has been saved successfully.");
-      router.push({ pathname: APP_ROUTES.NOTES.CREATED_SUCCESSFULLY });
+      router.push({ pathname: APP_ROUTES.SUCCESS_SCREEN.NOTE.CREATED });
     },
     onError: (err) => {
-      console.error(err);
+      console.error(err); 
       showErrorToast("Error", "Unable to save note. Please try again.");
     },
   });

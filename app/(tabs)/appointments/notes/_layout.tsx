@@ -13,9 +13,16 @@ export default function AppointmentNoteLayout() {
       }}
     >
       <Stack.Screen
+        name="index"
+        options={{
+          title: "Notes",
+          headerTitleAlign: "left",
+          headerLeft: () => <TopLeftNavIcons />,
+        }}
+      />
+      <Stack.Screen
         name="create"
         options={{
-          // headerShown: true,
           title: "Add Note",
           headerTitleAlign: "left",
           headerLeft: () => <TopLeftNavIcons />,

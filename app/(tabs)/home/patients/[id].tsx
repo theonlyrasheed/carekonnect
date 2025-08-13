@@ -97,10 +97,7 @@ const PatientProfileScreen = () => {
 
             <ScreenSection
               sectionTitle="Medical History"
-              link={{
-                text: "View All",
-                href: APP_ROUTES.PATIENTS.MEDICAL_HISTORY,
-              }}
+              link={{ text: "View All", href: APP_ROUTES.PATIENTS.MEDICAL_HISTORY }}
             >
               <PatientMedicalHistory patient={result.data ?? undefined} />
             </ScreenSection>
