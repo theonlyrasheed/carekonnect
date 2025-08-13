@@ -2,7 +2,7 @@ import { Order } from "@/interfaces/order";
 import ApiService from "./api.service";
 import { IPaginationMeta } from "@/interfaces/general";
 import { IUser } from "@/interfaces/user-account";
-import { IPatient } from "@/interfaces/patient";
+import { IPatient, IMedicalHistoryRecord } from "@/interfaces/patient";
 import { IVital } from "@/interfaces/vitals";
 
 interface IOrderData {
@@ -18,7 +18,9 @@ export async function fetchAllPatientsForASpecificDoctor({
   const params = new URLSearchParams();
   params.append("limit", limit.toString());
   try {
-    return ApiService.get<IPatient[]>(`dashboard/doctor/patients?${params.toString()}`);
+    return ApiService.get<IPatient[]>(
+      `dashboard/doctor/patients?${params.toString()}`
+    );
   } catch (error) {
     throw error;
   }
@@ -39,6 +41,18 @@ export async function fetchPatientVitalsByUserId(
 ): Promise<IVital[] | null> {
   try {
     return ApiService.get<IVital[]>(`/vitals/user/${userId}`);
+  } catch (error) {
+    throw error;
+  }
+}
+
+export async function fetchPatientMedicalHistory(
+  userId: string
+): Promise<IMedicalHistoryRecord | null> {
+  try {
+    return ApiService.get<IMedicalHistoryRecord>(
+      `/medical-history?userId=${userId}`
+    );
   } catch (error) {
     throw error;
   }

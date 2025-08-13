@@ -1,67 +1,22 @@
 import React from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet } from "react-native";
 import CustomSafeArea from "@/components/CustomSafeArea";
-import ScreenSection from "@/components/global/ScreenSection";
 import SearchInput from "@/components/global/Inputs/SearchInput";
 import Spacer from "@/components/global/Spacer";
-import PatientMedicalHistory, {
-  MedicalHistoryItem,
-} from "@/components/organisms/Patients/MedicalHistory";
-import { DateTime } from "luxon";
+import PatientMedicalHistory from "@/components/organisms/Patients/MedicalHistory";
 import { Colors } from "@/constants/Colors";
-
-const allMocks: MedicalHistoryItem[] = [
-  {
-    id: "apt-1",
-    date: DateTime.now().plus({ days: 2 }).toISO() as string,
-    doctorName: "Dr. Aremu Tosin",
-    diagnosis: "Headache",
-    treatment: "Lifestyle changes",
-    status: "upcoming",
-  },
-  {
-    id: "apt-2",
-    date: DateTime.now().minus({ days: 7 }).toISO() as string,
-    doctorName: "Dr. Aremu Tosin",
-    diagnosis: "Headache",
-    treatment: "Lifestyle changes",
-    status: "completed",
-  },
-  {
-    id: "apt-3",
-    date: DateTime.now().minus({ days: 14 }).toISO() as string,
-    doctorName: "Dr. Julian Takit",
-    diagnosis: "Hypertension",
-    treatment: "ACE inhibitors",
-    status: "completed",
-  },
-];
+import { useLocalSearchParams } from "expo-router";
+import EmptyFallback from "@/components/global/EmptyFallback";
 
 export default function MedicalHistoryScreen() {
   const [query, setQuery] = React.useState("");
+  const params = useLocalSearchParams<{ patientId?: string }>();
+  const userId = (params.patientId || "") as string;
 
-  const filtered = React.useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return allMocks;
-    return allMocks.filter((item) => {
-      return (
-        item.doctorName.toLowerCase().includes(q) ||
-        item.diagnosis.toLowerCase().includes(q) ||
-        item.treatment.toLowerCase().includes(q)
-      );
-    });
-  }, [query]);
 
   return (
     <CustomSafeArea removeTopSpacing>
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-        <ScreenSection
-          sectionTitle="Medical History"
-          link={{ text: "Back", previous: true, href: "/(tabs)/home" as any }}
-        >
-          <View />
-        </ScreenSection>
-
         <Spacer space={8} />
 
         <SearchInput
@@ -74,7 +29,14 @@ export default function MedicalHistoryScreen() {
 
         <Spacer space={12} />
 
-        <PatientMedicalHistory items={filtered} />
+        {userId ? (
+          <PatientMedicalHistory userId={userId} query={query} />
+        ) : (
+          <EmptyFallback
+            title="No patient selected"
+            message="This page needs a patient id to load medical history."
+          />
+        )}
         <Spacer space={40} />
       </ScrollView>
     </CustomSafeArea>

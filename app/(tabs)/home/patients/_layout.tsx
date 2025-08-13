@@ -1,19 +1,28 @@
 import { StyleSheet } from "react-native";
 import React from "react";
-import { Stack } from "expo-router";
+import { router, Stack } from "expo-router";
 import {
   CartAndHamburgerTopRightIcons,
   TopLeftNavIcons,
   TopRightNavIcons,
 } from "@/components/navigation/TopNavIcons";
 import { Colors } from "@/constants/Colors";
+import TopBarButtons from "@/components/molecules/Tabs/Home/TopBarButtons";
+import { APP_ROUTES } from "@/config/routes";
 
 const PatientsLayout = () => {
   return (
     <Stack
-      // initialRouteName="overview"
       screenOptions={{
         headerTitleAlign: "left",
+        headerRight: () => (
+          <TopBarButtons
+            isNotification
+            onPress={() => {
+              router.push(APP_ROUTES.NOTIFICATIONS.INDEX);
+            }}
+          />
+        ),
       }}
     >
       <Stack.Screen
@@ -23,7 +32,6 @@ const PatientsLayout = () => {
           headerStyle: styles.headerStyle,
           headerTitleStyle: styles.headerTitleStyle,
           headerLeft: () => <TopLeftNavIcons />,
-          headerRight: () => <CartAndHamburgerTopRightIcons />,
         }}
       />
       <Stack.Screen
@@ -33,7 +41,6 @@ const PatientsLayout = () => {
           headerStyle: styles.headerStyle,
           headerTitleStyle: styles.headerTitleStyle,
           headerLeft: () => <TopLeftNavIcons />,
-          headerRight: () => <CartAndHamburgerTopRightIcons />,
         }}
       />
       <Stack.Screen
@@ -45,7 +52,13 @@ const PatientsLayout = () => {
           headerStyle: styles.headerStyle,
           headerTitleStyle: styles.headerTitleStyle,
           headerLeft: () => <TopLeftNavIcons />,
-          headerRight: () => <TopRightNavIcons />,
+        }}
+      />
+      <Stack.Screen
+        name="medical-history"
+        options={{
+          headerShown: false,
+          title: "Medical History",
         }}
       />
     </Stack>

@@ -22,7 +22,7 @@ export const patientRecords = [
   {
     name: "Medical History",
     icon: NoteIcon,
-    route: APP_ROUTES.PATIENTS.PATIENT_DETAILS,
+    route: APP_ROUTES.PATIENTS.MEDICAL_HISTORY,
   },
   // {
   //   name: "Message",

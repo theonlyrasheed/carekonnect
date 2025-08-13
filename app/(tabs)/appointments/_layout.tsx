@@ -1,9 +1,5 @@
-import { CartAndMenuIcons } from "@/components/global/Nav/CartAndMenu";
 import TopBarButtons from "@/components/molecules/Tabs/Home/TopBarButtons";
-import {
-  TopLeftNavIcons,
-  TopRightNavIcons,
-} from "@/components/navigation/TopNavIcons";
+import { TopLeftNavIcons } from "@/components/navigation/TopNavIcons";
 import ApplicationRoutes from "@/config/routes";
 import { Colors } from "@/constants/Colors";
 import { router, Stack } from "expo-router";
@@ -54,8 +50,6 @@ export default function AppointmentsLayout() {
           headerShown: true,
           title: "Appointments",
           headerTitleAlign: "left",
-          headerLeft: () => <TopLeftNavIcons />,
-          headerRight: () => <CartAndMenuIcons />,
         }}
       />
       <Stack.Screen
@@ -69,9 +63,11 @@ export default function AppointmentsLayout() {
 
       <Stack.Screen
         name="review-success"
-        options={{
-          headerShown: false,
-        }}
+        options={
+          {
+            // headerShown: false,
+          }
+        }
       />
       <Stack.Screen
         name="call"

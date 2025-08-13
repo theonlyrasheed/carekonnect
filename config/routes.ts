@@ -237,6 +237,7 @@ export const APP_ROUTES = {
     INDEX: "/(tabs)/home/patients",
     PATIENT_DETAILS: "/(tabs)/home/patients/[id]",
     ALL_PATIENTS: "/(tabs)/home/patients/all",
+    MEDICAL_HISTORY: "/(tabs)/home/patients/medical-history",
   },
   NOTES: {
     INDEX: "/(tabs)/appointments/notes",
@@ -258,5 +259,8 @@ export const APP_ROUTES = {
       // UPDATED: "/success-screen/time-availability/updated",
       // DELETED: "/success-screen/time-availability/deleted",
     },
+  },
+  NOTIFICATIONS: {
+    INDEX: "/(tabs)/home/notifications",
   },
 } as const;

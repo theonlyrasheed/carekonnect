@@ -34,7 +34,6 @@ const TopSpecialists = () => {
     queryFn: () => fetchAllPatientsForASpecificDoctor({limit: 8}),
   });
 
-  console.log("Top Specialists Data:", topSpecialistsQuery?.data);
 
   const handleScroll = (event: any) => {
     const offsetX = event.nativeEvent.contentOffset.x;

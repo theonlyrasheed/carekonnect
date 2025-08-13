@@ -22,9 +22,10 @@ import PatientVitals from "@/components/molecules/Doctors/PatientVitals";
 import { patientRecords } from "@/store/patient/records";
 import Specializations from "@/components/organisms/Patients/Specializations";
 import PatientMedicalHistory from "@/components/organisms/Patients/MedicalHistory";
+import ScreenSection from "@/components/global/ScreenSection";
+import { APP_ROUTES } from "@/config/routes";
 
-
-const DoctorProfileScreen = () => {
+const PatientProfileScreen = () => {
   const { id } = useLocalSearchParams();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const { scrollRef } = useAutoScroll();
@@ -34,6 +35,8 @@ const DoctorProfileScreen = () => {
     queryFn: () => fetchPatientDetailsById(id as string),
     enabled: !!id,
   });
+
+  console.log("userid", result?.data?.id);
 
   const onRefresh = () => {
     setIsRefreshing(true);
@@ -92,7 +95,15 @@ const DoctorProfileScreen = () => {
             <Specializations specialties={patientRecords} />
             <Spacer space={38} />
 
-            <PatientMedicalHistory />
+            <ScreenSection
+              sectionTitle="Medical History"
+              link={{
+                text: "View All",
+                href: APP_ROUTES.PATIENTS.MEDICAL_HISTORY,
+              }}
+            >
+              <PatientMedicalHistory patient={result.data ?? undefined} />
+            </ScreenSection>
             <Spacer space={400} />
           </ScrollView>
         </KeyboardAvoidingView>
@@ -101,7 +112,7 @@ const DoctorProfileScreen = () => {
   );
 };
 
-export default DoctorProfileScreen;
+export default PatientProfileScreen;
 
 const styles = StyleSheet.create({
   container: {

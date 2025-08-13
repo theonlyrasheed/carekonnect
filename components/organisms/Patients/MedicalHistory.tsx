@@ -1,6 +1,5 @@
 import React from 'react'
 import { FlatList, StyleSheet, Text, View } from 'react-native'
-import ScreenSection from '@/components/global/ScreenSection'
 import { Colors } from '@/constants/Colors'
 import TextStyles from '@/constants/TextStyles'
 import StatusBadge from '@/components/global/StatusBadge'
@@ -8,10 +7,16 @@ import Button from '@/components/global/Button'
 import { DateTime } from 'luxon'
 import { APP_ROUTES } from '@/config/routes'
 import { RelativePathString, router } from 'expo-router'
+import { useQuery } from '@tanstack/react-query'
+import { fetchPatientMedicalHistory } from '@/services/patients.service'
+import FullScreenLoader from '@/components/global/Loader/FullScreenLoader'
+import ErrorFallback from '@/components/global/ErrorFallback'
+import EmptyFallback from '@/components/global/EmptyFallback'
+import { IPatient } from '@/interfaces/patient'
 
 export type MedicalHistoryItem = {
   id: string
-  date: string // ISO string
+  date: string
   doctorName: string
   diagnosis: string
   treatment: string
@@ -19,30 +24,59 @@ export type MedicalHistoryItem = {
 }
 
 interface Props {
-  items?: MedicalHistoryItem[]
+  patient?: IPatient
+  userId?: string
+  query?: string
   onView?: (id: string) => void
 }
 
-const mockItems: MedicalHistoryItem[] = [
-  {
-    id: 'apt-1',
-    date: DateTime.now().plus({ days: 2 }).toISO() as string,
-    doctorName: 'Dr. Aremu Tosin',
-    diagnosis: 'Headache',
-    treatment: 'Lifestyle changes',
-    status: 'upcoming',
-  },
-  {
-    id: 'apt-2',
-    date: DateTime.now().minus({ days: 7 }).toISO() as string,
-    doctorName: 'Dr. Aremu Tosin',
-    diagnosis: 'Headache',
-    treatment: 'Lifestyle changes',
-    status: 'completed',
-  },
-]
+const PatientMedicalHistory = ({ patient, userId, query, onView }: Props) => {
+  const resolvedUserId = patient?.id || userId || ''
+  console.log({resolvedUserId})
 
-const PatientMedicalHistory = ({ items = mockItems, onView }: Props) => {
+  const { data, isPending, isError, error } = useQuery({
+    queryKey: ['patient-medical-history', resolvedUserId],
+    queryFn: () => fetchPatientMedicalHistory(resolvedUserId),
+    enabled: !!resolvedUserId,
+  })
+
+  const items: MedicalHistoryItem[] = !data
+    ? []
+    : [
+        ...(data.surgicalHistory || []).map((surg, idx) => {
+          const dateIso = DateTime.fromObject({
+            year: surg.year,
+            month: 1,
+            day: 1,
+          }).toISO() as string
+          return {
+            id: `surg-${surg.type}-${surg.year}-${idx}`,
+            date: dateIso,
+            doctorName: 'Surgery',
+            diagnosis: surg.type,
+            treatment: surg.notes || 'Surgical procedure',
+            status: 'completed' as const,
+          }
+        }),
+        ...(data.currentMedications || []).map((m, idx) => ({
+          id: `med-${m.name}-${idx}`,
+          date: DateTime.now().toISO() as string,
+          doctorName: 'Medication',
+          diagnosis: m.name,
+          treatment: [m.dosage, m.frequency].filter(Boolean).join(' • ') || '—',
+          status: 'upcoming' as const,
+        })),
+      ]
+
+  const q = (query || '').trim().toLowerCase()
+  const filtered = q
+    ? items.filter((item) =>
+        item.doctorName.toLowerCase().includes(q) ||
+        item.diagnosis.toLowerCase().includes(q) ||
+        item.treatment.toLowerCase().includes(q)
+      )
+    : items
+
   const renderItem = ({ item }: { item: MedicalHistoryItem }) => {
     const dt = DateTime.fromISO(item.date)
     const dateLabel = dt.isValid
@@ -53,8 +87,6 @@ const PatientMedicalHistory = ({ items = mockItems, onView }: Props) => {
       item.status === 'upcoming'
         ? Colors.OTHERS.COLD_BLOODED
         : Colors.OTHERS.DELICATE_SAPLING
-
-    const cardTint = item.status === 'upcoming' ? Colors.OTHERS.GREAT_JOY : Colors.OTHERS.ENOKI
 
     const handleView = () => {
       if (onView) return onView(item.id)
@@ -95,21 +127,39 @@ const PatientMedicalHistory = ({ items = mockItems, onView }: Props) => {
     )
   }
 
-  if (!items?.length) return null
-
   return (
-    <ScreenSection
-      sectionTitle="Medical History"
-      link={{ text: 'View All', href: '/(tabs)/home/patients/medical-history' as any }}
-    >
-      <FlatList
-        data={items}
-        keyExtractor={(i) => i.id}
-        renderItem={renderItem}
-        ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
-        scrollEnabled={false}
-      />
-    </ScreenSection>
+    <>
+      {!resolvedUserId && (
+        <EmptyFallback
+          title="No patient selected"
+          message="This section needs a patient to load medical history."
+        />
+      )}
+
+      {resolvedUserId && isPending && (
+        <FullScreenLoader hideLoadingText size="small" heading="" loadingText="" />
+      )}
+
+      {resolvedUserId && isError && (
+        <ErrorFallback
+          message={error instanceof Error ? error.message : 'Failed to load medical history.'}
+        />
+      )}
+
+      {resolvedUserId && !isPending && !isError && (
+        filtered.length ? (
+          <FlatList
+            data={filtered}
+            keyExtractor={(i) => i.id}
+            renderItem={renderItem}
+            ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+            scrollEnabled={false}
+          />
+        ) : (
+          <EmptyFallback title="No records found" message="No medical history to show." />
+        )
+      )}
+    </>
   )
 }
 

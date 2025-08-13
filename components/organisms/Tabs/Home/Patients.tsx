@@ -37,8 +37,6 @@ const Patients = () => {
       }),
   });
 
-  console.log("Top Specialists Data:", result?.data);
-
   const handleScroll = (event: any) => {
     const offsetX = event.nativeEvent.contentOffset.x;
     const index = Math.round(offsetX / (TOP_SPECIALIST_ITEM_WIDTH + SPACING));
