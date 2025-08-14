@@ -36,3 +36,14 @@ export async function addPrescription(
     throw error;
   }
 }
+
+
+export async function fetchPatientPrescriptions(
+  patientId: string
+): Promise<IPrescription[] | null> {
+  try {
+    return ApiService.get<IPrescription[]>(`/prescriptions/patient/${patientId}`);
+  } catch (error) {
+    throw error;
+  }
+}

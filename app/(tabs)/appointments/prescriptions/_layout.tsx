@@ -16,6 +16,18 @@ const PrescriptionsLayout = () => {
       }}
     >
       <Stack.Screen
+        name="index"
+        options={{
+          title: "Prescriptions",
+          headerShown: true,
+          headerTitleAlign: "center",
+          headerStyle: styles.headerStyle,
+          headerTitleStyle: styles.headerTitleStyle,
+          headerLeft: () => <TopLeftNavIcons />,
+          headerRight: () => <TopRightNavIcons />,
+        }}
+      />
+      <Stack.Screen
         name="[appointmentId]"
         options={{
           title: "Appointment ID - 0123 2345",

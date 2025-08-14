@@ -13,7 +13,6 @@ export default function MedicalHistoryScreen() {
   const params = useLocalSearchParams<{ patientId?: string }>();
   const userId = (params.patientId || "") as string;
 
-
   return (
     <CustomSafeArea removeTopSpacing>
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>

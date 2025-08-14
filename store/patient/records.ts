@@ -11,7 +11,7 @@ export const patientRecords = [
   {
     name: "Prescriptions",
     icon: PrescriptionIcon,
-    route: APP_ROUTES.PATIENTS.PATIENT_DETAILS,
+    route: APP_ROUTES.PRESCRIPTIONS.INDEX,
   },
 
   {
