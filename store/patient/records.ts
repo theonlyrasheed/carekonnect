@@ -17,7 +17,7 @@ export const patientRecords = [
   {
     name: "Lab Results",
     icon: LabIcon,
-    route: APP_ROUTES.PATIENTS.PATIENT_DETAILS,
+    route: APP_ROUTES.LAB_TESTS.INDEX,
   },
   // {
   //   name: "Medical History",

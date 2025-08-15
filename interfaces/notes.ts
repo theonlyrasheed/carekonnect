@@ -11,8 +11,12 @@ export interface ICreateDoctorNotePayload {
   appointmentId?: string;
   labTestId?: string;
   drugId?: string;
-  noteType?: NoteType;
+  noteType?: NoteType | string;
   content: string;
+  symptoms?: string;
+  history?: string;
+  treatmentPlan?: string;
+  diagnosis?: string;
 }
 
 

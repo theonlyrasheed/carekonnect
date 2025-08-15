@@ -52,8 +52,8 @@ const Patients = () => {
         imageUri={item.profile?.avatarUrl || ""}
         name={`${item.firstName} ${item.lastName}`}
         specialization={"Patient"}
-        starRating={0}
-        distance={0}
+        starRating={item?.profile?.rating || 0}
+        distance={calculateDistance(user as IUser, item)}
         href={{
           pathname: APP_ROUTES.PATIENTS.PATIENT_DETAILS,
           params: { id: item.id },

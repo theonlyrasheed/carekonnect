@@ -11,6 +11,7 @@ import useToast from "@/hooks/useToast";
 import { ICreateDoctorNotePayload } from "@/interfaces/notes";
 import { createDoctorNote } from "@/services/notes.service";
 import { APP_ROUTES } from "@/config/routes";
+import Spacer from "@/components/global/Spacer";
 
 interface Props {
   appointmentId?: string;
@@ -22,6 +23,8 @@ const CreateNote = ({ appointmentId, patientId }: Props) => {
     []
   );
   const [notes, setNotes] = React.useState("");
+  const [history, setHistory] = React.useState("");
+  const [treatmentPlan, setTreatmentPlan] = React.useState("");
   const { showErrorToast, showSuccessToast } = useToast();
 
   const mutation = useMutation({
@@ -32,7 +35,7 @@ const CreateNote = ({ appointmentId, patientId }: Props) => {
       router.push({ pathname: APP_ROUTES.SUCCESS_SCREEN.NOTE.CREATED });
     },
     onError: (err) => {
-      console.error(err); 
+      console.error(err);
       showErrorToast("Error", "Unable to save note. Please try again.");
     },
   });
@@ -52,7 +55,13 @@ const CreateNote = ({ appointmentId, patientId }: Props) => {
       appointmentId: appointmentId ? String(appointmentId) : undefined,
       noteType: appointmentId ? "appointment" : "patient",
       content: notes.trim(),
+      symptoms: JSON.stringify(selectedSymptoms),
+      diagnosis: JSON.stringify(selectedDiagnosis),
+      // history: history.trim(),
+      // treatmentPlan: treatmentPlan.trim(),
     };
+
+    console.log("Creating note with payload:", payload);
 
     mutation.mutate(payload);
   }, [appointmentId, mutation, notes, patientId, showErrorToast]);
@@ -73,6 +82,7 @@ const CreateNote = ({ appointmentId, patientId }: Props) => {
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
     >
+      <Spacer space={32} />
       <View
         style={[
           styles.section,
@@ -141,9 +151,31 @@ const CreateNote = ({ appointmentId, patientId }: Props) => {
         />
       </View>
 
+      {/* <View style={styles.notesWrapper}>
+        <MultilineTextInput
+          label="History"
+          labelInside
+          placeholder="e.g. Past medical history, allergies, ongoing conditions"
+          value={history}
+          onChangeText={setHistory}
+          numberOfLines={4}
+        />
+      </View> */}
+
+      {/* <View style={styles.notesWrapper}>
+        <MultilineTextInput
+          label="Treatment Plan"
+          labelInside
+          placeholder="e.g. Medications, lifestyle changes, follow-up plan"
+          value={treatmentPlan}
+          onChangeText={setTreatmentPlan}
+          numberOfLines={4}
+        />
+      </View> */}
+
       <Button
         text={"Send"}
-        disabled={mutation.isPending}
+        loading={mutation.isPending}
         // loading={mutation.isPending}
         extraStyles={styles.sendButton}
         onPress={handleSend}

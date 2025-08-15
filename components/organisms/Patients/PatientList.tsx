@@ -63,7 +63,7 @@ const PatientsList = ({
     enabled: dataSource !== "search",
   });
 
-  console.log("Patients Data:", result?.data);
+  // console.log("Patients Data:", result?.data);
 
   // Fetch search results (only if needed based on dataSource and query)
   // const {

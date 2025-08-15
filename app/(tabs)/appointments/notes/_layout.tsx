@@ -1,3 +1,4 @@
+import getNotificationHeaderRight from "@/components/navigation/getNotificationHeaderRight";
 import { TopLeftNavIcons } from "@/components/navigation/TopNavIcons";
 import { Colors } from "@/constants/Colors";
 import { Stack } from "expo-router";
@@ -16,16 +17,20 @@ export default function AppointmentNoteLayout() {
         name="index"
         options={{
           title: "Notes",
+          headerShown: true,
           headerTitleAlign: "left",
           headerLeft: () => <TopLeftNavIcons />,
+          headerRight: getNotificationHeaderRight(),
         }}
       />
       <Stack.Screen
         name="create"
         options={{
           title: "Add Note",
+          headerShown: true,
           headerTitleAlign: "left",
           headerLeft: () => <TopLeftNavIcons />,
+          headerRight: getNotificationHeaderRight(),
         }}
       />
       <Stack.Screen
@@ -34,6 +39,7 @@ export default function AppointmentNoteLayout() {
           title: "Note",
           headerTitleAlign: "left",
           headerLeft: () => <TopLeftNavIcons />,
+          headerRight: getNotificationHeaderRight(),
         }}
       />
     </Stack>

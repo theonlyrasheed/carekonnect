@@ -263,4 +263,7 @@ export const APP_ROUTES = {
   NOTIFICATIONS: {
     INDEX: "/(tabs)/home/notifications",
   },
+  LAB_TESTS: {
+    INDEX: "/(tabs)/appointments/lab-tests",
+  }
 } as const;

@@ -6,19 +6,18 @@ import TextStyles from "@/constants/TextStyles";
 import { useLocalSearchParams, router } from "expo-router";
 import { Colors } from "@/constants/Colors";
 import CreatePrescriptionForm from "@/components/organisms/Appointments/Prescriptions/CreatePrescription";
+import FormWrapper from "@/components/atoms/FormWrapper";
 
 export default function CreatePrescriptionScreen() {
   const params = useLocalSearchParams();
 
   return (
     <CustomSafeArea removeTopSpacing>
-      <View
-        style={{ flex: 1, gap: 16, paddingHorizontal: 20, paddingTop: 50 }}
-      >
+      <FormWrapper>
         <CreatePrescriptionForm
           appointmentId={params.appointmentId as string}
         />
-      </View>
+      </FormWrapper>
     </CustomSafeArea>
   );
 }

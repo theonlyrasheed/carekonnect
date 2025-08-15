@@ -7,6 +7,7 @@ import {
 } from "@/components/navigation/TopNavIcons";
 import { Colors } from "@/constants/Colors";
 import { CartAndMenuIcons } from "@/components/global/Nav/CartAndMenu";
+import { getNotificationHeaderRight } from "@/components/navigation/getNotificationHeaderRight";
 
 const PrescriptionsLayout = () => {
   return (
@@ -24,7 +25,7 @@ const PrescriptionsLayout = () => {
           headerStyle: styles.headerStyle,
           headerTitleStyle: styles.headerTitleStyle,
           headerLeft: () => <TopLeftNavIcons />,
-          headerRight: () => <TopRightNavIcons />,
+          headerRight: getNotificationHeaderRight(),
         }}
       />
       <Stack.Screen
@@ -35,7 +36,7 @@ const PrescriptionsLayout = () => {
           headerStyle: styles.headerStyle,
           headerTitleStyle: styles.headerTitleStyle,
           headerLeft: () => <TopLeftNavIcons />,
-          headerRight: () => <TopRightNavIcons />,
+          headerRight: getNotificationHeaderRight(),
         }}
       />
 
@@ -47,19 +48,7 @@ const PrescriptionsLayout = () => {
           headerStyle: styles.headerStyle,
           headerTitleStyle: styles.headerTitleStyle,
           headerLeft: () => <TopLeftNavIcons />,
-          headerRight: () => <TopRightNavIcons />,
-        }}
-      />
-
-      <Stack.Screen
-        name="my-prescriptions"
-        options={{
-          title: "My Prescriptions",
-          headerTitleAlign: "center",
-          headerStyle: styles.headerStyle,
-          headerTitleStyle: styles.headerTitleStyle,
-          headerLeft: () => <TopLeftNavIcons />,
-          headerRight: () => <TopRightNavIcons />,
+          headerRight: getNotificationHeaderRight(),
         }}
       />
 
@@ -71,7 +60,7 @@ const PrescriptionsLayout = () => {
           headerStyle: styles.headerStyle,
           headerTitleStyle: styles.headerTitleStyle,
           headerLeft: () => <TopLeftNavIcons />,
-          headerRight: () => <TopRightNavIcons />,
+          headerRight: getNotificationHeaderRight(),
         }}
       />
 
@@ -107,27 +96,31 @@ const PrescriptionsLayout = () => {
           headerStyle: styles.headerStyle,
           headerTitleStyle: styles.headerTitleStyle,
           headerLeft: () => <TopLeftNavIcons />,
-          headerRight: () => <TopRightNavIcons />,
+          headerRight: getNotificationHeaderRight(),
         }}
       />
       <Stack.Screen
         name="create"
         options={{
           title: "Create Prescription",
+          headerShown: true,
           headerTitleAlign: "left",
           headerStyle: styles.headerStyle,
           headerTitleStyle: styles.headerTitleStyle,
           headerLeft: () => <TopLeftNavIcons />,
+          headerRight: getNotificationHeaderRight(),
         }}
       />
       <Stack.Screen
         name="preview"
         options={{
+          headerShown: true,
           title: "Create Prescription",
           headerTitleAlign: "left",
           headerStyle: styles.headerStyle,
           headerTitleStyle: styles.headerTitleStyle,
           headerLeft: () => <TopLeftNavIcons />,
+          headerRight: getNotificationHeaderRight(),
         }}
       />
     </Stack>

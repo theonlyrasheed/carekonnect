@@ -4,6 +4,7 @@ import ApplicationRoutes from "@/config/routes";
 import { Colors } from "@/constants/Colors";
 import { router, Stack } from "expo-router";
 import { StyleSheet } from "react-native";
+import getNotificationHeaderRight from "@/components/navigation/getNotificationHeaderRight";
 
 export const getHeaderOptions = (
   title: string,
@@ -16,14 +17,7 @@ export const getHeaderOptions = (
   headerTitleStyle: styles.headerTitleStyle,
   ...(showBackButton && {
     headerLeft: () => <TopLeftNavIcons />,
-    headerRight: () => (
-      <TopBarButtons
-        isNotification
-        onPress={() => {
-          router.push(ApplicationRoutes.NOTIFICATIONS.INDEX);
-        }}
-      />
-    ),
+    headerRight: getNotificationHeaderRight(),
   }),
 });
 
@@ -33,15 +27,8 @@ export default function AppointmentsLayout() {
       screenOptions={{
         headerStyle: styles.headerStyle,
         headerTitleStyle: styles.headerTitleStyle,
-        headerLeft: () => <TopLeftNavIcons />,
-        headerRight: (props) => (
-          <TopBarButtons
-            isNotification
-            onPress={() => {
-              router.push(ApplicationRoutes.NOTIFICATIONS.INDEX);
-            }}
-          />
-        ),
+  headerLeft: () => <TopLeftNavIcons />,
+  headerRight: getNotificationHeaderRight(),
       }}
     >
       <Stack.Screen
@@ -77,6 +64,24 @@ export default function AppointmentsLayout() {
       />
       <Stack.Screen
         name="time-availabilities"
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="notes"
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="prescriptions"
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="lab-tests"
         options={{
           headerShown: false,
         }}

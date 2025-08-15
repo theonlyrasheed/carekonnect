@@ -11,7 +11,7 @@ const AddNoteScreen = () => {
   }>();
 
   return (
-    <CustomSafeArea>
+    <CustomSafeArea removeTopSpacing>
       <CreateNote appointmentId={appointmentId} patientId={patientId} />
     </CustomSafeArea>
   );

@@ -13,6 +13,7 @@ import Button from "@/components/global/Button";
 import { router } from "expo-router";
 import useToast from "@/hooks/useToast";
 import { APP_ROUTES } from "@/config/routes";
+import Spacer from "@/components/global/Spacer";
 
 const PrescriptionSchema = z.object({
   drugName: z.string().min(2).max(100),
@@ -90,6 +91,7 @@ const CreatePrescriptionForm = (props: Props) => {
       contentContainerStyle={{ paddingBottom: 40 }}
       keyboardShouldPersistTaps="handled"
     >
+      <Spacer space={32} />
       <View>
         {fields.map((item, idx) => (
           <View
