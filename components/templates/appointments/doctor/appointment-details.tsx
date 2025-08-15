@@ -93,7 +93,7 @@ const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
       return <PatientReview userId={(patient?.id as string) || ""} />;
     }
 
-    if (isUpcoming || isRescheduled) {
+    if (isUpcoming) {
       return (
         <CancelAppointment
           openModal={openCancel}

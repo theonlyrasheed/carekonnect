@@ -2,11 +2,59 @@ import { ComponentType, SVGProps } from "react";
 import { IStats } from "./Pagination";
 import { ILocationData } from "./location";
 import { IUser } from "./user-account";
-import { ILaboratoryTest } from "./lab_test";
-import { IInventory } from "./inventory";
-import { NoteType } from "./notes";
 import { IAppointmentStatus, IMeeting } from "./appointments";
 import { IPrescription } from "./prescription";
+
+export type MonthAbbrev =
+  | "Jan"
+  | "Feb"
+  | "Mar"
+  | "Apr"
+  | "May"
+  | "Jun"
+  | "Jul"
+  | "Aug"
+  | "Sep"
+  | "Oct"
+  | "Nov"
+  | "Dec";
+
+export type WeekdayAbbrev =
+  | "Mon"
+  | "Tue"
+  | "Wed"
+  | "Thu"
+  | "Fri"
+  | "Sat"
+  | "Sun";
+
+export interface IDoctorstats {
+  analytics: {
+    monthly: Partial<Record<MonthAbbrev, Record<string, unknown>>>;
+    weekly: Partial<Record<WeekdayAbbrev, Record<string, unknown>>>;
+  };
+  appointment: {
+    cancelled: number;
+    completed: number;
+    patients: number;
+    pending: number;
+    rescheduled: number;
+    upcoming: number;
+  };
+  completionPercentage: number;
+  isComplete: boolean;
+  missingFields: string[] | null;
+  user: IDoctorUser;
+  userMeta: {
+    device: {
+      client: Record<string, unknown>;
+      device: Record<string, unknown>;
+      os: Record<string, unknown>;
+    };
+    location: ILocationData & { location?: Record<string, unknown> };
+    validAddress: string;
+  };
+}
 
 export interface IDoctor {
   id: number;
@@ -84,10 +132,9 @@ export interface IDoctorDetail {
   rating: number | null;
   services: IService[];
   specializations: ISpecialization[];
-  stats: DoctorStats
-  users: IUser
+  stats: DoctorStats;
+  users: IUser;
 }
-
 
 export interface IAppointmentApi {
   id: string;
@@ -97,7 +144,7 @@ export interface IAppointmentApi {
   appointmentDate: string;
   startTime: string;
   endTime: string;
-  status: IAppointmentStatus
+  status: IAppointmentStatus;
   notes: string;
   createdAt: string;
   updatedAt: string;
@@ -106,10 +153,10 @@ export interface IAppointmentApi {
   fee: number | null;
   timeAvailability: ITimeAvailability;
   comments: IComment[];
-  prescriptions: IPrescription[]
-  doctor: IDoctorUser
-  user: IUser
-  meetings: IMeeting | null
+  prescriptions: IPrescription[];
+  doctor: IDoctorUser;
+  user: IUser;
+  meetings: IMeeting | null;
 }
 
 export interface IComment {
@@ -130,10 +177,8 @@ export interface IReview {
   comment: string;
   rating: number;
   createdAt: string;
-  reviewer: any; 
+  reviewer: any;
 }
-
-
 
 export interface ITimeAvailability {
   id: string;
@@ -165,4 +210,3 @@ export interface IService {
   id: string;
   name: string;
 }
-

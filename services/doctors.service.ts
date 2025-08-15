@@ -1,5 +1,9 @@
 import ApiService from "./api.service";
-import { IDoctorUser, ISpecialization } from "@/interfaces/doctors";
+import {
+  IDoctorstats,
+  IDoctorUser,
+  ISpecialization,
+} from "@/interfaces/doctors";
 import { IPaginationMeta, IServices } from "@/interfaces/general";
 import { IAppointmentSlot } from "@/interfaces/appointments";
 import { IDoctorDetail } from "@/interfaces/doctors";
@@ -56,15 +60,14 @@ export async function fetchSpecializations(): Promise<
   }
 }
 
-export async function fetchDoctorStats() {
+export async function fetchDoctorStats(): Promise<IDoctorstats | null> {
   try {
-    return ApiService.get(`/stats/doctors`);
+    return ApiService.get<IDoctorstats>(`/dashboard/stats`);
   } catch (error) {
     throw error;
   }
 }
 
-// Fetch only the doctor details (IDoctorDetail) using the doctors endpoint id
 export async function fetchDoctorDetails(
   doctorDetailId: string
 ): Promise<IDoctorDetail | null> {
