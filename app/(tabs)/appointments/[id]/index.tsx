@@ -3,35 +3,19 @@ import {
   ScrollView,
   View,
   Dimensions,
-  Pressable,
-  Alert,
   RefreshControl,
-  Text,
 } from "react-native";
 import React from "react";
 import CustomSafeArea from "@/components/CustomSafeArea";
-import AppointmentDetailsTemplate from "@/components/templates/appointments/AppointmentDetails";
-import LeaveReviewButton from "@/components/atoms/Appointments/LeaveReviewButton";
-import { ContainerScrollView, ThemedView } from "@/components/ThemedView";
-import {
-  router,
-  useGlobalSearchParams,
-  useLocalSearchParams,
-} from "expo-router";
+import { ThemedView } from "@/components/ThemedView";
+import { useLocalSearchParams } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { fetchAppointmentById } from "@/services/appointment.service";
 import EmptyFallback from "@/components/global/EmptyFallback";
-import ApplicationRoutes from "@/config/routes";
 import Button from "@/components/global/Button";
-import * as WebBrowser from "expo-web-browser";
-import { hasAppointmentStart } from "@/libs/hasAppointmentStart";
-import SelectDate from "@/components/molecules/Doctors/SelectDate";
 import RescheduleModal from "../../../../components/organisms/Appointments/RescheduleModal";
 import FullScreenLoader from "@/components/global/Loader/FullScreenLoader";
 import { IAppointmentStatus } from "@/interfaces/appointments";
-import CancelAppointment from "@/components/organisms/Appointments/CancelAppointment";
-import { IUser } from "@/interfaces/user-account";
-import PatientCard from "@/components/molecules/Appointments/PatientCard";
 import DoctorAppointmentDetailsTemplate from "@/components/templates/appointments/doctor/appointment-details";
 
 const { width } = Dimensions.get("window");
@@ -40,15 +24,16 @@ const AppointmentDetails = () => {
   const globalSearch = useLocalSearchParams();
   const [id, setId] = React.useState(globalSearch?.id);
   const [reschedule, setReschedule] = React.useState(false);
-  const [openCancelAppointmentModal, setOpenCancelAppointmentModal] =
-    React.useState(false);
 
   const appointment = useQuery({
     queryKey: ["fetchAppointmentById:" + id],
     queryFn: async () => fetchAppointmentById(id as string),
   });
 
-  const status = appointment.data?.status;
+  const baseStatus = appointment.data?.status;
+  const docStatus = appointment.data?.doctorStatus;
+  const status =
+    docStatus?.toLowerCase() === "pending" ? "pending" : baseStatus;
 
   React.useEffect(() => {
     setId(globalSearch?.id);
@@ -68,8 +53,6 @@ const AppointmentDetails = () => {
       />
     );
   }
-
-  const patient = appointment?.data?.user as IUser;
 
   return (
     <CustomSafeArea removeTopSpacing>
@@ -93,35 +76,8 @@ const AppointmentDetails = () => {
           </>
         ) : null}
 
-        {/* {status?.toLowerCase() === "pending" && (
-              <View
-                style={{
-                  padding: 20,
-                  flexDirection: "row",
-                  justifyContent: "center",
-                  marginHorizontal: "auto",
-                }}
-              >
-                <Button
-                  extraStyles={styles.button}
-                  onPress={() => {
-                    router.push({
-                      pathname: ApplicationRoutes.DOCTORS.MAKE_PAYMENT,
-                      params: {
-                        id: id as string,
-                      },
-                    });
-                  }}
-                >
-                  Pay for Consultation
-                </Button>
-              </View>
-            )} */}
-
-        {/* {status?.toLowerCase() === "completed" && <LeaveReviewButton />} */}
-
-        {!reschedule && status?.toLowerCase() === "upcoming" && (
-          <View style={{ padding: 20 }}>
+        <View style={{ padding: 20 }}>
+          {docStatus === "pending" && (
             <Button
               text="Accept"
               onPress={() => setReschedule(false)}
@@ -132,15 +88,18 @@ const AppointmentDetails = () => {
                 },
               ]}
             />
+          )}
 
+          {(baseStatus?.toLowerCase() === "upcoming" ||
+            baseStatus?.toLowerCase() === "reschedule") && (
             <Button
               text="Reschedule Appointment"
               variant="secondary"
               onPress={() => setReschedule(true)}
               extraStyles={styles.button}
             />
-          </View>
-        )}
+          )}
+        </View>
 
         <RescheduleModal
           visible={reschedule && status?.toLowerCase() === "upcoming"}

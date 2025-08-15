@@ -17,27 +17,21 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchMyAppointments } from "@/services/appointment.service";
 import { Colors } from "@/constants/Colors";
 import { useFocusEffect } from "expo-router";
+import FullScreenLoader from "@/components/global/Loader/FullScreenLoader";
 
 enum TABS {
-  UPCOMING = "Upcoming",
+  PENDING = "Pending",
   ONGOING = "Ongoing",
+  UPCOMING = "Upcoming",
   RESCHEDULED = "Rescheduled",
   COMPLETED = "Completed",
-}
-
-interface AppointmentTabsProps {
-  activeTab: string;
-  setActiveTab: (tab: string) => void;
-  refresh: React.ReactNode;
-  appointments: IAppointmentApi[];
-  tabs: string[];
-  loading?: boolean;
+  CANCELLED = "Cancelled",
 }
 
 const { width } = Dimensions.get("window");
 
 const AppointmentsTemplate = () => {
-  const [activeTab, setActiveTab] = useState(TABS.UPCOMING);
+  const [activeTab, setActiveTab] = useState(TABS.PENDING);
   const tabs = Object.values(TABS);
 
   const appointments = useQuery({
@@ -45,11 +39,15 @@ const AppointmentsTemplate = () => {
     queryFn: async (input) => fetchMyAppointments(input.queryKey?.[1] as any),
   });
 
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const onRefresh = async () => {
     try {
+      setIsRefreshing(true);
       await appointments.refetch();
     } catch (error) {
       console.error("Error refreshing data:", error);
+    } finally {
+      setIsRefreshing(false);
     }
   };
 
@@ -60,7 +58,7 @@ const AppointmentsTemplate = () => {
   );
 
   const refreshControl = (
-    <RefreshControl refreshing={appointments.isLoading} onRefresh={onRefresh} />
+    <RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />
   );
 
   const appointmentStatus = (status: TABS) => {
@@ -74,6 +72,8 @@ const AppointmentsTemplate = () => {
 
   const getActiveTabData = (): IAppointmentApi[] => {
     switch (activeTab) {
+      case TABS.PENDING:
+        return appointmentStatus(TABS.PENDING);
       case TABS.ONGOING:
         return appointmentStatus(TABS.ONGOING);
       case TABS.UPCOMING:
@@ -82,13 +82,16 @@ const AppointmentsTemplate = () => {
         return appointmentStatus(TABS.RESCHEDULED);
       case TABS.COMPLETED:
         return appointmentStatus(TABS.COMPLETED);
+      case TABS.CANCELLED:
+        return appointmentStatus(TABS.CANCELLED);
       default:
         return appointments.data?.data || [];
     }
   };
 
   const renderItem = ({ item }: { item: IAppointmentApi }) => {
-    const { timeAvailability, status, appointmentStartAt, user, notes } = item || {};
+    const { timeAvailability, status, appointmentStartAt, user, notes } =
+      item || {};
     const doctorDetails = timeAvailability?.doctorDetails;
     const patient = user;
 
@@ -101,7 +104,8 @@ const AppointmentsTemplate = () => {
           useFullWidth
           doctorName={
             patient
-              ? `${patient?.firstName ?? ""} ${patient?.lastName ?? ""}`.trim() || "Patient"
+              ? `${patient?.firstName ?? ""} ${patient?.lastName ?? ""}`.trim() ||
+                "Patient"
               : "Patient"
           }
           tagText={notes || undefined}
@@ -112,13 +116,19 @@ const AppointmentsTemplate = () => {
     );
   };
 
-  const ListEmptyComponent = () => (
+  const EmptyList = () => (
     <EmptyFallback
       title={`No ${activeTab} Appointments`}
       message={`You have no ${activeTab.toLowerCase()} appointments`}
       messageStyle={{ fontSize: 15, width: width - 100 }}
     />
   );
+
+  // const LoadingCenter = () => (
+  //   <View style={styles.centeredLoading}>
+  //     <ActivityIndicator size="small" color={Colors.GREEN.ELEVEN} />
+  //   </View>
+  // );
 
   return (
     <View style={styles.container}>
@@ -141,8 +151,21 @@ const AppointmentsTemplate = () => {
         data={getActiveTabData()}
         renderItem={renderItem}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.listContainer}
-        ListEmptyComponent={!appointments.isLoading ? ListEmptyComponent : null}
+        contentContainerStyle={[styles.listContainer, styles.flexGrow]}
+        ListEmptyComponent={
+          appointments.isLoading ? (
+            <View style={styles.emptyCenter}>
+              <FullScreenLoader
+                hideLoadingText
+                heading=""
+                loadingText=""
+                size="small"
+              />
+            </View>
+          ) : (
+            EmptyList
+          )
+        }
         refreshControl={refreshControl}
         showsVerticalScrollIndicator={false}
       />
@@ -171,5 +194,14 @@ const styles = StyleSheet.create({
   listContainer: {
     gap: 16,
     paddingBottom: 16,
+  },
+  flexGrow: {
+    flexGrow: 1,
+  },
+  emptyCenter: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 40,
   },
 });

@@ -64,8 +64,6 @@ const LabTestsIndex = () => {
     queryFn: () => fetchLaboratoryTestsById(labId as string),
   });
 
-  console.log("results", result);
-
   return (
     <CustomSafeArea removeTopSpacing>
       <View style={styles.container}>

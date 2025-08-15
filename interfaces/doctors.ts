@@ -157,6 +157,12 @@ export interface IAppointmentApi {
   doctor: IDoctorUser;
   user: IUser;
   meetings: IMeeting | null;
+  doctorStatus?:
+    | "pending"
+    | "accepted"
+    | "rejected"
+    | "cancelled"
+    | "reschedule";
 }
 
 export interface IComment {
