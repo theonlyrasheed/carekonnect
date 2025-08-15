@@ -30,7 +30,7 @@ const HomeCalendar: React.FC<HomeCalendarProps> = ({
     queryFn: () => fetchMyAppointments({ limit: 200, page: 1 }),
   });
   const appointments = useMemo<IAppointmentApi[]>(
-    () => apptData?.data ?? [],
+    () => apptData?.data?.filter((appt) => appt.status === "upcoming") ?? [],
     [apptData]
   );
 
@@ -126,7 +126,6 @@ const HomeCalendar: React.FC<HomeCalendarProps> = ({
             showOutsideDays
             hideHeader={false}
             containerHeight={350}
-            
             components={{ Day: DayWithDots as any }}
             onMonthChange={(m) => setViewMonth(m)}
             onYearChange={(y) => setViewYear(y)}
