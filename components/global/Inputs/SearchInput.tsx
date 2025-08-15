@@ -94,12 +94,11 @@ const SearchInput = (props: SearchInputProps) => {
       // setCategory(data || category);
     }
   }, [globalSearch]);
-  console.log(globalSearch, "globalSearch");
 
   return (
     <View style={[styles.container, props.wrapperStyle]}>
       {props.frontIcon ? (
-        <TouchableOpacity onPress={() => setShowMoreMenus(!showMoreMenus)}>
+        <TouchableOpacity>
           {props.frontIcon}
         </TouchableOpacity>
       ) : null}

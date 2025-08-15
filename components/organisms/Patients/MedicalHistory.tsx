@@ -40,8 +40,6 @@ const PatientMedicalHistory = ({ patient, patientUserId, query, onView }: Props)
     enabled: !!patientId,
   })
 
-  console.log('data', data)
-
   const items: MedicalHistoryItem[] = !data
     ? []
     : [

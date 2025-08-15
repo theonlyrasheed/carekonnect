@@ -49,9 +49,9 @@ const PatientVitals = ({ userId }: Props) => {
         <View style={styles.vitalsRow}>
           <View style={styles.leftCol}>
             <Text style={styles.vitalsText}>
-              Blood Pressure: {vitalsData?.bloodPressure} mmHg
+              Blood Pressure: {vitalsData?.bloodPressure || 0} mmHg
             </Text>
-            <Text style={styles.vitalsText}>Heart Rate: {vitalsData?.heartRate} bpm</Text>
+            <Text style={styles.vitalsText}>Heart Rate: {vitalsData?.heartRate || 0} bpm</Text>
             <Text style={styles.vitalsText}>
               Height: {(vitalsData?.height || 0) + " " + (vitalsData?.heightUnit || "")}
             </Text>

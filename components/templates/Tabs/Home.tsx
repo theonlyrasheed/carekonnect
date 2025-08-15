@@ -1,19 +1,13 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import React, { useState } from "react";
 import HomeTopBar from "@/components/organisms/Tabs/Home/TopBar";
 import NewAppointments from "@/components/organisms/Tabs/Home/NewAppointments";
-import TopSpecialists from "@/components/organisms/Tabs/Home/TopSpecialists";
-import { RelativePathString, router } from "expo-router";
-import ApplicationRoutes from "@/config/routes";
-import { useUser } from "@/hooks/useUser";
-import RateCard from "@/components/molecules/Doctors/RateCard";
 import DoctorStats from "@/components/organisms/Tabs/Home/Stats";
 import HomeCalendar from "@/components/organisms/Tabs/Home/Calendar";
 import Patients from "@/components/organisms/Tabs/Home/Patients";
 import { DateType } from "react-native-ui-datepicker";
 
 const HomeTemplate = () => {
-  const { user } = useUser();
   const [selectedDate, setSelectedDate] = useState<DateType | undefined>(
     new Date()
   );

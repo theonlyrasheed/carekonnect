@@ -37,6 +37,7 @@ export default function AppointmentNoteLayout() {
         name="[id]"
         options={{
           title: "Note",
+          headerShown: true,
           headerTitleAlign: "left",
           headerLeft: () => <TopLeftNavIcons />,
           headerRight: getNotificationHeaderRight(),

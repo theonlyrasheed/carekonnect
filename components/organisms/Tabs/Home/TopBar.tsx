@@ -1,11 +1,11 @@
 import { StyleSheet, View } from "react-native";
 import React from "react";
 import SearchInput from "@/components/global/Inputs/SearchInput";
-import HamburgerIcon from "@/assets/icons/Hamburger";
-import { RelativePathString, router, usePathname } from "expo-router";
+import { RelativePathString, router } from "expo-router";
 import ApplicationRoutes from "@/config/routes";
 import useAppStore from "@/store/zustand/app.zustand";
 import TextStyles from "@/constants/TextStyles";
+import TaperedHamburgerIcon from "@/assets/icons/TaperedHamburger";
 
 const HomeTopBar = () => {
   const handleSubmit = (
@@ -25,7 +25,7 @@ const HomeTopBar = () => {
     <View style={styles.container}>
       <SearchInput
         placeholder="Search for patients"
-        frontIcon={<HamburgerIcon />}
+        frontIcon={<TaperedHamburgerIcon />}
         wrapperStyle={{
           gap: 10,
           borderWidth: 0,
