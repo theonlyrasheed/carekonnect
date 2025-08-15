@@ -40,6 +40,8 @@ const PrescriptionsIndex = () => {
     });
   }, [prescriptions, query]);
 
+  console.log("filtered", filtered);
+
   return (
     <CustomSafeArea removeTopSpacing>
       <View style={styles.container}>
@@ -49,14 +51,14 @@ const PrescriptionsIndex = () => {
           placeholder="Search for drugs"
           onSearch={(text) => setQuery(text || "")}
         />
-
+        {/* 
         <Spacer space={16} />
 
         <Button
           text="Create New Prescription"
           variant="secondary"
           onPress={() => router.push(APP_ROUTES.PRESCRIPTIONS.CREATE)}
-        />
+        /> */}
 
         <Spacer space={16} />
 
@@ -72,7 +74,7 @@ const PrescriptionsIndex = () => {
             heading=""
             loadingText=""
           />
-        ) : filtered.length === 0 ? (
+        ) : !Boolean(filtered.length) ? (
           <EmptyFallback
             title="No prescriptions"
             message="This patient has no prescriptions yet."

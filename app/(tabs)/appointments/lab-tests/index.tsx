@@ -69,8 +69,8 @@ const LabTestsIndex = () => {
   return (
     <CustomSafeArea removeTopSpacing>
       <View style={styles.container}>
-        <Spacer space={12} />
-        <Button text="Create New Test" variant="secondary" onPress={() => {}} />
+        {/* <Spacer space={12} />
+        <Button text="Create New Test" variant="secondary" onPress={() => {}} /> */}
         <Spacer space={16} />
         {mockLabTests.map((test) => (
           <LabTestCard

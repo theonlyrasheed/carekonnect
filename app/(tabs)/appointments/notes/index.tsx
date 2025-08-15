@@ -28,31 +28,33 @@ const NotesScreen = () => {
     enabled: !!patientId,
   });
 
-//   console.log('result', result?.data)
+  //   console.log('result', result?.data)
 
   const notes: Note[] = React.useMemo(() => {
     const list = (result?.data ?? []) as any[];
     return list.map((n: any) => ({
       id: String(n.id),
       title: n.noteType
-        ? String(n.noteType).charAt(0).toUpperCase() + String(n.noteType).slice(1)
+        ? String(n.noteType).charAt(0).toUpperCase() +
+          String(n.noteType).slice(1)
         : "Note",
-      subtitle: n.appointmentId || n.appointment?.id
-        ? "Appointment"
-        : n.labTestId || n.labTest?.id
-          ? "Lab Test"
-          : "Patient",
+      subtitle:
+        n.appointmentId || n.appointment?.id
+          ? "Appointment"
+          : n.labTestId || n.labTest?.id
+            ? "Lab Test"
+            : "Patient",
       body: n.content || "",
       dateISO: n.createdAt,
     }));
   }, [result?.data]);
 
-  console.log('notes', notes)
+  console.log("notes", notes);
 
   return (
     <CustomSafeArea removeTopSpacing>
       <View style={styles.container}>
-        <Spacer space={12} />
+        {/* <Spacer space={12} />
         <Button
           text="Add New Notes"
           variant="secondary"
@@ -62,13 +64,21 @@ const NotesScreen = () => {
               params: { patientId, appointmentId },
             })
           }
-        />
+        /> */}
         <Spacer space={32} />
 
         {result.isLoading ? (
-          <FullScreenLoader hideLoadingText size="small" heading="" loadingText="" />
-        ) : notes.length === 0 ? (
-          <EmptyFallback title="No notes yet" message="There are no notes for this patient." />
+          <FullScreenLoader
+            hideLoadingText
+            size="small"
+            heading=""
+            loadingText=""
+          />
+        ) : !Boolean(notes.length) ? (
+          <EmptyFallback
+            title="No notes yet"
+            message="There are no notes for this patient."
+          />
         ) : (
           <FlatList
             data={notes}
