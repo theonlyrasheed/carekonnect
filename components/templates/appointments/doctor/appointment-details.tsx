@@ -90,7 +90,7 @@ const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
 
   const renderTopActions = () => {
     if (isCompleted) {
-      return <PatientReview userId={(doctorDetailsId as string) || ""} />;
+      return <PatientReview userId={(patient?.id as string) || ""} />;
     }
 
     if (isUpcoming || isRescheduled) {

@@ -5,6 +5,8 @@ import ReviewModal from "@/components/organisms/Appointments/ReviewModal";
 import useReview from "@/hooks/useReview";
 import { useForm } from "react-hook-form";
 import { IReviewFormValues } from "@/interfaces/review";
+import { router } from "expo-router";
+import { APP_ROUTES } from "@/config/routes";
 
 interface Props {
   userId: string;
@@ -40,6 +42,7 @@ const PatientReview = ({ userId }: Props) => {
         resetForm={resetForm}
         onSubmit={(data) => {
           onSubmitReview(data.review);
+          router.push(APP_ROUTES.SUCCESS_SCREEN.REVIEW.CREATED);
         }}
       />
     </>

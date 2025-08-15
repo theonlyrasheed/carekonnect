@@ -259,6 +259,9 @@ export const APP_ROUTES = {
     NOTE: {
       CREATED: "/success-screen/note/created",
     },
+    REVIEW:{
+      CREATED: "/success-screen/review/created"
+    }
   },
   NOTIFICATIONS: {
     INDEX: "/(tabs)/home/notifications",

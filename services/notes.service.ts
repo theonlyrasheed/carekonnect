@@ -8,7 +8,11 @@ interface IDoctorNoteResponse {
 export async function createDoctorNote(
   payload: ICreateDoctorNotePayload
 ): Promise<IDoctorNoteResponse | null> {
-  return ApiService.post<IDoctorNoteResponse>("/doctors/note", payload);
+  try {
+    return ApiService.post<IDoctorNoteResponse>("/doctors/note", payload);
+  } catch (error) {
+    throw error;
+  }
 }
 
 export async function fetchPatientNotes(
