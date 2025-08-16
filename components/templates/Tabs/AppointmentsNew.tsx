@@ -61,12 +61,29 @@ const AppointmentsTemplate = () => {
     <RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />
   );
 
-  const appointmentStatus = (status: TABS) => {
-    return (
-      appointments.data?.data?.filter(
-        (appointment) => appointment.status === status?.toLowerCase()
-      ) || []
-    );
+  const appointmentStatus = (status: TABS): IAppointmentApi[] => {
+    const list = appointments.data?.data ?? [];
+    const target = String(status).toLowerCase();
+
+    return list.filter((appointment) => {
+      const apptStatus = String(appointment?.status ?? "").toLowerCase();
+      const drStatus = appointment?.doctorStatus?.toLowerCase()
+
+      if (apptStatus === "upcoming") {
+        if (target === "pending") {
+          // Upcoming + doctorStatus=pending should appear under Pending tab
+          return drStatus === "pending";
+        }
+        if (target === "upcoming") {
+          // Upcoming + doctorStatus=accepted (or not set) appears under Upcoming tab
+          return drStatus === "accepted" || !drStatus;
+        }
+        // Do not include upcoming items in other tabs
+        return false;
+      }
+
+      return apptStatus === target;
+    });
   };
 
   const getActiveTabData = (): IAppointmentApi[] => {
@@ -122,12 +139,6 @@ const AppointmentsTemplate = () => {
       messageStyle={{ fontSize: 15, width: width - 100 }}
     />
   );
-
-  // const LoadingCenter = () => (
-  //   <View style={styles.centeredLoading}>
-  //     <ActivityIndicator size="small" color={Colors.GREEN.ELEVEN} />
-  //   </View>
-  // );
 
   return (
     <View style={styles.container}>
