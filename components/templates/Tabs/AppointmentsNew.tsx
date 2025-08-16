@@ -64,8 +64,7 @@ const AppointmentsTemplate = () => {
   const appointmentStatus = (status: TABS) => {
     return (
       appointments.data?.data?.filter(
-        (appointment: IAppointmentApi) =>
-          appointment.status === status?.toLowerCase()
+        (appointment) => appointment.status === status?.toLowerCase()
       ) || []
     );
   };

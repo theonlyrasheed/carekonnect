@@ -18,15 +18,14 @@ import ApplicationRoutes, { APP_ROUTES } from "@/config/routes";
 import { updateDoctorStatus } from "@/services/appointment.service";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import PatientReview from "./patient-review";
+import { IAppointmentApi } from "@/interfaces/doctors";
 
-type AppointmentDetailsProps = {
-  status: IAppointmentStatus;
-  [key: string]: any;
+type Props = {
+  appointment: IAppointmentApi;
 };
 
-const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
-  const { status, ...appointment } = props;
-  const statusLc = (status || "").toLowerCase();
+const DoctorAppointmentDetailsTemplate = ({ appointment }: Props) => {
+  const statusLc = (appointment?.status || "").toLowerCase();
   const [openReschedule, setOpenReschedule] = React.useState(false);
   const [openRescheduleBlocked, setOpenRescheduleBlocked] =
     React.useState(false);
@@ -36,7 +35,6 @@ const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
   const time = startDate.toLocaleString(DateTime.TIME_SIMPLE);
 
   const patient = appointment?.user as IUser;
-  const doctorDetailsId = appointment?.doctor?.id;
 
   const data = {
     PatientName:
@@ -53,8 +51,11 @@ const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
     Amount: formatCurrency(appointment?.fee || 0),
   };
 
+  const isPending =
+    statusLc === "upcoming" && appointment?.doctorStatus === "pending";
   const isCompleted = statusLc === "completed";
-  const isUpcoming = statusLc === "upcoming";
+  const isUpcoming =
+    statusLc === "upcoming" && appointment?.doctorStatus === "accepted";
   const isRescheduled = statusLc === "rescheduled";
   const isOngoing = statusLc === "ongoing";
   const isCancelled = statusLc === "cancelled";
@@ -106,6 +107,11 @@ const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
     }
     return null;
   };
+
+  console.log({
+    status: appointment?.status,
+    doctorStatus: appointment?.doctorStatus,
+  });
 
   return (
     <View>
@@ -159,33 +165,36 @@ const DoctorAppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
           />
         </View>
       )}
-      {isOngoing && (
+      {/* {isOngoing && (
         <View style={styles.actionsRow}>
           <JoinConsultation {...appointment} />
         </View>
+      )} */}
+
+      <View style={styles.actionsRow}>
+      {isPending && (
+        <Button
+          text="Accept Appointment"
+          onPress={handleAcceptAppointment}
+          loading={acceptMutation.isPending}
+        />
       )}
       {(isRescheduled || isUpcoming) && (
-        <View style={styles.actionsRow}>
-          <Button
-            text="Accept Appointment"
-            onPress={handleAcceptAppointment}
-            loading={acceptMutation.isPending}
-          />
-          <Button
-            text="Reschedule Appointment"
-            variant="secondary"
-            onPress={() => {
-              const now = DateTime.utc();
-              const hoursDiff = startDate.diff(now, "hours").hours || 0;
-              if (hoursDiff < 24) {
-                setOpenRescheduleBlocked(true);
-                return;
-              }
-              setOpenReschedule(true);
-            }}
-          />
-        </View>
+        <Button
+          text="Reschedule Appointment"
+          variant="secondary"
+          onPress={() => {
+            const now = DateTime.utc();
+            const hoursDiff = startDate.diff(now, "hours").hours || 0;
+            if (hoursDiff < 24) {
+              setOpenRescheduleBlocked(true);
+              return;
+            }
+            setOpenReschedule(true);
+          }}
+        />
       )}
+      </View>
 
       {/* Modals */}
       <RescheduleModal
