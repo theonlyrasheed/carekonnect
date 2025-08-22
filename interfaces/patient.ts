@@ -93,7 +93,7 @@ export interface IFamilyHistory {
   conditions: IFamilyHistoryCondition[];
 }
 
-export interface IMedicalHistoryRecord {
+export interface IMedicalHistory {
   userId: string;
   currentMedications: IMedication[];
   allergies: IAllergies;
@@ -103,3 +103,5 @@ export interface IMedicalHistoryRecord {
   gynecologicalHistory?: IGynecologicalHistory;
   familyHistory: IFamilyHistory;
 }
+
+export type IMedicalHistoryRecord = IMedicalHistory;

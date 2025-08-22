@@ -1,169 +1,126 @@
-import React from 'react'
-import { FlatList, StyleSheet, Text, View } from 'react-native'
-import { Colors } from '@/constants/Colors'
-import TextStyles from '@/constants/TextStyles'
-import StatusBadge from '@/components/global/StatusBadge'
-import Button from '@/components/global/Button'
-import { DateTime } from 'luxon'
-import { APP_ROUTES } from '@/config/routes'
-import { RelativePathString, router } from 'expo-router'
-import { useQuery } from '@tanstack/react-query'
-import { fetchPatientMedicalHistory } from '@/services/patients.service'
-import FullScreenLoader from '@/components/global/Loader/FullScreenLoader'
-import ErrorFallback from '@/components/global/ErrorFallback'
-import EmptyFallback from '@/components/global/EmptyFallback'
-import { IPatient } from '@/interfaces/patient'
-
-export type MedicalHistoryItem = {
-  id: string
-  date: string
-  doctorName: string
-  diagnosis: string
-  treatment: string
-  status: 'upcoming' | 'completed'
-}
+import React from "react";
+import { FlatList, StyleSheet, Text, View } from "react-native";
+import { Colors } from "@/constants/Colors";
+import TextStyles from "@/constants/TextStyles";
+import StatusBadge from "@/components/global/StatusBadge";
+import Button from "@/components/global/Button";
+import { DateTime } from "luxon";
+import EmptyFallback from "@/components/global/EmptyFallback";
+import { IAppointmentApi } from "@/interfaces/doctors";
+import { useQueryClient } from "@tanstack/react-query";
+import { IPatient } from "@/interfaces/patient";
+import { router } from "expo-router";
 
 interface Props {
-  patient?: IPatient
-  patientUserId?: string
-  query?: string
-  onView?: (id: string) => void
+  patientId?: string;
 }
 
-const PatientMedicalHistory = ({ patient, patientUserId, query, onView }: Props) => {
-  const patientId = patient?.id || patientUserId || ""
-  console.log({patientId})
+const PatientMedicalHistory = ({ patientId }: Props) => {
+  const queryClient = useQueryClient();
 
-  const { data, isPending, isError, error } = useQuery({
-    queryKey: ['patient-medical-history', patientId],
-    queryFn: () => fetchPatientMedicalHistory(patientId),
-    enabled: !!patientId,
-  })
+  const result = queryClient.getQueryData<IPatient>(["patient", patientId]);
 
-  const items: MedicalHistoryItem[] = !data
-    ? []
-    : [
-        ...(data.surgicalHistory || []).map((surg, idx) => {
-          const dateIso = DateTime.fromObject({
-            year: surg.year,
-            month: 1,
-            day: 1,
-          }).toISO() as string
-          return {
-            id: `surg-${surg.type}-${surg.year}-${idx}`,
-            date: dateIso,
-            doctorName: 'Surgery',
-            diagnosis: surg.type,
-            treatment: surg.notes || 'Surgical procedure',
-            status: 'completed' as const,
-          }
-        }),
-        ...(data.currentMedications || []).map((m, idx) => ({
-          id: `med-${m.name}-${idx}`,
-          date: DateTime.now().toISO() as string,
-          doctorName: 'Medication',
-          diagnosis: m.name,
-          treatment: [m.dosage, m.frequency].filter(Boolean).join(' • ') || '—',
-          status: 'upcoming' as const,
-        })),
-      ]
-
-  const q = (query || '').trim().toLowerCase()
-  const filtered = q
-    ? items.filter((item) =>
-        item.doctorName.toLowerCase().includes(q) ||
-        item.diagnosis.toLowerCase().includes(q) ||
-        item.treatment.toLowerCase().includes(q)
-      )
-    : items
-
-  const renderItem = ({ item }: { item: MedicalHistoryItem }) => {
-    const dt = DateTime.fromISO(item.date)
-    const dateLabel = dt.isValid
-      ? dt.toLocaleString({ day: '2-digit', month: 'short', year: 'numeric' })
-      : item.date
+  const renderItem = ({ item }: { item: IAppointmentApi }) => {
+    const dtISO = item.appointmentStartAt || "";
+    const dt = dtISO ? DateTime.fromISO(dtISO) : null;
+    const dateLabel = dt?.isValid
+      ? dt.toLocaleString({ day: "2-digit", month: "short", year: "numeric" })
+      : dtISO;
 
     const badgeColor =
-      item.status === 'upcoming'
+      item.status === "upcoming"
         ? Colors.OTHERS.COLD_BLOODED
-        : Colors.OTHERS.DELICATE_SAPLING
+        : Colors.OTHERS.DELICATE_SAPLING;
+
+    const doctorName = item.doctor
+      ? `Dr. ${[item.doctor.firstName, item.doctor.lastName].filter(Boolean).join(" ")}`
+      : "Doctor";
+
+    const diagnosis = item.notes?.trim() || "—";
+    const treatment =
+      (item.prescriptions || [])
+        .map((p) => p?.inventory?.name || p?.dosageInstructions)
+        .filter(Boolean)
+        .join(", ") || "—";
 
     const handleView = () => {
-      if (onView) return onView(item.id)
-      router.push({
-        pathname: APP_ROUTES.APPOINTMENTS.APPOINTMENT_DETAILS as RelativePathString,
-        params: { id: item.id },
-      })
-    }
+      // router.push({
+      //   pathname: APP_ROUTES
+      // })
+    };
 
     return (
       <View style={styles.card}>
-        <View style={styles.cardHeader}>
-          <Text style={styles.dateText}>{dateLabel}</Text>
-          <StatusBadge backgroundColor={badgeColor} text={item.status} />
-        </View>
+        {(dtISO || item.status) && (
+          <View style={styles.cardHeader}>
+            <Text style={styles.dateText}>{dateLabel}</Text>
+            {item.status ? (
+              <StatusBadge
+                backgroundColor={badgeColor}
+                text={String(item.status)}
+              />
+            ) : null}
+          </View>
+        )}
 
-        <Text style={styles.doctorName}>{item.doctorName}</Text>
+        <Text style={styles.doctorName}>{doctorName}</Text>
 
-        <View style={[styles.summaryBox, { backgroundColor: Colors.OTHERS.GREAT_JOY }]}>
+        <View
+          style={[
+            styles.summaryBox,
+            { backgroundColor: Colors.OTHERS.GREAT_JOY },
+          ]}
+        >
           <View style={styles.summaryContent}>
             <View style={styles.detailsCol}>
               <View style={styles.row}>
-                <Text style={styles.summaryLabel}>Diagnosis:</Text>
-                <Text style={styles.summaryValue}>{item.diagnosis}</Text>
+                <Text style={styles.summaryLabel}>Note:</Text>
+                <Text style={styles.summaryValue}>{diagnosis}</Text>
               </View>
               <View style={[styles.row, { marginTop: 6 }]}>
                 <Text style={styles.summaryLabel}>Treatment:</Text>
-                <Text style={styles.summaryValue}>{item.treatment}</Text>
+                <Text style={styles.summaryValue}>{treatment}</Text>
               </View>
             </View>
 
             <View style={styles.actionCol}>
-              <Button text="View" extraStyles={styles.viewButton} onPress={handleView} />
+              <Button
+                text="View"
+                extraStyles={styles.viewButton}
+                onPress={handleView}
+              />
             </View>
           </View>
         </View>
       </View>
-    )
-  }
+    );
+  };
 
   return (
     <>
-      {!patientId && (
+      {result?.appointments.length ? (
+        <FlatList
+          data={result?.appointments}
+          keyExtractor={(i) => i.id}
+          renderItem={renderItem}
+          ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+          scrollEnabled={false}
+        />
+      ) : (
         <EmptyFallback
-          title="No patient selected"
-          message="This section needs a patient to load medical history."
+          title="No records found"
+          message={
+            result?.appointments.length
+              ? "No matching appointments."
+              : "No medical appointments to show."
+          }
         />
-      )}
-
-      {patientId && isPending && (
-        <FullScreenLoader hideLoadingText size="small" heading="" loadingText="" />
-      )}
-
-      {patientId && isError && (
-        <ErrorFallback
-          message={error instanceof Error ? error.message : 'Failed to load medical history.'}
-        />
-      )}
-
-      {patientId && !isPending && !isError && (
-        filtered.length ? (
-          <FlatList
-            data={filtered}
-            keyExtractor={(i) => i.id}
-            renderItem={renderItem}
-            ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
-            scrollEnabled={false}
-          />
-        ) : (
-          <EmptyFallback title="No records found" message="No medical history to show." />
-        )
       )}
     </>
-  )
-}
+  );
+};
 
-export default PatientMedicalHistory
+export default PatientMedicalHistory;
 
 const styles = StyleSheet.create({
   card: {
@@ -174,9 +131,9 @@ const styles = StyleSheet.create({
     borderColor: Colors.OTHERS.SILENT_STORM,
   },
   cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: 6,
   },
   dateText: {
@@ -185,7 +142,7 @@ const styles = StyleSheet.create({
   },
   doctorName: {
     ...TextStyles.BODY.LG,
-    fontWeight: '700',
+    fontWeight: "700",
     marginBottom: 8,
   },
   summaryBox: {
@@ -193,21 +150,21 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   summaryContent: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
     gap: 12,
   },
   detailsCol: {
     flex: 1,
   },
   actionCol: {
-    justifyContent: 'flex-start',
-    alignItems: 'flex-end',
+    justifyContent: "flex-start",
+    alignItems: "flex-end",
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
   },
   summaryLabel: {
     ...TextStyles.BODY.MD,
@@ -215,7 +172,7 @@ const styles = StyleSheet.create({
   },
   summaryValue: {
     ...TextStyles.BODY.MD,
-    fontWeight: '600',
+    fontWeight: "600",
     marginLeft: 6,
     flexShrink: 1,
   },
@@ -224,4 +181,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     height: 36,
   },
-})
+});

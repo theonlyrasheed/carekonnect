@@ -11,7 +11,7 @@ import EmptyFallback from "@/components/global/EmptyFallback";
 export default function MedicalHistoryScreen() {
   const [query, setQuery] = React.useState("");
   const params = useLocalSearchParams<{ patientId?: string }>();
-  const userId = (params.patientId || "") as string;
+  const patientId = params.patientId || "";
 
   return (
     <CustomSafeArea removeTopSpacing>
@@ -28,8 +28,8 @@ export default function MedicalHistoryScreen() {
 
         <Spacer space={12} />
 
-        {userId ? (
-          <PatientMedicalHistory patientUserId={userId} query={query} />
+        {patientId ? (
+          <PatientMedicalHistory patientId={patientId} />
         ) : (
           <EmptyFallback
             title="No patient selected"

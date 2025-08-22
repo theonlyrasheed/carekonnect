@@ -36,8 +36,6 @@ const PatientProfileScreen = () => {
     enabled: !!id,
   });
 
-  console.log("userid", result?.data?.id);
-
   const onRefresh = () => {
     setIsRefreshing(true);
     try {
@@ -92,7 +90,10 @@ const PatientProfileScreen = () => {
             <PatientVitals userId={(id as string) || ""} />
             <Spacer space={38} />
 
-            <Specializations specialties={patientRecords} patientId={(id as string) || undefined} />
+            <Specializations
+              specialties={patientRecords}
+              patientId={(id as string) || undefined}
+            />
             <Spacer space={38} />
 
             <ScreenSection
@@ -105,7 +106,7 @@ const PatientProfileScreen = () => {
                 },
               }}
             >
-              <PatientMedicalHistory patient={result.data ?? undefined} />
+              <PatientMedicalHistory patientId={result.data?.id || ""} />
             </ScreenSection>
             <Spacer space={400} />
           </ScrollView>
