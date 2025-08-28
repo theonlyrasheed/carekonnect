@@ -9,7 +9,7 @@ import {
 } from "@/components/navigation/TopNavIcons";
 import HamburgerIcon from "@/assets/icons/Hamburger";
 import AccountCurvedBottomIcon from "@/assets/icons/AccountCurvedBottom";
-import ApplicationRoutes from "@/config/routes";
+import ApplicationRoutes, { APP_ROUTES } from "@/config/routes";
 import PrescriptionIcon from "@/assets/icons/Prescription";
 import NoteIcon from "@/assets/icons/Note";
 import CallIcon from "@/assets/icons/Call";
@@ -70,17 +70,17 @@ export const moreTabs = [
   {
     title: "Lab Tests",
     icon: LabBagIcon,
-    route: ApplicationRoutes.SETTINGS.INDEX,
+    route: APP_ROUTES.LAB_TESTS.INDEX,
   },
   {
     title: "Notes",
     icon: NoteIcon,
-    route: ApplicationRoutes.ORDERS.INDEX,
+    route: APP_ROUTES.NOTES.INDEX,
   },
   {
     title: "Patients",
     icon: HospitalIcon3,
-    route: ApplicationRoutes.PRESCRIPTIONS.MY_PRESCRIPTIONS,
+    route: APP_ROUTES.PATIENTS.INDEX,
   },
   {
     title: "Account",

@@ -14,10 +14,10 @@ const HomeTopBar = () => {
   ) => {
     if (value?.trim()) {
       useAppStore.setState({ search: value, category });
-      router.push({
-        pathname: ApplicationRoutes.SEARCH.INDEX as RelativePathString,
-        params: { search: value, category },
-      });
+      // router.push({
+      //   pathname: ApplicationRoutes.SEARCH.INDEX as RelativePathString,
+      //   params: { search: value, category },
+      // });
     }
   };
 

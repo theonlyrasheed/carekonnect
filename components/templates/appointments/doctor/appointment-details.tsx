@@ -108,11 +108,6 @@ const DoctorAppointmentDetailsTemplate = ({ appointment }: Props) => {
     return null;
   };
 
-  console.log({
-    status: appointment?.status,
-    doctorStatus: appointment?.doctorStatus,
-  });
-
   return (
     <View>
       <PatientCard patient={patient} />
@@ -172,28 +167,28 @@ const DoctorAppointmentDetailsTemplate = ({ appointment }: Props) => {
       )} */}
 
       <View style={styles.actionsRow}>
-      {isPending && (
-        <Button
-          text="Accept Appointment"
-          onPress={handleAcceptAppointment}
-          loading={acceptMutation.isPending}
-        />
-      )}
-      {(isRescheduled || isUpcoming) && (
-        <Button
-          text="Reschedule Appointment"
-          variant="secondary"
-          onPress={() => {
-            const now = DateTime.utc();
-            const hoursDiff = startDate.diff(now, "hours").hours || 0;
-            if (hoursDiff < 24) {
-              setOpenRescheduleBlocked(true);
-              return;
-            }
-            setOpenReschedule(true);
-          }}
-        />
-      )}
+        {isPending && (
+          <Button
+            text="Accept Appointment"
+            onPress={handleAcceptAppointment}
+            loading={acceptMutation.isPending}
+          />
+        )}
+        {(isRescheduled || isUpcoming) && (
+          <Button
+            text="Reschedule Appointment"
+            variant="secondary"
+            onPress={() => {
+              const now = DateTime.utc();
+              const hoursDiff = startDate.diff(now, "hours").hours || 0;
+              if (hoursDiff < 24) {
+                setOpenRescheduleBlocked(true);
+                return;
+              }
+              setOpenReschedule(true);
+            }}
+          />
+        )}
       </View>
 
       {/* Modals */}
