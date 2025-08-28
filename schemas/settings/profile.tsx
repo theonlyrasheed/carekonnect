@@ -30,4 +30,8 @@ export const ProfileUpdateSchema = z.object({
     .or(z.literal("")),
   dob: z.string().min(3, { message: "Select your birthday" }),
   gender: z.string().min(3, { message: "Pick a gender" }),
+  // Professional details (doctors)
+  specialization: z.string().optional().or(z.literal("")),
+  qualification: z.string().optional().or(z.literal("")),
+  experience: z.string().optional().or(z.literal("")),
 });
