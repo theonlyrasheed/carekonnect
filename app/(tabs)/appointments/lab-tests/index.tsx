@@ -34,7 +34,7 @@ const LabTestsIndex = () => {
         <Spacer space={16} />
         {result.isPending && (
           <FullScreenLoader
-            heading="Loading lab test recommendations"
+            heading=""
             hideLoadingText
             size="small"
           />
