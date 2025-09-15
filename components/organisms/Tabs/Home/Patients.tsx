@@ -5,6 +5,7 @@ import ExpertsCard from "@/components/molecules/Doctors/ExpertsCard";
 import { doctors } from "@/store/screens/home/doctors";
 import { Colors } from "@/constants/Colors";
 import SliderIndicator from "@/components/global/Slider/SliderIndicator";
+import EmptyFallback from "@/components/global/EmptyFallback";
 import {
   extractAndJoinValuesByKey,
   isTablet,
@@ -74,7 +75,7 @@ const Patients = () => {
       <View style={{ alignItems: "flex-start" }}>
         {result?.isLoading ? (
           <GroupExpertCardSkeleton />
-        ) : (
+        ) : result?.data && result.data.length > 0 ? (
           <>
             <FlatList
               data={maxItemsToShowFromArray(result?.data || [], 8)}
@@ -89,9 +90,9 @@ const Patients = () => {
               onScroll={handleScroll}
             />
 
-            {result?.data && (
+            {result.data.length > 4 && (
               <SliderIndicator
-                sliderItems={maxItemsToShowFromArray(doctors, 8)}
+                sliderItems={maxItemsToShowFromArray(result?.data || [], 8)}
                 activeIndex={activeIndex}
                 wrapperStyle={{
                   alignSelf: "center",
@@ -99,6 +100,12 @@ const Patients = () => {
               />
             )}
           </>
+        ) : (
+          <EmptyFallback
+            title="No Patients Found"
+            message="You don't have any patients assigned to you yet."
+            iconName="users"
+          />
         )}
       </View>
     </ScreenSection>
