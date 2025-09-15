@@ -107,12 +107,13 @@ const CreatePrescriptionForm = (props: Props) => {
               control={control}
               name={`prescriptions.${idx}.drugName`}
               render={({ field }) => (
-                <SelectInput
-                  {...field}
+                <Input
                   label="Drug Name"
-                  options={medications}
-                  onSelect={field.onChange}
+                  onChangeText={field.onChange}
+                  name="drugName"
                   placeholder="eg Amoxicillin"
+                  hideIcon
+                  returnKeyType="next"
                   value={field.value}
                   containerViewStyle={{ marginBottom: 20 }}
                   error={errors?.prescriptions?.[idx]?.drugName?.message}
