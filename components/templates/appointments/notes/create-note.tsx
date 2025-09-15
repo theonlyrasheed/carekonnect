@@ -22,6 +22,8 @@ const CreateNote = ({ appointmentId, patientId }: Props) => {
   const [selectedDiagnosis, setSelectedDiagnosis] = React.useState<string[]>(
     []
   );
+  const [customSymptoms, setCustomSymptoms] = React.useState("");
+  const [customDiagnosis, setCustomDiagnosis] = React.useState("");
   const [notes, setNotes] = React.useState("");
   const [history, setHistory] = React.useState("");
   const [treatmentPlan, setTreatmentPlan] = React.useState("");
@@ -50,13 +52,23 @@ const CreateNote = ({ appointmentId, patientId }: Props) => {
       return;
     }
 
+    const allSymptoms = [...selectedSymptoms];
+    if (customSymptoms.trim()) {
+      allSymptoms.push(customSymptoms.trim());
+    }
+
+    const allDiagnosis = [...selectedDiagnosis];
+    if (customDiagnosis.trim()) {
+      allDiagnosis.push(customDiagnosis.trim());
+    }
+
     const payload: ICreateDoctorNotePayload = {
       patientId: String(patientId),
       appointmentId: appointmentId ? String(appointmentId) : undefined,
       noteType: appointmentId ? "appointment" : "patient",
       content: notes.trim(),
-      symptoms: JSON.stringify(selectedSymptoms),
-      diagnosis: JSON.stringify(selectedDiagnosis),
+      symptoms: JSON.stringify(allSymptoms),
+      diagnosis: JSON.stringify(allDiagnosis),
       // history: history.trim(),
       // treatmentPlan: treatmentPlan.trim(),
     };
@@ -64,7 +76,7 @@ const CreateNote = ({ appointmentId, patientId }: Props) => {
     console.log("Creating note with payload:", payload);
 
     mutation.mutate(payload);
-  }, [appointmentId, mutation, notes, patientId, showErrorToast]);
+  }, [appointmentId, mutation, notes, patientId, showErrorToast, selectedSymptoms, selectedDiagnosis, customSymptoms, customDiagnosis]);
 
   const toggleItem = (
     list: string[],
@@ -115,6 +127,17 @@ const CreateNote = ({ appointmentId, patientId }: Props) => {
         </View>
       </View>
 
+      <View style={styles.customInputWrapper}>
+        <MultilineTextInput
+          label="Additional Symptoms"
+          labelInside
+          placeholder="Type additional symptoms here..."
+          value={customSymptoms}
+          onChangeText={setCustomSymptoms}
+          numberOfLines={3}
+        />
+      </View>
+
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Diagnosis</Text>
         <View style={styles.chipsWrap}>
@@ -138,6 +161,17 @@ const CreateNote = ({ appointmentId, patientId }: Props) => {
             );
           })}
         </View>
+      </View>
+
+      <View style={styles.customInputWrapper}>
+        <MultilineTextInput
+          label="Additional Diagnosis"
+          labelInside
+          placeholder="Type additional diagnosis here..."
+          value={customDiagnosis}
+          onChangeText={setCustomDiagnosis}
+          numberOfLines={3}
+        />
       </View>
 
       <View style={styles.notesWrapper}>
@@ -232,6 +266,10 @@ const styles = StyleSheet.create({
   notesWrapper: {
     marginTop: 8,
     marginBottom: 24,
+  },
+  customInputWrapper: {
+    marginTop: 8,
+    marginBottom: 18,
   },
   sendButton: {
     marginTop: 8,
