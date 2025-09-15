@@ -21,37 +21,54 @@ const PatientMedicalHistory = ({ patientId }: Props) => {
   const result = queryClient.getQueryData<IPatient>(["patient", patientId]);
 
   const renderItem = ({ item }: { item: IAppointmentApi }) => {
-    const dtISO = item.appointmentStartAt || "";
-    const dt = dtISO ? DateTime.fromISO(dtISO) : null;
-    const dateLabel = dt?.isValid
-      ? dt.toLocaleString({ day: "2-digit", month: "short", year: "numeric" })
-      : dtISO;
+    // Start/End and date/time labels
+    const startISO = item.appointmentStartAt || (item.appointmentDate && item.startTime ? `${item.appointmentDate}T${item.startTime}` : "");
+    const endISO = item.appointmentEndAt || (item.appointmentDate && item.endTime ? `${item.appointmentDate}T${item.endTime}` : "");
+    const start = startISO ? DateTime.fromISO(startISO) : null;
+    const end = endISO ? DateTime.fromISO(endISO) : null;
 
-    const badgeColor =
-      item.status === "upcoming"
-        ? Colors.OTHERS.COLD_BLOODED
-        : Colors.OTHERS.DELICATE_SAPLING;
+    const dateLabel = start?.isValid
+      ? start.toLocaleString({ day: "2-digit", month: "short", year: "numeric" })
+      : (item.appointmentDate || "");
+    const timeLabel = start?.isValid
+      ? `${start.toLocaleString(DateTime.TIME_SIMPLE)}${end?.isValid ? ` - ${end.toLocaleString(DateTime.TIME_SIMPLE)}` : ""}`
+      : (item.startTime && item.endTime ? `${item.startTime} - ${item.endTime}` : "");
+
+    // Status color mapping
+    const statusColors: Record<string, string> = {
+      upcoming: Colors.OTHERS.COLD_BLOODED,
+      pending: Colors.OTHERS.COLD_BLOODED,
+      accepted: Colors.OTHERS.COLD_BLOODED,
+      completed: Colors.OTHERS.DELICATE_SAPLING,
+      cancelled: Colors.OTHERS.KISS_OF_A_VAMPIRE,
+      rejected: Colors.OTHERS.KISS_OF_A_VAMPIRE,
+      reschedule: Colors.OTHERS.BLOSSOM,
+    } as const;
+    const badgeColor = statusColors[String(item.status).toLowerCase()] || Colors.OTHERS.DELICATE_SAPLING;
 
     const doctorName = item.doctor
       ? `Dr. ${[item.doctor.firstName, item.doctor.lastName].filter(Boolean).join(" ")}`
       : "Doctor";
 
-    const diagnosis = item.notes?.trim() || "—";
-    const treatment =
-      (item.prescriptions || [])
-        .map((p) => p?.inventory?.name || p?.dosageInstructions)
-        .filter(Boolean)
-        .join(", ") || "—";
+    const notes = (item.notes || "").trim();
+    const hasPrescriptions = Array.isArray(item.prescriptions) && item.prescriptions.length > 0;
+    const treatment = hasPrescriptions
+      ? item.prescriptions
+          .map((p: any) => p?.inventory?.name || p?.dosageInstructions)
+          .filter(Boolean)
+          .join(", ")
+      : "";
+
+    const fee = (item.fee ?? (item as any)?.timeAvailability?.fee) as number | null;
+    const duration = (item as any)?.timeAvailability?.duration as string | undefined;
 
     const handleView = () => {
-      // router.push({
-      //   pathname: APP_ROUTES
-      // })
+      router.push({ pathname: "/(tabs)/appointments/[id]", params: { id: item.id } });
     };
 
     return (
       <View style={styles.card}>
-        {(dtISO || item.status) && (
+  {(startISO || item.status) && (
           <View style={styles.cardHeader}>
             <Text style={styles.dateText}>{dateLabel}</Text>
             {item.status ? (
@@ -65,22 +82,41 @@ const PatientMedicalHistory = ({ patientId }: Props) => {
 
         <Text style={styles.doctorName}>{doctorName}</Text>
 
-        <View
-          style={[
-            styles.summaryBox,
-            { backgroundColor: Colors.OTHERS.GREAT_JOY },
-          ]}
-        >
+        <View style={[styles.summaryBox, { backgroundColor: Colors.OTHERS.GREAT_JOY }]}>
           <View style={styles.summaryContent}>
             <View style={styles.detailsCol}>
+              {timeLabel ? (
+                <View style={styles.row}>
+                  <Text style={styles.summaryLabel}>Time:</Text>
+                  <Text style={styles.summaryValue}>{timeLabel}</Text>
+                </View>
+              ) : null}
+
+              {fee != null ? (
+                <View style={[styles.row, { marginTop: 6 }]}>
+                  <Text style={styles.summaryLabel}>Fee:</Text>
+                  <Text style={styles.summaryValue}>₦{Number(fee).toLocaleString()}</Text>
+                </View>
+              ) : null}
+
+              {duration ? (
+                <View style={[styles.row, { marginTop: 6 }]}>
+                  <Text style={styles.summaryLabel}>Duration:</Text>
+                  <Text style={styles.summaryValue}>{duration}</Text>
+                </View>
+              ) : null}
+
               <View style={styles.row}>
                 <Text style={styles.summaryLabel}>Note:</Text>
-                <Text style={styles.summaryValue}>{diagnosis}</Text>
+                <Text style={styles.summaryValue}>{notes || "—"}</Text>
               </View>
-              <View style={[styles.row, { marginTop: 6 }]}>
-                <Text style={styles.summaryLabel}>Treatment:</Text>
-                <Text style={styles.summaryValue}>{treatment}</Text>
-              </View>
+
+              {hasPrescriptions && treatment ? (
+                <View style={[styles.row, { marginTop: 6 }]}>
+                  <Text style={styles.summaryLabel}>Treatment:</Text>
+                  <Text style={styles.summaryValue}>{treatment}</Text>
+                </View>
+              ) : null}
             </View>
 
             <View style={styles.actionCol}>
@@ -98,7 +134,7 @@ const PatientMedicalHistory = ({ patientId }: Props) => {
 
   return (
     <>
-      {result?.appointments.length ? (
+  {result?.appointments?.length ? (
         <FlatList
           data={result?.appointments}
           keyExtractor={(i) => i.id}
@@ -110,7 +146,7 @@ const PatientMedicalHistory = ({ patientId }: Props) => {
         <EmptyFallback
           title="No records found"
           message={
-            result?.appointments.length
+    result?.appointments?.length
               ? "No matching appointments."
               : "No medical appointments to show."
           }

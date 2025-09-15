@@ -1,11 +1,7 @@
 import { StyleSheet } from "react-native";
 import React from "react";
 import { router, Stack } from "expo-router";
-import {
-  CartAndHamburgerTopRightIcons,
-  TopLeftNavIcons,
-  TopRightNavIcons,
-} from "@/components/navigation/TopNavIcons";
+import { TopLeftNavIcons } from "@/components/navigation/TopNavIcons";
 import { Colors } from "@/constants/Colors";
 import TopBarButtons from "@/components/molecules/Tabs/Home/TopBarButtons";
 import { APP_ROUTES } from "@/config/routes";
@@ -44,18 +40,7 @@ const PatientsLayout = () => {
         }}
       />
       <Stack.Screen
-        name="preappointment/[id]"
-        options={{
-          headerShown: true,
-          title: "Appointment Details",
-          headerTitleAlign: "center",
-          headerStyle: styles.headerStyle,
-          headerTitleStyle: styles.headerTitleStyle,
-          headerLeft: () => <TopLeftNavIcons />,
-        }}
-      />
-      <Stack.Screen
-        name="medical-history"
+        name="medical-history/index"
         options={{
           headerShown: false,
           title: "Medical History",

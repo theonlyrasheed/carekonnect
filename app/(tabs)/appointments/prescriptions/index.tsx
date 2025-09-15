@@ -26,6 +26,9 @@ const PrescriptionsIndex = () => {
     enabled: !!patientId,
   });
 
+  // console.log("resulttttt", result);
+  // console.log("rest actually", result?.data?.data)
+
   const prescriptions = (result.data ?? []) as any[];
 
   const filtered = React.useMemo(() => {
@@ -40,7 +43,9 @@ const PrescriptionsIndex = () => {
     });
   }, [prescriptions, query]);
 
-  console.log("filtered", filtered);
+  console.log({
+    filtered,
+  });
 
   return (
     <CustomSafeArea removeTopSpacing>

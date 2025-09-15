@@ -81,7 +81,6 @@ export async function fetchDoctorDetails(
   }
 }
 
-// Update logged-in doctor's profile
 export async function updateDoctorProfile(payload: any): Promise<any> {
   try {
     return ApiService.patch(`/doctors`, payload);

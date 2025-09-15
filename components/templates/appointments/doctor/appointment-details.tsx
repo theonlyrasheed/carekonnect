@@ -135,6 +135,19 @@ const DoctorAppointmentDetailsTemplate = ({ appointment }: Props) => {
               }
             />
             <Button
+              text="Add Lab Tests"
+              extraStyles={{ marginBottom: 12 }}
+              onPress={() =>
+                router.push({
+                  pathname: APP_ROUTES.LAB_TESTS.CREATE,
+                  params: {
+                    userId: (patient?.id as string) || "",
+                    appointmentId: (appointment as any)?.id as string,
+                  },
+                })
+              }
+            />
+            <Button
               text="Add Notes"
               variant="secondary"
               onPress={() =>

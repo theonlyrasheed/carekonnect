@@ -8,77 +8,75 @@ import LabTestCard, {
   LabTestStatus,
 } from "@/components/organisms/Appointments/LabTests/LabTestCard";
 import { useQuery } from "@tanstack/react-query";
-import { fetchLaboratoryTestsById } from "@/services/laboratories.service";
+import { getTestRecommendations } from "@/services/labs.service";
+import { router } from "expo-router";
 import { useLocalSearchParams } from "expo-router";
-
-const mockLabTests = [
-  {
-    id: "1",
-    title: "Complete Blood Count",
-    subtitle: "MedTrust Diagnostics",
-    date: "Nov. 3, 2024",
-    status: "Pending" as LabTestStatus,
-  },
-  {
-    id: "2",
-    title: "Blood Sugar Test",
-    subtitle: "MedTrust Diagnostics",
-    date: "Nov. 3, 2024",
-    status: "Completed" as LabTestStatus,
-  },
-  {
-    id: "3",
-    title: "Kidney Function Test",
-    subtitle: "MedTrust Diagnostics",
-    date: "Nov. 3, 2024",
-    status: "Completed" as LabTestStatus,
-  },
-  {
-    id: "4",
-    title: "Liver Function Test",
-    subtitle: "MedTrust Diagnostics",
-    date: "Nov. 3, 2024",
-    status: "Pending" as LabTestStatus,
-  },
-  {
-    id: "5",
-    title: "Liver Function Test",
-    subtitle: "MedTrust Diagnostics",
-    date: "Nov. 3, 2024",
-    status: "Completed" as LabTestStatus,
-  },
-  {
-    id: "6",
-    title: "Liver Function Test",
-    subtitle: "MedTrust Diagnostics",
-    date: "Nov. 3, 2024",
-    status: "Completed" as LabTestStatus,
-  },
-];
+import { formatDate } from "@/utils/date";
+import FullScreenLoader from "@/components/global/Loader/FullScreenLoader";
+import EmptyFallback from "@/components/global/EmptyFallback";
+import ErrorFallback from "@/components/global/ErrorFallback";
 
 const LabTestsIndex = () => {
-  const { labId } = useLocalSearchParams();
+  const { appointmentId, patientId } = useLocalSearchParams();
 
   const result = useQuery({
-    queryKey: ["labTests"],
-    queryFn: () => fetchLaboratoryTestsById(labId as string),
+    queryKey: ["test-recommendations", { appointmentId, patientId }],
+    queryFn: () =>
+      getTestRecommendations({
+        appointmentId: appointmentId as string,
+        patientId: patientId as string,
+      }),
   });
 
   return (
     <CustomSafeArea removeTopSpacing>
       <View style={styles.container}>
-        {/* <Spacer space={12} />
-        <Button text="Create New Test" variant="secondary" onPress={() => {}} /> */}
         <Spacer space={16} />
-        {mockLabTests.map((test) => (
-          <LabTestCard
-            key={test.id}
-            title={test.title}
-            subtitle={test.subtitle}
-            date={test.date}
-            status={test.status}
+        {result.isPending && (
+          <FullScreenLoader
+            heading="Loading lab test recommendations"
+            hideLoadingText
+            size="small"
           />
-        ))}
+        )}
+        {!result.isPending && result.error && (
+          <ErrorFallback
+            title="Error"
+            message="Failed to load test recommendations"
+          />
+        )}
+        {!result.isPending && !result.error && !result.data?.data?.length && (
+          <EmptyFallback
+            title="No lab test recommendations"
+            message="You haven't created any test recommendations yet."
+          />
+        )}
+        {!result.isPending && !result.error && !!result.data?.data?.length && (
+          <>
+            {result.data.data.map((t) => (
+              <LabTestCard
+                key={t.id}
+                title={t.name}
+                subtitle={
+                  `${t.user?.firstName ?? ""} ${t.user?.lastName ?? ""}`.trim() ||
+                  "Patient"
+                }
+                date={t.createdAt ? formatDate(t.createdAt) : ""}
+                status={
+                  (t.followUpAppointment
+                    ? "Pending"
+                    : "Completed") as LabTestStatus
+                }
+                onPress={() =>
+                  router.push({
+                    pathname: "/(tabs)/appointments/lab-tests/test-details",
+                    params: { id: t.id },
+                  })
+                }
+              />
+            ))}
+          </>
+        )}
       </View>
     </CustomSafeArea>
   );

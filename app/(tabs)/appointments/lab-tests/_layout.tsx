@@ -18,6 +18,16 @@ export default function AppointmentsLayout() {
       }}
     >
       <Stack.Screen
+        name="create"
+        options={{
+          headerShown: true,
+          title: "Add Lab Tests",
+          headerTitleAlign: "left",
+          headerLeft: () => <TopLeftNavIcons />,
+          headerRight: getNotificationHeaderRight(),
+        }}
+      />
+      <Stack.Screen
         name="index"
         options={{
           headerShown: true,

@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Colors } from "@/constants/Colors";
 import TextStyles from "@/constants/TextStyles";
 import { Feather } from "@expo/vector-icons";
@@ -11,6 +11,7 @@ export interface LabTestCardProps {
   subtitle: string;
   date: string;
   status: LabTestStatus;
+  onPress?: () => void;
 }
 
 const LabTestCard: React.FC<LabTestCardProps> = ({
@@ -18,9 +19,10 @@ const LabTestCard: React.FC<LabTestCardProps> = ({
   subtitle,
   date,
   status,
+  onPress,
 }) => {
   return (
-    <View style={styles.card}>
+    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.8}>
       <View style={styles.iconCol}>
         <View style={styles.checkCircle}>
           <Feather name="check" size={28} color={Colors.GREEN.ELEVEN} />
@@ -35,7 +37,7 @@ const LabTestCard: React.FC<LabTestCardProps> = ({
           {subtitle} | {date}
         </Text>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 

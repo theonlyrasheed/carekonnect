@@ -1,30 +1,135 @@
-import { StyleSheet, Text, View, ScrollView } from 'react-native'
-import React from 'react'
-import CustomSafeArea from '@/components/CustomSafeArea'
-import TestDetailsTemplate from '@/components/templates/labTests/Details'
-
+import { StyleSheet, View, ScrollView, Text } from "react-native";
+import React, { useMemo } from "react";
+import CustomSafeArea from "@/components/CustomSafeArea";
+import DetailsLayout from "@/components/global/DetailsLayout";
+import Button from "@/components/global/Button";
+import { Colors } from "@/constants/Colors";
+import { useLocalSearchParams } from "expo-router";
+import { useQuery } from "@tanstack/react-query";
+import { getTestRecommendationById } from "@/services/labs.service";
+import FullScreenLoader from "@/components/global/Loader/FullScreenLoader";
+import ErrorFallback from "@/components/global/ErrorFallback";
+import { formatDate, formatTime } from "@/utils/date";
 
 const LabTestDetails = () => {
+  const { id } = useLocalSearchParams();
+  console.log("id", id);
+  const { data, isPending, error } = useQuery({
+    queryKey: ["test-recommendation", id],
+    queryFn: () => getTestRecommendationById(id as string),
+    enabled: !!id,
+  });
+
+  console.log('data', data)
+
+  const items = useMemo(() => {
+    const r = data;
+    if (!r) return [] as { label: string; value: string | number }[];
+    const appointment = (r as any).appointment || {};
+    const labName =
+      appointment?.laboratoryDetails?.name || appointment?.hospitalName || "—";
+    const labAddress =
+      appointment?.laboratoryDetails?.address ||
+      appointment?.hospitalAddress ||
+      "—";
+    const sampleType = appointment?.sampleType || "—";
+    const amount = appointment?.fee || appointment?.price || undefined;
+    const dateISO =
+      appointment?.appointmentDate ||
+      appointment?.appointmentStartAt ||
+      appointment?.date;
+    return [
+      { label: "Test Name", value: r.name || "—" },
+      { label: "Lab Name", value: labName },
+      { label: "Test Number", value: appointment?.testNumber || "—" },
+      {
+        label: "Test Mode",
+        value: appointment?.mode
+          ? appointment.mode === "home"
+            ? "Home Collection"
+            : "Lab Appointment"
+          : "—",
+      },
+      { label: "Lab Address", value: labAddress },
+      { label: "Date", value: dateISO ? formatDate(dateISO) : "—" },
+      { label: "Time", value: dateISO ? formatTime(dateISO) : "—" },
+      { label: "Sample Type", value: sampleType },
+      {
+        label: "Status",
+        value: (appointment?.status ||
+          (r.followUpAppointment ? "Pending" : "Completed")) as string,
+      },
+      ...(amount ? [{ label: "Amount", value: amount as number }] : []),
+    ];
+  }, [data]);
+
   return (
     <CustomSafeArea>
       <ScrollView>
         <View style={styles.container}>
-            <TestDetailsTemplate/>
+          {isPending && (
+            <FullScreenLoader
+              heading=""
+              loadingText=""
+              hideLoadingText
+              size="small"
+            />
+          )}
+          {!isPending && error && (
+            <ErrorFallback
+              title="Not Found"
+              message="Test recommendation not found"
+            />
+          )}
+          {!isPending && !error && data && (
+            <>
+              <DetailsLayout items={items} />
+              {data.comment ? (
+                <View style={styles.summaryBox}>
+                  <View>
+                    <View style={styles.summaryInner}>
+                      <Text style={styles.summaryText}>{data.comment}</Text>
+                    </View>
+                  </View>
+                  <View>
+                    <Button text="Download Test" onPress={() => {}} />
+                  </View>
+                </View>
+              ) : (
+                <View style={{ width: "100%" }}>
+                  <Button text="Download Test" onPress={() => {}} />
+                </View>
+              )}
+            </>
+          )}
         </View>
       </ScrollView>
     </CustomSafeArea>
-  )
-}
+  );
+};
 
-export default LabTestDetails
+export default LabTestDetails;
 
 const styles = StyleSheet.create({
   container: {
-    width: '100%',
+    width: "100%",
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: "flex-start",
+    alignItems: "stretch",
     paddingHorizontal: 20,
     gap: 12,
   },
-})
+  summaryBox: {
+    gap: 20,
+  },
+  summaryInner: {
+    backgroundColor: Colors.GREEN.SEVEN, 
+    borderRadius: 12,
+    padding: 16,
+  },
+  summaryText: {
+    color: Colors.OTHERS.WHITE,
+    fontSize: 14,
+    fontWeight: "600",
+  },
+});

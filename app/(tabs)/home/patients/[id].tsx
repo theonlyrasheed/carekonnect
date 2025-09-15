@@ -97,7 +97,7 @@ const PatientProfileScreen = () => {
             <Spacer space={38} />
 
             <ScreenSection
-              sectionTitle="Medical History"
+              sectionTitle="Appointment History"
               link={{
                 text: "View All",
                 href: {
