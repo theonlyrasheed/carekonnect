@@ -7,28 +7,27 @@ import PatientDiagnosis from "@/components/molecules/Appointments/PatientDiagnos
 import LabAndPrescriptions from "@/components/organisms/Appointments/LabAndPrescriptions";
 import JoinConsultation from "@/components/atoms/Appointments/JoinConsultation";
 import TextStyles from "@/constants/TextStyles";
+
 import { DateTime } from "luxon";
 import { IUser } from "@/interfaces/user-account";
-import { IDoctorUser } from "@/interfaces/doctors";
+import { IAppointmentApi, IDoctorUser } from "@/interfaces/doctors";
 import { formatCurrency } from "@/utils/currency";
 import { IAppointmentStatus } from "@/interfaces/appointments";
 
 type AppointmentDetailsProps = {
   status: IAppointmentStatus;
-  [key: string]: any;
+  appointment: IAppointmentApi;
+  isLoading: boolean;
 };
 
 const AppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
-  const { status, ...appointment } = props;
+  const { status, appointment, isLoading } = props;
   const startDate = DateTime.fromISO(appointment?.appointmentStartAt).toUTC();
   const date = startDate.toLocaleString(DateTime.DATE_MED);
   const time = startDate.toLocaleString(DateTime.TIME_SIMPLE);
 
   const patient = appointment?.user as IUser;
-  const doctor = appointment?.doctor as {
-    users: IDoctorUser;
-    [key: string]: any;
-  };
+  const doctor = appointment?.doctor;
   const doctorFirst = doctor?.users?.firstName || "";
   const doctorLast = doctor?.users?.lastName || "";
   const doctorName = `${doctorFirst} ${doctorLast}`.trim();
@@ -41,27 +40,27 @@ const AppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
       .toUpperCase(),
     doctorName,
     clinicName: doctor?.clinicName || `${doctorName} services`,
-  PatientName: `${patient?.firstName || ""} ${patient?.lastName || ""}`.trim(),
+    PatientName:
+      `${patient?.firstName || ""} ${patient?.lastName || ""}`.trim(),
     date,
     time,
     consultationType: "Virtual Consultation",
     " ": " ",
     "  ": "  ",
-  Amount: formatCurrency(appointment?.fee || 0),
+    Amount: formatCurrency(appointment?.fee || 0),
   };
 
   return (
     <View style={styles.container}>
-   
       <ScreenSection
-        sectionTitle="Appointment Details"
+        sectionTitle='Appointment Details'
         titleStyles={{ ...TextStyles.BODY.LG, fontWeight: "700" }}
         containerStyles={{ gap: 8 }}
       >
         <AppointmentDetailsBox data={data} />
       </ScreenSection>
       <ScreenSection
-        sectionTitle="Patient Notes"
+        sectionTitle='Patient Notes'
         titleStyles={{ ...TextStyles.BODY.LG, fontWeight: "700" }}
         containerStyles={{ gap: 8 }}
       >
@@ -85,7 +84,7 @@ const AppointmentDetailsTemplate = (props: AppointmentDetailsProps) => {
       )}
 
       {status?.toLowerCase() === "ongoing" && (
-        <JoinConsultation {...appointment} />
+        <JoinConsultation appointment={appointment} isLoading={isLoading} />
       )}
     </View>
   );

@@ -1,34 +1,46 @@
-import { StyleSheet, View } from "react-native";
-import React from "react";
 import Button from "@/components/global/Button";
 import CopyToClipboard from "@/components/global/CopyToClipboard";
-import { router } from "expo-router";
 import ApplicationRoutes from "@/config/routes";
+import { IAppointmentApi } from "@/interfaces/doctors";
 import { generateMeetingUrl } from "@/libs/generateMeeting";
+import { RelativePathString, router } from "expo-router";
+import React from "react";
+import { StyleSheet, View } from "react-native";
 
-const JoinConsultation = (appointment: Record<string, string>) => {
+const JoinConsultation = ({
+  appointment,
+  isLoading,
+}: {
+  appointment: IAppointmentApi;
+  isLoading: boolean;
+}) => {
   const joinMeeting = () => {
     if (!appointment) return;
-    router.push({
-      pathname: ApplicationRoutes.TABS.APPOINTMENTS.CALL,
+
+    router.replace({
+      pathname: ApplicationRoutes.TABS.APPOINTMENTS.CONSULTATION.replace(
+        "[id]",
+        appointment?.id
+      ) as RelativePathString,
       params: {
-        appointmentRef: appointment?.appointmentRef as string,
-        id: appointment?.id as string,
+        id: appointment?.appointmentRef,
       },
     });
   };
 
   const url = generateMeetingUrl(appointment);
+
   return (
     <View style={styles.container}>
       <Button
-        text="Join Virtual Consultation"
+        text='Join Virtual Consultation'
         extraStyles={{ width: "100%" }}
         onPress={joinMeeting}
+        disabled={isLoading}
       />
 
       {url && (
-        <CopyToClipboard textToCopy={url} label="Copy Consultation Link" />
+        <CopyToClipboard textToCopy={url} label='Copy Consultation Link' />
       )}
     </View>
   );

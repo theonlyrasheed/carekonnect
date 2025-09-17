@@ -27,6 +27,7 @@ const ApplicationRoutes = {
       CALL: "/(tabs)/appointments/call",
       CREATE: "/(tabs)/appointments/time-availabilities",
       // CALENDAR: "/(tabs)/appointments/time-availabilities/calendar",
+      CONSULTATION: "/consultation/[id]",
       TIME_AVAILABILITY: {
         SUCCESSFUL:
           "/(tabs)/appointments/time-availabilities/created-successfully",
@@ -240,7 +241,7 @@ export const APP_ROUTES = {
     MEDICAL_HISTORY: "/(tabs)/home/patients/medical-history",
   },
   NOTES: {
-  INDEX: "/(tabs)/appointments/notes",
+    INDEX: "/(tabs)/appointments/notes",
     CREATE: "/(tabs)/appointments/notes/create",
     NOTE_DETAILS: "/(tabs)/appointments/notes/[id]",
   },
@@ -259,15 +260,15 @@ export const APP_ROUTES = {
     NOTE: {
       CREATED: "/success-screen/note/created",
     },
-    REVIEW:{
-      CREATED: "/success-screen/review/created"
-    }
+    REVIEW: {
+      CREATED: "/success-screen/review/created",
+    },
   },
   NOTIFICATIONS: {
     INDEX: "/(tabs)/home/notifications",
   },
   LAB_TESTS: {
-  INDEX: "/(tabs)/appointments/lab-tests",
-  CREATE: "/(tabs)/appointments/lab-tests/create",
-  }
+    INDEX: "/(tabs)/appointments/lab-tests",
+    CREATE: "/(tabs)/appointments/lab-tests/create",
+  },
 } as const;

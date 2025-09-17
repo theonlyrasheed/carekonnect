@@ -59,7 +59,10 @@ export const requestInterceptor = async (config: AxiosRequestConfig & any) => {
 
     if (!config.headers?.["x-tenant-domain"]) {
       if (config?.headers?.set) {
-        config.headers?.set("x-tenant-domain", "care-providers.azurewebsites.net");
+        config.headers?.set(
+          "x-tenant-domain",
+          "care-providers.azurewebsites.net"
+        );
         // config.headers?.set("x-tenant-domain", "localhost:9000");
       } else {
         config.headers!["x-tenant-domain"] = "care-providers.azurewebsites.net";
@@ -85,7 +88,7 @@ export const responseErrorInterceptor =
     const response = axiosResponse?.response || axiosResponse;
     // loader screen
     const loaderId = axiosResponse?.config?.headers?.get?.(
-      "loader-id",
+      "loader-id"
     ) as string;
     loader.hide(loaderId);
     loader.noHttp();
@@ -97,7 +100,7 @@ export const responseErrorInterceptor =
     });
 
     if (response?.status === 401) {
-        logout()
+      logout();
     }
     // If no config or retry attempts exceeded, reject
     if (

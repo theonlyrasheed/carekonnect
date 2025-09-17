@@ -76,6 +76,7 @@ export interface IDoctorUser {
   firstName: string;
   lastName: string;
   email: string;
+  clinicName: string;
   phoneNumber: string | null;
   emailVerified: boolean;
   phoneVerified: boolean | null;
@@ -89,6 +90,7 @@ export interface IDoctorUser {
   address: string | null;
   doctorDetails: IDoctorDetail;
   location?: ILocationData;
+  users: IUser;
 }
 
 interface DoctorStats extends IStats {
@@ -142,6 +144,7 @@ export interface IAppointmentApi {
   userId: string;
   bookedById: string;
   appointmentDate: string;
+  appointmentRef: string;
   startTime: string;
   endTime: string;
   status: IAppointmentStatus;
@@ -155,6 +158,7 @@ export interface IAppointmentApi {
   comments: IComment[];
   prescriptions: IPrescription[];
   doctor: IDoctorUser;
+  consultationType: "Online" | "In-Person";
   user: IUser;
   meetings: IMeeting | null;
   doctorStatus?:
@@ -165,6 +169,30 @@ export interface IAppointmentApi {
     | "reschedule";
 }
 
+export interface IMeetingAppointmentApi {
+  appointmentRef: string;
+  id: string;
+  appointmentStartAt: string;
+  notes: string;
+  appointmentRefInt: number;
+  status: string;
+  appointmentEndAt: string;
+  userId: string;
+  title: string;
+  leaveUrl: string;
+  doctorAvatar: string;
+  doctorId: string;
+  doctorName: string;
+  patientId: string;
+  patientName: string;
+  dateTime: string;
+  signature: string;
+  meetings: null;
+  timeAvailability: null;
+  topic: string;
+  sessionId: string;
+  me: IUser;
+}
 export interface IComment {
   comment: string;
   createdAt: string;
