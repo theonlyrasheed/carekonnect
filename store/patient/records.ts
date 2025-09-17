@@ -19,11 +19,11 @@ export const patientRecords = [
     icon: LabIcon,
     route: APP_ROUTES.LAB_TESTS.INDEX,
   },
-  // {
-  //   name: "Medical History",
-  //   icon: NoteIcon,
-  //   route: APP_ROUTES.PATIENTS.MEDICAL_HISTORY,
-  // },
+  {
+    name: "Medical History",
+    icon: NoteIcon,
+    route: APP_ROUTES.PATIENTS.MEDICAL_HISTORY,
+  },
   {
     name: "Notes",
     icon: NoteIcon,

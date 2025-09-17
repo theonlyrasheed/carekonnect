@@ -22,17 +22,31 @@ const PatientMedicalHistory = ({ patientId }: Props) => {
 
   const renderItem = ({ item }: { item: IAppointmentApi }) => {
     // Start/End and date/time labels
-    const startISO = item.appointmentStartAt || (item.appointmentDate && item.startTime ? `${item.appointmentDate}T${item.startTime}` : "");
-    const endISO = item.appointmentEndAt || (item.appointmentDate && item.endTime ? `${item.appointmentDate}T${item.endTime}` : "");
+    const startISO =
+      item.appointmentStartAt ||
+      (item.appointmentDate && item.startTime
+        ? `${item.appointmentDate}T${item.startTime}`
+        : "");
+    const endISO =
+      item.appointmentEndAt ||
+      (item.appointmentDate && item.endTime
+        ? `${item.appointmentDate}T${item.endTime}`
+        : "");
     const start = startISO ? DateTime.fromISO(startISO) : null;
     const end = endISO ? DateTime.fromISO(endISO) : null;
 
     const dateLabel = start?.isValid
-      ? start.toLocaleString({ day: "2-digit", month: "short", year: "numeric" })
-      : (item.appointmentDate || "");
+      ? start.toLocaleString({
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        })
+      : item.appointmentDate || "";
     const timeLabel = start?.isValid
       ? `${start.toLocaleString(DateTime.TIME_SIMPLE)}${end?.isValid ? ` - ${end.toLocaleString(DateTime.TIME_SIMPLE)}` : ""}`
-      : (item.startTime && item.endTime ? `${item.startTime} - ${item.endTime}` : "");
+      : item.startTime && item.endTime
+        ? `${item.startTime} - ${item.endTime}`
+        : "";
 
     // Status color mapping
     const statusColors: Record<string, string> = {
@@ -44,14 +58,17 @@ const PatientMedicalHistory = ({ patientId }: Props) => {
       rejected: Colors.OTHERS.KISS_OF_A_VAMPIRE,
       reschedule: Colors.OTHERS.BLOSSOM,
     } as const;
-    const badgeColor = statusColors[String(item.status).toLowerCase()] || Colors.OTHERS.DELICATE_SAPLING;
+    const badgeColor =
+      statusColors[String(item.status).toLowerCase()] ||
+      Colors.OTHERS.DELICATE_SAPLING;
 
     const doctorName = item.doctor
       ? `Dr. ${[item.doctor.firstName, item.doctor.lastName].filter(Boolean).join(" ")}`
       : "Doctor";
 
     const notes = (item.notes || "").trim();
-    const hasPrescriptions = Array.isArray(item.prescriptions) && item.prescriptions.length > 0;
+    const hasPrescriptions =
+      Array.isArray(item.prescriptions) && item.prescriptions.length > 0;
     const treatment = hasPrescriptions
       ? item.prescriptions
           .map((p: any) => p?.inventory?.name || p?.dosageInstructions)
@@ -59,16 +76,23 @@ const PatientMedicalHistory = ({ patientId }: Props) => {
           .join(", ")
       : "";
 
-    const fee = (item.fee ?? (item as any)?.timeAvailability?.fee) as number | null;
-    const duration = (item as any)?.timeAvailability?.duration as string | undefined;
+    const fee = (item.fee ?? (item as any)?.timeAvailability?.fee) as
+      | number
+      | null;
+    const duration = (item as any)?.timeAvailability?.duration as
+      | string
+      | undefined;
 
     const handleView = () => {
-      router.push({ pathname: "/(tabs)/appointments/[id]", params: { id: item.id } });
+      router.push({
+        pathname: "/(tabs)/appointments/[id]",
+        params: { id: item.id },
+      });
     };
 
     return (
       <View style={styles.card}>
-  {(startISO || item.status) && (
+        {(startISO || item.status) && (
           <View style={styles.cardHeader}>
             <Text style={styles.dateText}>{dateLabel}</Text>
             {item.status ? (
@@ -82,7 +106,12 @@ const PatientMedicalHistory = ({ patientId }: Props) => {
 
         <Text style={styles.doctorName}>{doctorName}</Text>
 
-        <View style={[styles.summaryBox, { backgroundColor: Colors.OTHERS.GREAT_JOY }]}>
+        <View
+          style={[
+            styles.summaryBox,
+            { backgroundColor: Colors.OTHERS.GREAT_JOY },
+          ]}
+        >
           <View style={styles.summaryContent}>
             <View style={styles.detailsCol}>
               {timeLabel ? (
@@ -95,7 +124,9 @@ const PatientMedicalHistory = ({ patientId }: Props) => {
               {fee != null ? (
                 <View style={[styles.row, { marginTop: 6 }]}>
                   <Text style={styles.summaryLabel}>Fee:</Text>
-                  <Text style={styles.summaryValue}>₦{Number(fee).toLocaleString()}</Text>
+                  <Text style={styles.summaryValue}>
+                    ₦{Number(fee).toLocaleString()}
+                  </Text>
                 </View>
               ) : null}
 
@@ -134,7 +165,7 @@ const PatientMedicalHistory = ({ patientId }: Props) => {
 
   return (
     <>
-  {result?.appointments?.length ? (
+      {result?.appointments?.length ? (
         <FlatList
           data={result?.appointments}
           keyExtractor={(i) => i.id}
@@ -146,7 +177,7 @@ const PatientMedicalHistory = ({ patientId }: Props) => {
         <EmptyFallback
           title="No records found"
           message={
-    result?.appointments?.length
+            result?.appointments?.length
               ? "No matching appointments."
               : "No medical appointments to show."
           }

@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable, TextInput } from "react-native";
 import { Colors } from "@/constants/Colors";
 import TextStyles from "@/constants/TextStyles";
 import MultilineTextInput from "@/components/global/Inputs/MultilineTextInput";
@@ -22,8 +22,8 @@ const CreateNote = ({ appointmentId, patientId }: Props) => {
   const [selectedDiagnosis, setSelectedDiagnosis] = React.useState<string[]>(
     []
   );
-  const [customSymptoms, setCustomSymptoms] = React.useState("");
-  const [customDiagnosis, setCustomDiagnosis] = React.useState("");
+  const [newSymptom, setNewSymptom] = React.useState("");
+  const [newDiagnosis, setNewDiagnosis] = React.useState("");
   const [notes, setNotes] = React.useState("");
   const [history, setHistory] = React.useState("");
   const [treatmentPlan, setTreatmentPlan] = React.useState("");
@@ -53,14 +53,8 @@ const CreateNote = ({ appointmentId, patientId }: Props) => {
     }
 
     const allSymptoms = [...selectedSymptoms];
-    if (customSymptoms.trim()) {
-      allSymptoms.push(customSymptoms.trim());
-    }
 
     const allDiagnosis = [...selectedDiagnosis];
-    if (customDiagnosis.trim()) {
-      allDiagnosis.push(customDiagnosis.trim());
-    }
 
     const payload: ICreateDoctorNotePayload = {
       patientId: String(patientId),
@@ -76,7 +70,7 @@ const CreateNote = ({ appointmentId, patientId }: Props) => {
     console.log("Creating note with payload:", payload);
 
     mutation.mutate(payload);
-  }, [appointmentId, mutation, notes, patientId, showErrorToast, selectedSymptoms, selectedDiagnosis, customSymptoms, customDiagnosis]);
+  }, [appointmentId, mutation, notes, patientId, showErrorToast, selectedSymptoms, selectedDiagnosis]);
 
   const toggleItem = (
     list: string[],
@@ -86,6 +80,26 @@ const CreateNote = ({ appointmentId, patientId }: Props) => {
     const exists = list.includes(item);
     if (exists) setList(list.filter((x) => x !== item));
     else setList([...list, item]);
+  };
+
+  const addSymptom = (symptom: string) => {
+    if (symptom.trim() && !selectedSymptoms.includes(symptom.trim())) {
+      setSelectedSymptoms([...selectedSymptoms, symptom.trim()]);
+    }
+  };
+
+  const removeSymptom = (symptom: string) => {
+    setSelectedSymptoms(selectedSymptoms.filter(s => s !== symptom));
+  };
+
+  const addDiagnosis = (diag: string) => {
+    if (diag.trim() && !selectedDiagnosis.includes(diag.trim())) {
+      setSelectedDiagnosis([...selectedDiagnosis, diag.trim()]);
+    }
+  };
+
+  const removeDiagnosis = (diag: string) => {
+    setSelectedDiagnosis(selectedDiagnosis.filter(d => d !== diag));
   };
 
   return (
@@ -104,20 +118,40 @@ const CreateNote = ({ appointmentId, patientId }: Props) => {
         ]}
       >
         <Text style={styles.sectionTitle}>Symptoms</Text>
+        <View style={styles.selectedChipsWrap}>
+          {selectedSymptoms.map((symptom) => (
+            <View key={symptom} style={styles.selectedChip}>
+              <Text style={styles.selectedChipText}>{symptom}</Text>
+              <Pressable onPress={() => removeSymptom(symptom)} style={styles.removeButton}>
+                <Text style={styles.removeText}>×</Text>
+              </Pressable>
+            </View>
+          ))}
+        </View>
+        <TextInput
+          style={styles.input}
+          placeholder="Add new symptom (press Enter to add)"
+          value={newSymptom}
+          onChangeText={setNewSymptom}
+          onSubmitEditing={() => {
+            addSymptom(newSymptom);
+            setNewSymptom("");
+          }}
+        />
+        <Text style={styles.existingTitle}>Click on existing symptoms to add them</Text>
         <View style={styles.chipsWrap}>
           {SYMPTOMS.map((symptom) => {
-            const selected = selectedSymptoms.includes(symptom);
+            const isSelected = selectedSymptoms.includes(symptom);
             return (
               <Pressable
                 key={symptom}
-                onPress={() =>
-                  toggleItem(selectedSymptoms, setSelectedSymptoms, symptom)
-                }
-                style={[styles.chip, selected && styles.chipSelected]}
+                onPress={() => addSymptom(symptom)}
+                style={[styles.chip, isSelected && styles.chipDisabled]}
+                disabled={isSelected}
                 hitSlop={8}
               >
                 <Text
-                  style={[styles.chipText, selected && styles.chipTextSelected]}
+                  style={[styles.chipText, isSelected && styles.chipTextDisabled]}
                 >
                   {symptom}
                 </Text>
@@ -127,33 +161,47 @@ const CreateNote = ({ appointmentId, patientId }: Props) => {
         </View>
       </View>
 
-      <View style={styles.customInputWrapper}>
-        <MultilineTextInput
-          label="Additional Symptoms"
-          labelInside
-          placeholder="Type additional symptoms here..."
-          value={customSymptoms}
-          onChangeText={setCustomSymptoms}
-          numberOfLines={3}
-        />
-      </View>
+
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Diagnosis</Text>
+        {/* Selected diagnosis */}
+        <View style={styles.selectedChipsWrap}>
+          {selectedDiagnosis.map((diag) => (
+            <View key={diag} style={styles.selectedChip}>
+              <Text style={styles.selectedChipText}>{diag}</Text>
+              <Pressable onPress={() => removeDiagnosis(diag)} style={styles.removeButton}>
+                <Text style={styles.removeText}>×</Text>
+              </Pressable>
+            </View>
+          ))}
+        </View>
+        {/* Input for new */}
+        <TextInput
+          style={styles.input}
+          placeholder="Add new diagnosis (press Enter to add)"
+          value={newDiagnosis}
+          onChangeText={setNewDiagnosis}
+          onSubmitEditing={() => {
+            addDiagnosis(newDiagnosis);
+            setNewDiagnosis("");
+          }}
+        />
+        {/* Existing diagnosis */}
+        <Text style={styles.existingTitle}>Click on existing diagnosis to add them</Text>
         <View style={styles.chipsWrap}>
           {DIAGNOSIS.map((diag) => {
-            const selected = selectedDiagnosis.includes(diag);
+            const isSelected = selectedDiagnosis.includes(diag);
             return (
               <Pressable
                 key={diag}
-                onPress={() =>
-                  toggleItem(selectedDiagnosis, setSelectedDiagnosis, diag)
-                }
-                style={[styles.chip, selected && styles.chipSelected]}
+                onPress={() => addDiagnosis(diag)}
+                style={[styles.chip, isSelected && styles.chipDisabled]}
+                disabled={isSelected}
                 hitSlop={8}
               >
                 <Text
-                  style={[styles.chipText, selected && styles.chipTextSelected]}
+                  style={[styles.chipText, isSelected && styles.chipTextDisabled]}
                 >
                   {diag}
                 </Text>
@@ -163,16 +211,7 @@ const CreateNote = ({ appointmentId, patientId }: Props) => {
         </View>
       </View>
 
-      <View style={styles.customInputWrapper}>
-        <MultilineTextInput
-          label="Additional Diagnosis"
-          labelInside
-          placeholder="Type additional diagnosis here..."
-          value={customDiagnosis}
-          onChangeText={setCustomDiagnosis}
-          numberOfLines={3}
-        />
-      </View>
+
 
       <View style={styles.notesWrapper}>
         <MultilineTextInput
@@ -262,6 +301,60 @@ const styles = StyleSheet.create({
   },
   chipTextSelected: {
     fontFamily: "Roboto_500Medium",
+  },
+  selectedChipsWrap: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+    marginBottom: 12,
+  },
+  selectedChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 4,
+    backgroundColor: Colors.GREEN.ELEVEN,
+    borderWidth: 1,
+    borderColor: Colors.GREEN.ELEVEN,
+  },
+  selectedChipText: {
+    ...TextStyles.BODY.SM,
+    color: Colors.OTHERS.WHITE,
+    fontFamily: "Roboto_500Medium",
+    marginRight: 8,
+  },
+  removeButton: {
+    padding: 4,
+  },
+  removeText: {
+    ...TextStyles.BODY.SM,
+    color: Colors.OTHERS.WHITE,
+    fontWeight: "bold",
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: Colors.OTHERS.WISDOM,
+    borderRadius: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    backgroundColor: Colors.OTHERS.WHITE,
+    marginBottom: 12,
+    ...TextStyles.BODY.SM,
+  },
+  existingTitle: {
+    ...TextStyles.BODY.MD,
+    color: Colors.GREEN.ELEVEN,
+    fontWeight: "600",
+    marginBottom: 8,
+  },
+  chipDisabled: {
+    backgroundColor: Colors.OTHERS.WISDOM,
+    borderColor: Colors.OTHERS.WISDOM,
+  },
+  chipTextDisabled: {
+    color: Colors.OTHERS.KYOTO_HOUSE,
+    opacity: 0.5,
   },
   notesWrapper: {
     marginTop: 8,
