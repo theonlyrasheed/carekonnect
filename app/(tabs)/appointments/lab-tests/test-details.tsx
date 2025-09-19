@@ -10,6 +10,7 @@ import { getTestRecommendationById } from "@/services/labs.service";
 import FullScreenLoader from "@/components/global/Loader/FullScreenLoader";
 import ErrorFallback from "@/components/global/ErrorFallback";
 import { formatDate, formatTime } from "@/utils/date";
+import LabTestReceiptPDF from "@/components/atoms/LabTests/LabTestReceiptPDF";
 
 const LabTestDetails = () => {
   const { id } = useLocalSearchParams();
@@ -20,47 +21,58 @@ const LabTestDetails = () => {
     enabled: !!id,
   });
 
-  console.log('data', data)
+  console.log("data", data);
 
   const items = useMemo(() => {
     const r = data;
     if (!r) return [] as { label: string; value: string | number }[];
-    const appointment = (r as any).appointment || {};
-    const labName =
-      appointment?.laboratoryDetails?.name || appointment?.hospitalName || "—";
-    const labAddress =
-      appointment?.laboratoryDetails?.address ||
-      appointment?.hospitalAddress ||
-      "—";
-    const sampleType = appointment?.sampleType || "—";
-    const amount = appointment?.fee || appointment?.price || undefined;
-    const dateISO =
-      appointment?.appointmentDate ||
-      appointment?.appointmentStartAt ||
-      appointment?.date;
-    return [
-      { label: "Test Name", value: r.name || "—" },
-      { label: "Lab Name", value: labName },
-      { label: "Test Number", value: appointment?.testNumber || "—" },
-      {
-        label: "Test Mode",
-        value: appointment?.mode
-          ? appointment.mode === "home"
-            ? "Home Collection"
-            : "Lab Appointment"
-          : "—",
-      },
-      { label: "Lab Address", value: labAddress },
-      { label: "Date", value: dateISO ? formatDate(dateISO) : "—" },
-      { label: "Time", value: dateISO ? formatTime(dateISO) : "—" },
-      { label: "Sample Type", value: sampleType },
-      {
-        label: "Status",
-        value: (appointment?.status ||
-          (r.followUpAppointment ? "Pending" : "Completed")) as string,
-      },
-      ...(amount ? [{ label: "Amount", value: amount as number }] : []),
-    ];
+
+    try {
+      // Access the appointment data correctly
+      const appointment = r.appointment || {};
+      const labDetails = appointment?.laboratoryDetails || {};
+      const labTest = appointment?.laboratoryTest || {};
+
+      const labName = labDetails?.name || appointment?.hospitalName || "—";
+      const labAddress =
+        labDetails?.address || appointment?.hospitalAddress || "—";
+      const sampleType = appointment?.sampleType || "—";
+      const amount = appointment?.price || appointment?.fee || undefined;
+      const dateISO =
+        appointment?.appointmentAt ||
+        appointment?.appointmentDate ||
+        appointment?.date;
+
+      return [
+        { label: "Test Name", value: labTest?.name || r.name || "—" },
+        { label: "Lab Name", value: labName },
+        { label: "Test Number", value: appointment?.testNumber || "—" },
+        {
+          label: "Test Mode",
+          value: appointment?.mode
+            ? appointment.mode === "home"
+              ? "Home Collection"
+              : "Lab Appointment"
+            : "—",
+        },
+        { label: "Lab Address", value: labAddress },
+        { label: "Date", value: dateISO ? formatDate(dateISO) : "—" },
+        { label: "Time", value: dateISO ? formatTime(dateISO) : "—" },
+        { label: "Sample Type", value: sampleType },
+        {
+          label: "Status",
+          value: (appointment?.status ||
+            (r.followUpAppointment ? "Pending" : "Completed")) as string,
+        },
+        ...(amount ? [{ label: "Amount", value: amount as number }] : []),
+      ];
+    } catch (error) {
+      console.error("Error processing lab test details:", error);
+      return [
+        { label: "Test Name", value: r.name || "—" },
+        { label: "Error", value: "Unable to load details" },
+      ];
+    }
   }, [data]);
 
   return (
@@ -69,16 +81,16 @@ const LabTestDetails = () => {
         <View style={styles.container}>
           {isPending && (
             <FullScreenLoader
-              heading=""
-              loadingText=""
+              heading=''
+              loadingText=''
               hideLoadingText
-              size="small"
+              size='small'
             />
           )}
           {!isPending && error && (
             <ErrorFallback
-              title="Not Found"
-              message="Test recommendation not found"
+              title='Not Found'
+              message='Test recommendation not found'
             />
           )}
           {!isPending && !error && data && (
@@ -91,13 +103,11 @@ const LabTestDetails = () => {
                       <Text style={styles.summaryText}>{data.comment}</Text>
                     </View>
                   </View>
-                  <View>
-                    <Button text="Download Test" onPress={() => {}} />
-                  </View>
+                  <LabTestReceiptPDF appointment={data} />
                 </View>
               ) : (
                 <View style={{ width: "100%" }}>
-                  <Button text="Download Test" onPress={() => {}} />
+                  <LabTestReceiptPDF appointment={data} />
                 </View>
               )}
             </>
@@ -123,7 +133,7 @@ const styles = StyleSheet.create({
     gap: 20,
   },
   summaryInner: {
-    backgroundColor: Colors.GREEN.SEVEN, 
+    backgroundColor: Colors.GREEN.SEVEN,
     borderRadius: 12,
     padding: 16,
   },
