@@ -32,14 +32,14 @@ const AppointmentHistory = ({
   loading = false,
   onView,
 }: AppointmentHistoryProps) => {
-  console.log('appointments', appointments)
-  if (loading) return <FullScreenLoader heading="Loading appointments" />;
+  console.log("appointments", appointments);
+  if (loading) return <FullScreenLoader heading='Loading appointments' />;
 
   if (!appointments || appointments.length === 0) {
     return (
       <EmptyFallback
-        title="No appointments"
-        message="There are no appointments to display for this patient."
+        title='No appointments'
+        message='There are no appointments to display for this patient.'
       />
     );
   }
@@ -137,9 +137,12 @@ const AppointmentHistory = ({
 
                 <View style={styles.actionCol}>
                   <Button
-                    text="View"
+                    text='View'
                     extraStyles={styles.viewButton}
-                    onPress={() => onView?.(item)}
+                    onPress={() => {
+                      // console.log("cliskded");
+                      onView?.(item);
+                    }}
                   />
                 </View>
               </View>

@@ -59,11 +59,11 @@ export const requestInterceptor = async (config: AxiosRequestConfig & any) => {
 
     if (!config.headers?.["x-tenant-domain"]) {
       if (config?.headers?.set) {
-        config.headers?.set(
-          "x-tenant-domain",
-          "care-providers.azurewebsites.net"
-        );
-        // config.headers?.set("x-tenant-domain", "localhost:9000");
+        // config.headers?.set(
+        //   "x-tenant-domain",
+        //   "care-providers.azurewebsites.net"
+        // );
+        config.headers?.set("x-tenant-domain", "localhost:9003");
       } else {
         // config.headers!["x-tenant-domain"] = "care-providers.azurewebsites.net";
         config.headers!["x-tenant-domain"] = "localhost:9003";

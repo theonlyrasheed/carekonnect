@@ -19,7 +19,7 @@ export default function MedicalHistoryScreen() {
         <Spacer space={8} />
 
         <SearchInput
-          placeholder="Search for Appointments"
+          placeholder='Search for Appointments'
           wrapperStyle={styles.search}
           onChange={(text) => setQuery(text || "")}
           onSearch={(text) => setQuery(text || "")}
@@ -32,11 +32,11 @@ export default function MedicalHistoryScreen() {
           <PatientMedicalHistory patientId={patientId} />
         ) : (
           <EmptyFallback
-            title="No patient selected"
-            message="This page needs a patient id to load medical history."
+            title='No patient selected'
+            message='This page needs a patient id to load medical history.'
           />
         )}
-        <Spacer space={40} />
+        <Spacer space={150} />
       </ScrollView>
     </CustomSafeArea>
   );

@@ -19,6 +19,7 @@ import { updateDoctorStatus } from "@/services/appointment.service";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import PatientReview from "./patient-review";
 import { IAppointmentApi } from "@/interfaces/doctors";
+import AppointmentReceiptPDF from "@/components/atoms/Appointments/AppointmentReceiptPDF";
 
 type Props = {
   appointment: IAppointmentApi;
@@ -113,7 +114,7 @@ const DoctorAppointmentDetailsTemplate = ({ appointment }: Props) => {
       <PatientCard patient={patient} />
       {renderTopActions()}
       <ScreenSection
-        sectionTitle=""
+        sectionTitle=''
         titleStyles={{ ...TextStyles.BODY.LG, fontWeight: "700" }}
         containerStyles={{ gap: 8 }}
       >
@@ -122,7 +123,7 @@ const DoctorAppointmentDetailsTemplate = ({ appointment }: Props) => {
         {isCompleted && (
           <View style={styles.secondaryActions}>
             <Button
-              text="Create Prescription"
+              text='Create Prescription'
               extraStyles={{ marginBlock: 20 }}
               onPress={() =>
                 router.push({
@@ -135,7 +136,7 @@ const DoctorAppointmentDetailsTemplate = ({ appointment }: Props) => {
               }
             />
             <Button
-              text="Add Lab Tests"
+              text='Add Lab Tests'
               extraStyles={{ marginBottom: 12 }}
               onPress={() =>
                 router.push({
@@ -148,8 +149,8 @@ const DoctorAppointmentDetailsTemplate = ({ appointment }: Props) => {
               }
             />
             <Button
-              text="Add Notes"
-              variant="secondary"
+              text='Add Notes'
+              variant='secondary'
               onPress={() =>
                 router.push({
                   pathname: APP_ROUTES.NOTES.CREATE,
@@ -160,6 +161,8 @@ const DoctorAppointmentDetailsTemplate = ({ appointment }: Props) => {
                 })
               }
             />
+
+            <AppointmentReceiptPDF appointment={appointment} />
           </View>
         )}
       </ScreenSection>
@@ -167,8 +170,8 @@ const DoctorAppointmentDetailsTemplate = ({ appointment }: Props) => {
       {isCancelled && (
         <View style={{ paddingHorizontal: 20, marginTop: 24 }}>
           <Button
-            text="Go Back"
-            variant="secondary"
+            text='Go Back'
+            variant='secondary'
             onPress={() => router.back()}
           />
         </View>
@@ -182,15 +185,15 @@ const DoctorAppointmentDetailsTemplate = ({ appointment }: Props) => {
       <View style={styles.actionsRow}>
         {isPending && (
           <Button
-            text="Accept Appointment"
+            text='Accept Appointment'
             onPress={handleAcceptAppointment}
             loading={acceptMutation.isPending}
           />
         )}
         {(isRescheduled || isUpcoming) && (
           <Button
-            text="Reschedule Appointment"
-            variant="secondary"
+            text='Reschedule Appointment'
+            variant='secondary'
             onPress={() => {
               const now = DateTime.utc();
               const hoursDiff = startDate.diff(now, "hours").hours || 0;

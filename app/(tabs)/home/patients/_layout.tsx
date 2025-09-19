@@ -22,7 +22,7 @@ const PatientsLayout = () => {
       }}
     >
       <Stack.Screen
-        name="all"
+        name='all'
         options={{
           title: "Patients",
           headerStyle: styles.headerStyle,
@@ -31,7 +31,7 @@ const PatientsLayout = () => {
         }}
       />
       <Stack.Screen
-        name="[id]"
+        name='[id]'
         options={{
           title: "Patient's Profile",
           headerStyle: styles.headerStyle,
@@ -40,7 +40,7 @@ const PatientsLayout = () => {
         }}
       />
       <Stack.Screen
-        name="medical-history/index"
+        name='medical-history'
         options={{
           headerShown: false,
           title: "Medical History",
