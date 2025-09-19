@@ -21,9 +21,9 @@ import ExpertCardLandscape from "@/components/molecules/Doctors/ExpertCardLandsc
 import PatientVitals from "@/components/molecules/Doctors/PatientVitals";
 import { patientRecords } from "@/store/patient/records";
 import Specializations from "@/components/organisms/Patients/Specializations";
-import PatientMedicalHistory from "@/components/organisms/Patients/MedicalHistory";
 import ScreenSection from "@/components/global/ScreenSection";
 import { APP_ROUTES } from "@/config/routes";
+import AppointmentHistory from "@/components/molecules/Appointments/AppointmentHistory";
 
 const PatientProfileScreen = () => {
   const { id } = useLocalSearchParams();
@@ -54,6 +54,8 @@ const PatientProfileScreen = () => {
     }
     return false;
   };
+
+  console.log("result", result?.data?.appointments);
 
   return (
     <CustomSafeArea removeTopSpacing>
@@ -106,7 +108,7 @@ const PatientProfileScreen = () => {
                 },
               }}
             >
-              <PatientMedicalHistory patientId={result.data?.id || ""} />
+              <AppointmentHistory appointments={result?.data?.appointments} />
             </ScreenSection>
             <Spacer space={400} />
           </ScrollView>
